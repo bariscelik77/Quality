@@ -58,7 +58,7 @@
         <p class="fine" data-i18n="drop">Or drop the files here. Everything stays on this device; nothing is uploaded.</p>
         <ul class="tips">
           <li data-i18n="t1">Activity file: <b>GPX, TCX or FIT</b> exported from Garmin Connect, Strava, Wahoo, Coros, Suunto, Polar or your watch app</li>
-          <li data-i18n="t2">Keep the camera's date/time stamp on: the app reads it to sync</li>
+          <li data-i18n="t2">Any camera or phone: the app finds when each clip was recorded from the video file itself, so no date stamp on the picture is needed</li>
           <li data-i18n="t3">Several clips from one activity are fine; select them all</li>
         </ul>
       </div>
@@ -105,8 +105,17 @@
       <div class="row">
         <label><span data-i18n="tz">Camera time zone (UTC ±h)</span> <input type="number" id="tzIn" step="0.5" min="-12" max="14" style="width:80px"></label>
       </div>
-      <label class="full"><span data-i18n="fine">Fine-tune: move until the numbers match the picture</span> <b id="offLbl">0.0 s</b>
+      <p class="fine" data-i18n="syncHow">Start times come from each video file. If a clip is off, type its start time, or shift everything below until the numbers match the picture.</p>
+      <div class="row">
+        <label><span data-i18n="shiftMin">Shift (minutes)</span> <input type="number" id="offMin" step="1" value="0" style="width:80px"></label>
+        <b id="offLbl">+0.0 s</b>
+      </div>
+      <label class="full"><span data-i18n="fine">Fine-tune (seconds): move until the numbers match the picture</span>
         <input type="range" id="offIn" min="-30" max="30" step="0.5" value="0"></label>
+      <div class="row" id="stampRow" hidden>
+        <button class="btn small" id="stampBtn" type="button" data-i18n="stampBtn">Read the date printed on the video</button>
+        <span class="fine" data-i18n="stampNote">For cameras that print the date and time in the corner</span>
+      </div>
     </div>
 
     <div class="card" id="outCard" hidden>
@@ -140,10 +149,10 @@
       </div>
       <div class="row">
         <label><span data-i18n="maxhr">Max heart rate</span> <input type="number" id="maxHr" min="120" max="230" style="width:80px"></label>
-        <label><span data-i18n="stamp">Camera date stamp</span>
+        <label><span data-i18n="stamp">Date printed on the video</span>
           <select id="stampSel">
+            <option value="off" data-i18n="stO">None, or leave it</option>
             <option value="zoom" data-i18n="stZ">Zoom to hide it</option>
-            <option value="off" data-i18n="stO">Leave it</option>
           </select></label>
       </div>
       <h4 data-i18n="sound">Sound</h4>
@@ -180,15 +189,17 @@ window.I18N_TR = {
   pickV: 'Videoları seç', pickG: 'Etkinlik dosyası seç', sport: 'Spor (videoda gösterilecek değerleri belirler)',
   drop: 'Ya da dosyaları buraya bırakın. Her şey bu cihazda kalır; hiçbir şey yüklenmez.',
   t1: 'Etkinlik dosyası: Garmin Connect, Strava, Wahoo, Coros, Suunto, Polar veya saat uygulamanızdan dışa aktarılan <b>GPX, TCX veya FIT</b>',
-  t2: 'Kameranın tarih/saat damgasını açık tutun: uygulama senkronizasyon için onu okur',
+  t2: 'Her kamera veya telefon olur: uygulama her klibin ne zaman çekildiğini video dosyasının kendisinden bulur, görüntüde tarih damgası gerekmez',
   t3: 'Bir etkinliğe ait birden fazla klip olabilir; hepsini seçin',
   kFit: 'Reel 9:16 · tam görüntü', kCrop: 'Reel 9:16 · doldur',
   s1: 'Dosyalar', s2: 'Senkronizasyon', s3: 'Videoyu oluştur',
-  tz: 'Kamera saat dilimi (UTC ±s)', fine: 'İnce ayar: rakamlar görüntüyle eşleşene kadar kaydırın',
+  tz: 'Kamera saat dilimi (UTC ±s)', fine: 'İnce ayar (saniye): rakamlar görüntüyle eşleşene kadar kaydırın',
+  syncHow: 'Başlangıç saatleri her video dosyasından alınır. Bir klip kaymışsa başlangıç saatini yazın ya da rakamlar görüntüyle eşleşene kadar aşağıdan kaydırın.',
+  shiftMin: 'Kaydır (dakika)', stampBtn: 'Videoya basılı tarihi oku', stampNote: 'Köşeye tarih ve saat basan kameralar için',
   mH: 'Öne çıkanlar', mF: 'Tüm video', len: 'Uzunluk', each: 'Her klip', from: 'Başlangıç', to: 'bitiş', ph: 'oynatma noktası',
   fullNote: 'Tüm sürüşler biraz zaman alır; ilerleme çubuğu kalan süreyi gösterir. Önce dosyanın nereye kaydedileceğini seçersiniz.',
-  title: 'Başlık', showT: 'Başta başlık kartı', maxhr: 'Maksimum nabız', stamp: 'Kamera tarih damgası',
-  stZ: 'Yakınlaştırıp gizle', stO: 'Olduğu gibi bırak', sound: 'Ses', music: 'Arka plan müziği…', remove: 'kaldır',
+  title: 'Başlık', showT: 'Başta başlık kartı', maxhr: 'Maksimum nabız', stamp: 'Videoya basılı tarih',
+  stZ: 'Yakınlaştırıp gizle', stO: 'Yok ya da olduğu gibi bırak', sound: 'Ses', music: 'Arka plan müziği…', remove: 'kaldır',
   mvol: 'Müzik sesi', cvol: 'Kamera sesi (rüzgâr, yol)', render: 'Videoyu oluştur', cancel: 'İptal',
   rt: 'Her kare tam olarak işlenir, video takılmaz. İşlem bitene kadar bu sekmeyi açık tutun.',
   about: 'Claude ile yapıldı. Masaüstü sürümü ve nasıl yapıldığı:', aboutL: 'Reelmetry’yi nasıl yaptım'

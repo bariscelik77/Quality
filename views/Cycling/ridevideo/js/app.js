@@ -1,8 +1,8 @@
-// RideVideo (web) — main UI.
+// Reelmetry (web) — main UI.
 import { loadRideFile, ACTIVITY_EXT } from './telemetry.js';
 import { SPORTS, detectSport, presetStyle } from './fields.js';
 import { drawStamp } from './brand.js';
-import { probe, detectStart, guessTz, applySync, STAMP_BOX, fmtNaive, parseNaive } from './sync.js';
+import { probe, findCandidates, readStampCandidate, resolveSync, applySync, STAMP_BOX, fmtNaive, parseNaive } from './sync.js';
 import { Overlay, makeLayout, sourceCrop, drawCamera, loadFonts, fmtTime } from './overlay.js';
 import { findHighlights, fullSegments } from './highlights.js';
 import { renderVideo, pickMime } from './render.js';
@@ -18,7 +18,7 @@ let toastT;
 const toast = (m, ms = 3500) => { const el = $('#toast'); el.textContent = m; el.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), ms); };
 
 // ---------- settings ----------
-const DEF = { kind: 'landscape', mode: 'highlights', hlLen: 60, hlClip: 5, tz: -new Date().getTimezoneOffset() / 60, maxHr: 185, stamp: 'zoom', musicVol: 0.7, camVol: 0.4, showTitle: true, brand: true };
+const DEF = { kind: 'landscape', mode: 'highlights', hlLen: 60, hlClip: 5, tz: -new Date().getTimezoneOffset() / 60, maxHr: 185, stamp: 'off', musicVol: 0.7, camVol: 0.4, showTitle: true, brand: true };
 let S = { ...DEF };
 try { S = { ...DEF, ...JSON.parse(localStorage.getItem('ridevideo') || '{}') }; } catch {}
 const save = () => { try { localStorage.setItem('ridevideo', JSON.stringify(S)); } catch {} };
@@ -42,41 +42,51 @@ async function addFiles(files) {
     if (st.clips.some(c => c.name === f.name && c.file.size === f.size)) continue;
     try { st.clips.push(await probe(f)); } catch (e) { toast(`${f.name}: ${e.message}`, 6000); }
   }
-  refreshFiles();
-  await detectAll();
+  for (const c of st.clips) if (!c.cands) await findCandidates(c);
   autoSync();
+  st.clips.sort((a, b) => (a.startUtc ?? 9e12) - (b.startUtc ?? 9e12));
+  refreshFiles();
   showViewer();
 }
 
-async function detectAll() {
-  const todo = st.clips.filter(c => c.startLocal == null && !c.tried);
-  if (!todo.length) return;
+// optional: read the date/time some cameras print in the corner of the picture
+async function readStamps() {
+  const todo = st.clips;
+  if (!todo.length || st.busy) return;
   const prog = $('#syncProg'), bar = prog.querySelector('.bar'), lbl = prog.querySelector('.lbl');
-  prog.hidden = false; st.busy = true;
+  prog.hidden = false; st.busy = true; let found = 0;
   for (let k = 0; k < todo.length; k++) {
     const c = todo[k];
-    await detectStart(c, STAMP_BOX, f => {
+    if (await readStampCandidate(c, STAMP_BOX, f => {
       bar.style.width = `${((k + f) / todo.length) * 100}%`;
-      lbl.textContent = L(`Reading the camera clock: ${c.name}`, `Kamera saati okunuyor: ${c.name}`);
-    });
-    c.tried = true;
+      lbl.textContent = L(`Reading the date on the video: ${c.name}`, `Videodaki tarih okunuyor: ${c.name}`);
+    })) found++;
   }
   prog.hidden = true; st.busy = false;
-  st.clips.sort((a, b) => (a.startLocal ?? 9e12) - (b.startLocal ?? 9e12));
+  toast(found ? L(`Date read on ${found} of ${todo.length} videos.`, `${todo.length} videonun ${found} tanesinde tarih okundu.`)
+    : L('No date found on the videos.', 'Videolarda tarih bulunamadı.'));
+  autoSync();
 }
 
 function autoSync() {
-  if (st.ride && st.clips.some(c => c.startLocal != null)) {
-    st.tz = guessTz(st.clips, st.ride.t0, st.ride.t1, +S.tz);
+  if (st.ride && st.clips.length) {
+    st.tz = resolveSync(st.clips, st.ride, +S.tz);
     S.tz = st.tz; save();
   }
   resync();
 }
 
 function resync() {
-  applySync(st.clips, st.tz, st.offset);
-  $('#tzIn').value = st.tz; $('#offIn').value = st.offset; $('#offLbl').textContent = `${st.offset.toFixed(1)} s`;
+  applySync(st.clips, st.tz, st.offset, st.ride);
+  $('#tzIn').value = st.tz; showOffset();
   refreshSync(); rebuildOverlay(); refreshHighlights();
+}
+
+/** offset = whole minutes (number box) + seconds (slider, ±30 s) */
+function showOffset(all = true) {
+  if (all) { const min = Math.trunc(st.offset / 60); $('#offMin').value = min; $('#offIn').value = st.offset - min * 60; }
+  const sign = st.offset < 0 ? '−' : '+', a = Math.abs(st.offset);
+  $('#offLbl').textContent = a >= 60 ? `${sign}${Math.floor(a / 60)} min ${(a % 60).toFixed(1)} s` : `${sign}${a.toFixed(1)} s`;
 }
 
 function refreshFiles() {
@@ -98,20 +108,30 @@ function refreshFiles() {
   sel.value = String(st.cur);
 }
 
+const SRC = { 'video file': ['from the video file', 'video dosyasından'], 'file name': ['from the file name', 'dosya adından'],
+  'file time': ['from the file time', 'dosya saatinden'], 'date on video': ['from the date on the video', 'videodaki tarihten'], typed: ['typed', 'elle'] };
+const srcLabel = s => (SRC[s] ? L(...SRC[s]) : s);
+
 function refreshSync() {
   if (!st.ride) return;
-  const head = `<tr><th>${L('Video', 'Video')}</th><th>${L('Camera start', 'Kamera başlangıcı')}</th><th>${L('Covered', 'Kapsanan')}</th></tr>`;
+  const head = `<tr><th>${L('Video', 'Video')}</th><th>${L('Start (camera time)', 'Başlangıç (kamera saati)')}</th><th>${L('Covered', 'Kapsanan')}</th></tr>`;
+  let anyBad = false;
   $('#clipTable').innerHTML = head + st.clips.map((c, i) => {
-    let cov = '–';
-    if (c.startUtc != null) { const o = Math.max(0, Math.min(c.startUtc + c.duration, st.ride.t1) - Math.max(c.startUtc, st.ride.t0)); cov = `${Math.round((o / c.duration) * 100)}%`; }
-    const ok = c.startLocal != null;
-    return `<tr><td>${esc(c.name)}</td><td>${ok ? `${fmtNaive(c.startLocal)}<br><span class="ok">${esc(c.source)}</span>`
-      : `<input data-man="${i}" placeholder="2026-01-31 08:00:00"><span class="warn">${L('Stamp not found: type the start time', 'Damga okunamadı: başlangıç saatini yazın')}</span>`}</td><td>${cov}</td></tr>`;
+    let cov = 0;
+    if (c.startUtc != null) cov = Math.max(0, Math.min(c.startUtc + c.duration, st.ride.t1) - Math.max(c.startUtc, st.ride.t0)) / c.duration;
+    const bad = cov < 0.05; anyBad ||= bad;
+    const val = c.startLocal != null ? fmtNaive(c.startLocal) : '';
+    const note = bad ? `<span class="warn">${L('Not inside the activity: type the start time', 'Etkinliğin içinde değil: başlangıç saatini yazın')}</span>`
+      : `<span class="ok">${esc(srcLabel(c.source))}</span>`;
+    return `<tr><td>${esc(c.name)}</td><td><input data-man="${i}" value="${val}" placeholder="2026-01-31 08:00:00" aria-label="${L('Start time', 'Başlangıç saati')}">${note}</td><td>${c.startUtc == null ? '–' : `${Math.round(cov * 100)}%`}</td></tr>`;
   }).join('');
+  $('#stampRow').hidden = !anyBad && !st.clips.some(c => c.cands?.some(x => x.source === 'date on video'));
   $$('[data-man]').forEach(inp => inp.addEventListener('change', () => {
+    const c = st.clips[+inp.dataset.man];
+    if (!inp.value.trim()) { c.typed = null; return autoSync(); }
     const s = parseNaive(inp.value);
     if (s == null) return toast(L('Use YYYY-MM-DD HH:MM:SS', 'Biçim: YYYY-AA-GG SS:DD:ss'));
-    const c = st.clips[+inp.dataset.man]; c.startLocal = s; c.source = L('typed', 'elle'); autoSync();
+    c.typed = s; autoSync();
   }));
 }
 
@@ -278,8 +298,10 @@ function bind() {
   $$('[data-kind]').forEach(b => (b.onclick = () => { S.kind = b.dataset.kind; save(); applyUI(); rebuildOverlay(); }));
   $$('[data-mode]').forEach(b => (b.onclick = () => { S.mode = b.dataset.mode; save(); applyUI(); }));
   $('#tzIn').onchange = e => { st.tz = +e.target.value || 0; S.tz = st.tz; save(); resync(); };
-  $('#offIn').oninput = e => { st.offset = +e.target.value; $('#offLbl').textContent = `${st.offset.toFixed(1)} s`; applySync(st.clips, st.tz, st.offset); };
+  $('#offIn').oninput = e => { st.offset = Math.round(+$('#offMin').value || 0) * 60 + +e.target.value; showOffset(false); applySync(st.clips, st.tz, st.offset, st.ride); };
   $('#offIn').onchange = () => resync();
+  $('#offMin').onchange = e => { st.offset = (Math.round(+e.target.value) || 0) * 60 + +$('#offIn').value; resync(); };
+  $('#stampBtn').onclick = readStamps;
   $('#hlLen').onchange = e => { S.hlLen = +e.target.value; save(); refreshHighlights(); };
   $('#hlClip').onchange = e => { S.hlClip = +e.target.value; save(); refreshHighlights(); };
   $('#hlList').onclick = e => { const li = e.target.closest('li[data-i]'); if (!li) return; const s = st.segs[+li.dataset.i]; selectClip(s.clip, s.start); };
