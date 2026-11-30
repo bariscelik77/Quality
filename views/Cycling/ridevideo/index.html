@@ -127,10 +127,11 @@
       <div id="hlOpts">
         <div class="row">
           <label><span data-i18n="len">Length</span>
-            <select id="hlLen"><option>15</option><option>30</option><option selected>60</option><option>90</option><option>120</option><option>180</option></select> s</label>
+            <input type="number" id="hlLen" min="5" max="600" step="1" value="60" style="width:80px"> s</label>
           <label><span data-i18n="each">Each clip</span>
-            <select id="hlClip"><option>3</option><option>4</option><option selected>5</option><option>6</option><option>8</option><option>10</option></select> s</label>
+            <select id="hlClip"><option>0.5</option><option>0.75</option><option>1</option><option>1.5</option><option>2</option><option>3</option><option>4</option><option selected>5</option><option>6</option><option>8</option><option>10</option></select> s</label>
         </div>
+        <p class="fine" id="hlMax"></p>
         <ol class="hl" id="hlList"></ol>
       </div>
       <div id="fullOpts" hidden>

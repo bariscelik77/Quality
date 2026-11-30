@@ -172,7 +172,8 @@ async function decodeSegmentAudio(file, track, seg, outOffset, mixer, gain, fade
   let err = null;
   const env = t => { // t = seconds into the segment
     if (!fades) return gain;
-    return gain * Math.max(0, Math.min(1, t / FADE, (seg.dur - t) / FADE));
+    const f = Math.min(FADE, seg.dur / 5);
+    return gain * Math.max(0, Math.min(1, t / f, (seg.dur - t) / f));
   };
   const dec = new AudioDecoder({
     output: ad => {
@@ -338,7 +339,7 @@ export async function encodeVideo(job) {
           if (job.brand) drawStamp(ctx, W, H);
           if (job.showTitle && outT < TITLE_LEN + TITLE_FADE) job.overlay.drawTitle(ctx, job.summary, outT < TITLE_LEN ? 1 : 1 - (outT - TITLE_LEN) / TITLE_FADE);
           if (job.highlights) {
-            const t = k / FPS, a = Math.max(0, 1 - t / FADE, 1 - (seg.dur - t) / FADE);
+            const t = k / FPS, f = Math.min(FADE, seg.dur / 5), a = Math.max(0, 1 - t / f, 1 - (seg.dur - t) / f);
             if (a > 0) { ctx.fillStyle = `rgba(0,0,0,${Math.min(1, a)})`; ctx.fillRect(0, 0, W, H); }
           }
           await emit(outT);

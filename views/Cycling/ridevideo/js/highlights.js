@@ -43,7 +43,9 @@ function label(ride, a, b, p, cmax, sp) {
 export function findHighlights(ride, clips, total = 60, clipLen = 6, sport = null) {
   sport = sport || detectSport(ride.type);
   const sp = ['running', 'walking'].includes(sport) ? Object.assign(x => `${fmtPace(x)} /km`, { pace: true }) : x => `${x.toFixed(0)} km/h`;
-  const p = score(ride), s = p.total, n = ride.n, L = Math.max(2, Math.round(clipLen));
+  // clips can be shorter than a second: scoring works on whole-second windows (L), the cut itself is clipLen long
+  clipLen = Math.max(0.25, +clipLen || 1);
+  const p = score(ride), s = p.total, n = ride.n, L = Math.max(1, Math.ceil(clipLen));
   const cover = new Int32Array(n).fill(-1);
   clips.forEach((c, ci) => {
     if (c.startUtc == null) return;
@@ -62,7 +64,8 @@ export function findHighlights(ride, clips, total = 60, clipLen = 6, sport = nul
   const cmax = { speed: 0, hr: 0 };
   for (let i = 0; i < n; i++) if (cover[i] >= 0) { cmax.speed = Math.max(cmax.speed, ride.d.speed[i]); if (Number.isFinite(ride.d.hr[i])) cmax.hr = Math.max(cmax.hr, ride.d.hr[i]); }
 
-  const nClips = Math.max(1, Math.round(total / L)), sep = Math.max(L, Math.floor(covered / (nClips * 2.5)));
+  // never go over the chosen length: as many whole clips as fit
+  const nClips = Math.max(1, Math.floor(total / clipLen + 1e-6)), sep = Math.max(covered >= nClips * L * 3 ? L : 0, Math.floor(covered / (nClips * 2.5))); // short footage: let clips sit closer
   const picks = [], taken = new Uint8Array(n);
   const take = (i, lab) => { picks.push([i, lab]); for (let k = Math.max(0, i - sep); k < Math.min(n, i + L + sep); k++) taken[k] = 1; };
   const peak = key => {
@@ -85,7 +88,8 @@ export function findHighlights(ride, clips, total = 60, clipLen = 6, sport = nul
   }
   return picks.sort((a, b) => a[0] - b[0]).map(([i, lab]) => {
     const ci = cover[i], utc = ride.t0 + i;
-    return { clip: ci, start: utc - clips[ci].startUtc, dur: L, utc, label: lab };
+    const off = (L - clipLen) / 2; // centre the cut in its window
+    return { clip: ci, start: utc - clips[ci].startUtc + off, dur: clipLen, utc: utc + off, label: lab };
   });
 }
 
