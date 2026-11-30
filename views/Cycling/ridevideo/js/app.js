@@ -180,13 +180,27 @@ function loop() {
 let scrubbing = false;
 
 // ---------- highlights ----------
+/** longest highlight video allowed: the synced footage, and never more than 10 minutes */
+const LEN_CAP = 600;
+function maxLen() {
+  if (!st.ride) return LEN_CAP;
+  const cov = st.clips.reduce((a, c) => a + (c.startUtc == null ? 0 : Math.max(0, Math.min(c.startUtc + c.duration, st.ride.t1) - Math.max(c.startUtc, st.ride.t0))), 0);
+  return Math.max(5, Math.min(LEN_CAP, Math.floor(cov)));
+}
+const clampLen = x => Math.round(Math.min(maxLen(), Math.max(5, Number.isFinite(x) && x > 0 ? x : 60)));
+
 function refreshHighlights() {
   const list = $('#hlList');
   st.segs = [];
   if (!st.ride || !st.clips.some(c => c.startUtc != null)) { list.innerHTML = ''; return; }
+  const mx = maxLen(), len = Math.min(+S.hlLen || 60, mx);
+  $('#hlLen').max = mx; $('#hlLen').value = len;
+  $('#hlMax').textContent = L(`Type any length from 5 s up to ${fmt(mx)} (max)${mx < LEN_CAP ? ', the synced footage' : ''}.`,
+    `5 sn ile ${fmt(mx)} (en fazla) arasında istediğiniz uzunluğu yazın${mx < LEN_CAP ? ' (senkronize görüntü kadar)' : ''}.`);
   try {
-    st.segs = findHighlights(st.ride, st.clips, +S.hlLen, +S.hlClip, st.sport);
-    list.innerHTML = st.segs.map((s, i) => `<li data-i="${i}"><span class="at">${fmtTime(s.utc - st.ride.t0)}</span>${esc(trLabel(s.label))}</li>`).join('');
+    st.segs = findHighlights(st.ride, st.clips, len, +S.hlClip, st.sport);
+    const tot = st.segs.reduce((a, s) => a + s.dur, 0);
+    list.innerHTML = `<li class="sum">${L(`${st.segs.length} clips · ${tot.toFixed(1)} s`, `${st.segs.length} klip · ${tot.toFixed(1)} sn`)}</li>` + st.segs.map((s, i) => `<li data-i="${i}"><span class="at">${fmtTime(s.utc - st.ride.t0)}</span>${esc(trLabel(s.label))}</li>`).join('');
   } catch (e) { list.innerHTML = `<li class="warn">${esc(e.message)}</li>`; }
 }
 const trLabel = s => (window.I18N?.lang === 'tr' ? s.replace('Rolling out', 'Yola çıkış').replace('Top speed', 'En yüksek hız').replace('Max heart rate', 'En yüksek nabız')
@@ -302,7 +316,7 @@ function bind() {
   $('#offIn').onchange = () => resync();
   $('#offMin').onchange = e => { st.offset = (Math.round(+e.target.value) || 0) * 60 + +$('#offIn').value; resync(); };
   $('#stampBtn').onclick = readStamps;
-  $('#hlLen').onchange = e => { S.hlLen = +e.target.value; save(); refreshHighlights(); };
+  $('#hlLen').onchange = e => { S.hlLen = clampLen(+e.target.value); save(); refreshHighlights(); };
   $('#hlClip').onchange = e => { S.hlClip = +e.target.value; save(); refreshHighlights(); };
   $('#hlList').onclick = e => { const li = e.target.closest('li[data-i]'); if (!li) return; const s = st.segs[+li.dataset.i]; selectClip(s.clip, s.start); };
   $('#trimANow').onclick = () => ($('#trimA').value = fmt(joinedNow()));

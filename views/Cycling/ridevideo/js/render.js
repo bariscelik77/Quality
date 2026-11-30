@@ -70,7 +70,7 @@ export async function renderVideo(job) {
       if (job.brand) drawStamp(ctx, W, H);
       if (job.showTitle && outT < TITLE_LEN + TITLE_FADE) job.overlay.drawTitle(ctx, job.summary, outT < TITLE_LEN ? 1 : 1 - (outT - TITLE_LEN) / TITLE_FADE);
       if (job.highlights) {
-        const a = Math.max(0, 1 - local / FADE, 1 - (seg.dur - local) / FADE);
+        const f = Math.min(FADE, seg.dur / 5), a = Math.max(0, 1 - local / f, 1 - (seg.dur - local) / f);
         if (a > 0) { ctx.fillStyle = `rgba(0,0,0,${Math.min(1, a)})`; ctx.fillRect(0, 0, W, H); }
       }
       if (gM && !musicFading && total - outT < 2.5) { musicFading = true; gM.gain.setTargetAtTime(0, ac.currentTime, 0.7); }
