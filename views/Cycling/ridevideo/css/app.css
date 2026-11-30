@@ -105,7 +105,7 @@ input[type=text], input[type=number], select { border: 1px solid var(--line); bo
 .clips { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-bottom: 6px; }
 .clips th { text-align: left; color: var(--ink-3); font-weight: 600; padding: 4px 6px 4px 0; }
 .clips td { padding: 4px 6px 4px 0; border-top: 1px solid var(--line); vertical-align: top; }
-.clips td input { width: 100%; font-size: 12.5px; padding: 3px 5px; }
+.clips td input { width: 100%; min-width: 150px; font-size: 12px; padding: 3px 4px; font-variant-numeric: tabular-nums; }
 .ok { color: var(--green); font-weight: 600; } .warn { color: var(--ride-ink); font-weight: 600; }
 .hl { padding-left: 22px; margin: 6px 0; font-size: 13px; max-height: 220px; overflow-y: auto; }
 .hl li { padding: 2px 0; cursor: pointer; }

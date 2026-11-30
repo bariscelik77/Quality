@@ -1,7 +1,8 @@
-// Clip probing and clock sync. The camera burns its local date/time into the picture
-// (bottom-right on SJCAM). We read it with Tesseract.js at a few points per clip,
-// then pick the time zone that makes the clips overlap the (UTC) ride file.
-
+// Clip probing and clock sync. No on-screen date stamp is needed: each clip's start time is
+// taken from the video file itself (the recording time stored inside MP4/MOV files), from the
+// file name, or from the file's saved time. Whichever of these lines up with the activity file
+// wins. The burned-in camera clock (SJCAM etc.) is still read with Tesseract.js as an optional
+// extra, and a start time can always be typed in.
 export const STAMP_BOX = [0.665, 0.915, 0.325, 0.075]; // x, y, w, h as fractions of the frame
 const TESS = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
 const STAMP_RE = /(20\d\d)\D?([01]\d)\D?([0-3]\d)\D*([0-2]\d)\D?([0-5]\d)\D?([0-5]\d)/;
@@ -94,21 +95,107 @@ export async function detectStart(clip, box = STAMP_BOX, onStep = () => {}) {
   return clip;
 }
 
-export function guessTz(clips, t0, t1, preferred) {
-  const dated = clips.filter(c => c.startLocal != null);
-  if (!dated.length) return preferred;
-  // only within ±3 h of the usual zone: a wider search 'finds' a match even for files from different days
-  const cands = Array.from({ length: 53 }, (_, k) => (k - 24) / 2).filter(z => Math.abs(z - preferred) <= 3)
-    .sort((a, b) => Math.abs(a - preferred) - Math.abs(b - preferred));
-  let best = preferred, bestScore = -1;
-  for (const tz of cands) {
-    let score = 0;
-    for (const c of dated) { const s = c.startLocal - tz * 3600; score += Math.max(0, Math.min(s + c.duration, t1) - Math.max(s, t0)); }
-    if (score > bestScore + 1e-6) { best = tz; bestScore = score; }
-  }
-  return bestScore > 0 ? best : preferred;
+// ---------- start-time candidates that need no picture reading ----------
+const MP4_EPOCH = 2082844800; // seconds from 1904-01-01 to 1970-01-01
+const MIN_T = Date.UTC(2005, 0, 1) / 1000, MAX_T = () => Date.now() / 1000 + 2 * 86400;
+const sane = t => Number.isFinite(t) && t > MIN_T && t < MAX_T();
+const readAt = async (file, pos, len) => new DataView(await file.slice(pos, Math.min(file.size, pos + len)).arrayBuffer());
+
+/** recording time from the MP4/MOV 'mvhd' box (seconds since 1970, as written by the camera) */
+export async function mp4CreationTime(file) {
+  try {
+    let pos = 0;
+    for (let guard = 0; pos + 8 <= file.size && guard < 200; guard++) {
+      const h = await readAt(file, pos, 16);
+      let size = h.getUint32(0); const type = String.fromCharCode(h.getUint8(4), h.getUint8(5), h.getUint8(6), h.getUint8(7));
+      let hdr = 8;
+      if (size === 1) { size = h.getUint32(8) * 2 ** 32 + h.getUint32(12); hdr = 16; }
+      else if (size === 0) size = file.size - pos;
+      if (size < hdr) return null;
+      if (type === 'moov') {
+        const m = await readAt(file, pos + hdr, Math.min(size - hdr, 1 << 20));
+        for (let o = 0; o + 8 <= m.byteLength;) {
+          const sz = m.getUint32(o), ty = String.fromCharCode(m.getUint8(o + 4), m.getUint8(o + 5), m.getUint8(o + 6), m.getUint8(o + 7));
+          if (ty === 'mvhd') {
+            const ver = m.getUint8(o + 8);
+            const raw = ver === 1 ? m.getUint32(o + 12) * 2 ** 32 + m.getUint32(o + 16) : m.getUint32(o + 12);
+            const t = raw - MP4_EPOCH;
+            return sane(t) ? t : null;
+          }
+          if (sz < 8) break; o += sz;
+        }
+        return null;
+      }
+      pos += size;
+    }
+  } catch (e) { console.warn(e); }
+  return null;
 }
 
-export function applySync(clips, tz, offset = 0) {
-  for (const c of clips) c.startUtc = c.startLocal == null ? null : c.startLocal - tz * 3600 + offset;
+/**
+ * Fills clip.cands with possible start times. kind: 'utc' = a real moment in time,
+ * 'local' = camera wall-clock time, 'either' = could be either (cameras differ).
+ */
+export async function findCandidates(clip) {
+  const c = [];
+  const meta = await mp4CreationTime(clip.file);
+  // MP4 stores the time the recording started (some cameras: when it was closed, so also try minus the length)
+  if (meta != null) {
+    c.push({ t: meta, kind: 'either', source: 'video file' });
+    c.push({ t: meta - clip.duration, kind: 'either', source: 'video file' });
+  }
+  const n = clip.name.match(NAME_RE);
+  if (n) { const t = naive(...n.slice(1)); if (sane(t)) c.push({ t, kind: 'either', source: 'file name' }); }
+  const mod = clip.file.lastModified / 1000;
+  if (sane(mod)) c.push({ t: mod - clip.duration, kind: 'utc', source: 'file time' });
+  clip.cands = c;
+  return clip;
+}
+
+/** OCR of the burned-in stamp, added as a candidate (optional; only when the user asks for it) */
+export async function readStampCandidate(clip, box = STAMP_BOX, onStep) {
+  const tmp = { ...clip, startLocal: null, name: '' };
+  await detectStart(tmp, box, onStep);
+  if (tmp.startLocal == null) return false;
+  clip.cands = [{ t: tmp.startLocal, kind: 'local', source: 'date on video' }, ...(clip.cands || []).filter(x => x.source !== 'date on video')];
+  return true;
+}
+
+const overlap = (s, d, t0, t1) => Math.max(0, Math.min(s + d, t1) - Math.max(s, t0));
+
+/** the UTC start a candidate means for a given camera time zone; 'either' gives both readings */
+const readings = (cand, tz) => cand.kind === 'utc' ? [cand.t] : cand.kind === 'local' ? [cand.t - tz * 3600] : [cand.t, cand.t - tz * 3600];
+
+/** choose the best candidate for one clip: a typed time always wins, else the first that sits mostly inside the activity, else the one that overlaps most */
+function pick(clip, tz, t0, t1) {
+  if (clip.typed != null) return { utc: clip.typed - tz * 3600, source: 'typed', cov: overlap(clip.typed - tz * 3600, clip.duration, t0, t1) };
+  let best = null;
+  for (const cand of clip.cands || []) for (const utc of readings(cand, tz)) {
+    const cov = overlap(utc, clip.duration, t0, t1);
+    if (cov >= 0.5 * clip.duration) return { utc, source: cand.source, cov };
+    if (!best || cov > best.cov) best = { utc, source: cand.source, cov };
+  }
+  return best;
+}
+
+/** picks the camera time zone (half-hour steps, within ±3 h of the usual zone) and each clip's start */
+export function resolveSync(clips, ride, preferred) {
+  if (!ride) return preferred;
+  const cands = Array.from({ length: 53 }, (_, k) => (k - 24) / 2).filter(z => Math.abs(z - preferred) <= 3)
+    .sort((a, b) => Math.abs(a - preferred) - Math.abs(b - preferred));
+  let bestTz = preferred, bestScore = -1;
+  for (const tz of cands) {
+    const score = clips.reduce((a, c) => a + (pick(c, tz, ride.t0, ride.t1)?.cov || 0), 0);
+    if (score > bestScore + 1e-6) { bestTz = tz; bestScore = score; }
+  }
+  return bestScore > 0 ? bestTz : preferred;
+}
+
+export function applySync(clips, tz, offset = 0, ride = null) {
+  for (const c of clips) {
+    const p = pick(c, tz, ride?.t0 ?? -Infinity, ride?.t1 ?? Infinity);
+    c.base = p ? p.utc : null; c.source = p ? p.source : '';
+    c.startUtc = c.base == null ? null : c.base + offset;
+    c.startLocal = c.base == null ? null : c.base + tz * 3600; // shown in the table as camera-clock time
+  }
 }
