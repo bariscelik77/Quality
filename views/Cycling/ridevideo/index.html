@@ -60,6 +60,7 @@
           <li data-i18n="t1">Activity file: <b>GPX, TCX or FIT</b> exported from Garmin Connect, Strava, Wahoo, Coros, Suunto, Polar or your watch app</li>
           <li data-i18n="t2">Any camera or phone: the app finds when each clip was recorded from the video file itself, so no date stamp on the picture is needed</li>
           <li data-i18n="t3">Several clips from one activity are fine; select them all</li>
+          <li data-i18n="t4">No activity file? Add just the videos: the app still makes a reel, without the numbers</li>
         </ul>
       </div>
     </div>
@@ -122,17 +123,52 @@
       <h3><span class="n">3</span><span data-i18n="s3">Make the video</span></h3>
       <div class="seg wide" role="group">
         <button type="button" data-mode="highlights" data-i18n="mH">Highlights</button>
+        <button type="button" data-mode="auto" data-i18n="mA">Auto edit</button>
         <button type="button" data-mode="full" data-i18n="mF">Full video</button>
       </div>
+      <p class="fine nodata" id="noDataNote" hidden data-i18n="noData">No activity file, so the video shows no numbers. Add a GPX, TCX or FIT file any time to put the data on it.</p>
       <div id="hlOpts">
+        <div id="autoOpts" hidden>
+          <p class="fine" data-i18n="autoHow">The app picks the moments, cuts them short and adds transitions, zoom and shake: a fast, Instagram-style reel. Add music under Sound and the cuts land on its beat.</p>
+          <div class="row">
+            <label><span data-i18n="pace">Clip lengths</span>
+              <select id="paceSel">
+                <option value="snappy" data-i18n="pS">Fast mix: 0.5 / 0.75 / 1 s</option>
+                <option value="calm" data-i18n="pC">Calmer mix: 1 / 1.5 / 2 s</option>
+              </select></label>
+            <label><span data-i18n="trans">Transitions</span>
+              <select id="transSel">
+                <option value="mixed" data-i18n="trM">Mixed</option>
+                <option value="fade" data-i18n="trF">Quick fade</option>
+                <option value="flash" data-i18n="trL">Flash</option>
+                <option value="zoom" data-i18n="trZ">Zoom punch</option>
+                <option value="whip" data-i18n="trW">Whip pan</option>
+                <option value="cut" data-i18n="trC">Hard cut</option>
+              </select></label>
+          </div>
+          <div class="checks">
+            <label class="chk"><input type="checkbox" id="fxZoom" checked> <span data-i18n="fxZ">Zoom in and out</span></label>
+            <label class="chk"><input type="checkbox" id="fxShake" checked> <span data-i18n="fxS">Shake on the action</span></label>
+            <label class="chk"><input type="checkbox" id="keepOrder" checked> <span data-i18n="ord">Keep time order</span></label>
+            <label class="chk"><input type="checkbox" id="showLabels"> <span data-i18n="labs">Moment labels (e.g. “Top speed”)</span></label>
+          </div>
+          <div class="row">
+            <button class="btn small" id="reroll" type="button" data-i18n="reroll">Shuffle the edit</button>
+            <span class="fine" id="beatInfo"></span>
+          </div>
+        </div>
         <div class="row">
           <label><span data-i18n="len">Length</span>
             <input type="number" id="hlLen" min="5" max="600" step="1" value="60" style="width:80px"> s</label>
-          <label><span data-i18n="each">Each clip</span>
+          <label id="eachRow"><span data-i18n="each">Each clip</span>
             <select id="hlClip"><option>0.5</option><option>0.75</option><option>1</option><option>1.5</option><option>2</option><option>3</option><option>4</option><option selected>5</option><option>6</option><option>8</option><option>10</option></select> s</label>
         </div>
         <p class="fine" id="hlMax"></p>
         <ol class="hl" id="hlList"></ol>
+        <div class="row hl-tools">
+          <button class="link" type="button" id="addMoment" data-i18n="addM">+ add the moment at the playhead</button>
+          <span class="fine" data-i18n="hlTip">Click a clip to see it. ✕ drops it, ↻ swaps it for another moment.</span>
+        </div>
       </div>
       <div id="fullOpts" hidden>
         <div class="row">
@@ -155,6 +191,17 @@
             <option value="off" data-i18n="stO">None, or leave it</option>
             <option value="zoom" data-i18n="stZ">Zoom to hide it</option>
           </select></label>
+      </div>
+      <h4 data-i18n="ovH">Data overlay</h4>
+      <div class="checks" id="dataChkRow">
+        <label class="chk"><input type="checkbox" id="showData" checked> <span data-i18n="showD">Show the activity data on the video</span></label>
+      </div>
+      <div id="ovPlace">
+        <label class="full"><span data-i18n="ovSize">Size</span> <input type="range" id="ovSize" min="0.5" max="1.3" step="0.05" value="1"></label>
+        <div class="row">
+          <span class="fine" data-i18n="ovDrag">Drag the numbers on the preview to move them (the mouse wheel also resizes).</span>
+          <button class="link" type="button" id="ovReset" data-i18n="ovReset">reset</button>
+        </div>
       </div>
       <h4 data-i18n="sound">Sound</h4>
       <div class="row">
@@ -250,7 +297,16 @@ window.I18N_TR = {
   stZ: 'Yakınlaştırıp gizle', stO: 'Yok ya da olduğu gibi bırak', sound: 'Ses', music: 'Arka plan müziği…', remove: 'kaldır',
   mvol: 'Müzik sesi', cvol: 'Kamera sesi (rüzgâr, yol)', render: 'Videoyu oluştur', cancel: 'İptal',
   rt: 'Her kare tam olarak işlenir, video takılmaz. İşlem bitene kadar bu sekmeyi açık tutun.',
-  about: 'Claude ile yapıldı. Masaüstü sürümü ve nasıl yapıldığı:', aboutL: 'Reelmetry’yi nasıl yaptım'
+  about: 'Claude ile yapıldı. Masaüstü sürümü ve nasıl yapıldığı:', aboutL: 'Reelmetry’yi nasıl yaptım',
+  t4: 'Etkinlik dosyanız yok mu? Sadece videoları ekleyin: uygulama yine reel hazırlar, rakamlar olmadan',
+  mA: 'Otomatik kurgu', noData: 'Etkinlik dosyası yok, bu yüzden videoda rakam görünmez. Verileri eklemek için istediğiniz zaman GPX, TCX veya FIT dosyası ekleyin.',
+  autoHow: 'Uygulama anları seçer, kısa keser ve geçiş, zoom ve sarsıntı ekler: hızlı, Instagram tarzı bir reel. Ses bölümünden müzik ekleyin, kesmeler müziğin ritmine oturur.',
+  pace: 'Klip uzunlukları', pS: 'Hızlı karışım: 0,5 / 0,75 / 1 sn', pC: 'Daha sakin: 1 / 1,5 / 2 sn',
+  trans: 'Geçişler', trM: 'Karışık', trF: 'Hızlı geçiş', trL: 'Flaş', trZ: 'Zoom vuruşu', trW: 'Hızlı kaydırma', trC: 'Düz kesme',
+  fxZ: 'Yakınlaş ve uzaklaş', fxS: 'Hareketli anlarda sarsıntı', ord: 'Zaman sırasını koru', labs: 'An etiketleri (ör. “En yüksek hız”)',
+  reroll: 'Kurguyu karıştır', addM: '+ oynatma noktasındaki anı ekle', hlTip: 'Görmek için bir klibe tıklayın. ✕ çıkarır, ↻ başka bir anla değiştirir.',
+  ovH: 'Veri katmanı', showD: 'Etkinlik verilerini videoda göster', ovSize: 'Boyut',
+  ovDrag: 'Taşımak için önizlemedeki rakamları sürükleyin (fare tekerleği boyutu da değiştirir).', ovReset: 'sıfırla'
 };
 </script>
 <script src="../../../assets/js/lang.js"></script>

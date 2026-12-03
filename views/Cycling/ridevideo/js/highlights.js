@@ -11,7 +11,7 @@ function rank(x, mask) {
   return out;
 }
 
-function score(ride) {
+export function score(ride) {
   const d = ride.d, n = ride.n, mov = d.moving;
   const hr = d.hr.map(v => (Number.isFinite(v) ? v : 0));
   const acc = new Float64Array(n);
@@ -40,11 +40,13 @@ function label(ride, a, b, p, cmax, sp) {
   return `${sp.pace ? 'Steady' : 'Cruising'} ${sp(mean(d.speed, a, b))}`;
 }
 
-export function findHighlights(ride, clips, total = 60, clipLen = 6, sport = null) {
+/** durs (optional): a length for each clip, in time order (auto edit); otherwise every clip is clipLen long */
+export function findHighlights(ride, clips, total = 60, clipLen = 6, sport = null, { durs = null } = {}) {
   sport = sport || detectSport(ride.type);
   const sp = ['running', 'walking'].includes(sport) ? Object.assign(x => `${fmtPace(x)} /km`, { pace: true }) : x => `${x.toFixed(0)} km/h`;
   // clips can be shorter than a second: scoring works on whole-second windows (L), the cut itself is clipLen long
   clipLen = Math.max(0.25, +clipLen || 1);
+  if (durs?.length) clipLen = Math.max(...durs);
   const p = score(ride), s = p.total, n = ride.n, L = Math.max(1, Math.ceil(clipLen));
   const cover = new Int32Array(n).fill(-1);
   clips.forEach((c, ci) => {
@@ -65,9 +67,9 @@ export function findHighlights(ride, clips, total = 60, clipLen = 6, sport = nul
   for (let i = 0; i < n; i++) if (cover[i] >= 0) { cmax.speed = Math.max(cmax.speed, ride.d.speed[i]); if (Number.isFinite(ride.d.hr[i])) cmax.hr = Math.max(cmax.hr, ride.d.hr[i]); }
 
   // never go over the chosen length: as many whole clips as fit
-  const nClips = Math.max(1, Math.floor(total / clipLen + 1e-6)), sep = Math.max(covered >= nClips * L * 3 ? L : 0, Math.floor(covered / (nClips * 2.5))); // short footage: let clips sit closer
+  const nClips = durs?.length || Math.max(1, Math.floor(total / clipLen + 1e-6)), sep = Math.max(covered >= nClips * L * 3 ? L : 0, Math.floor(covered / (nClips * 2.5))); // short footage: let clips sit closer
   const picks = [], taken = new Uint8Array(n);
-  const take = (i, lab) => { picks.push([i, lab]); for (let k = Math.max(0, i - sep); k < Math.min(n, i + L + sep); k++) taken[k] = 1; };
+  const take = (i, lab, hot = false) => { picks.push([i, lab, hot]); for (let k = Math.max(0, i - sep); k < Math.min(n, i + L + sep); k++) taken[k] = 1; };
   const peak = key => {
     let pi = -1, pv = -Infinity;
     for (let i = 0; i < n; i++) if (cover[i] >= 0 && Number.isFinite(ride.d[key][i]) && ride.d[key][i] > pv) { pv = ride.d[key][i]; pi = i; }
@@ -79,28 +81,35 @@ export function findHighlights(ride, clips, total = 60, clipLen = 6, sport = nul
   for (let i = 0; i < n; i++) if (cover[i] >= 0 && ride.d.moving[i] && valid[i]) { take(i, 'Rolling out'); break; }
   const must = cmax.speed >= 4 ? [['speed', () => `${sp.pace ? 'Fastest pace' : 'Top speed'} ${sp(cmax.speed)}`]] : [];
   if (ride.has.hr) must.push(['hr', () => `Max heart rate ${cmax.hr.toFixed(0)} bpm`]);
-  for (const [k, lab] of must) if (picks.length < nClips) { const i = peak(k); if (i != null) take(i, lab()); }
+  for (const [k, lab] of must) if (picks.length < nClips) { const i = peak(k); if (i != null) take(i, lab(), true); }
   while (picks.length < nClips) {
     let bi = -1, bv = 0;
     for (let i = 0; i < n; i++) if (!taken[i] && win[i] > bv) { bv = win[i]; bi = i; }
     if (bi < 0) break;
-    take(bi, label(ride, bi, bi + L, p, cmax, sp));
+    const lab = label(ride, bi, bi + L, p, cmax, sp);
+    take(bi, lab, /^(Sprint|Descent)/.test(lab));
   }
-  return picks.sort((a, b) => a[0] - b[0]).map(([i, lab]) => {
-    const ci = cover[i], utc = ride.t0 + i;
-    const off = (L - clipLen) / 2; // centre the cut in its window
-    return { clip: ci, start: utc - clips[ci].startUtc + off, dur: clipLen, utc: utc + off, label: lab };
+  return picks.sort((a, b) => a[0] - b[0]).map(([i, lab, hot], k) => {
+    const ci = cover[i], utc = ride.t0 + i, dur = durs?.[k] ?? clipLen;
+    const off = (L - dur) / 2; // centre the cut in its window
+    return { clip: ci, start: utc - clips[ci].startUtc + off, dur, utc: utc + off, label: lab, hot };
   });
 }
 
-/** whole clips in time order, trimmed on the joined timeline */
-export function fullSegments(clips, trimStart = 0, trimEnd = null) {
-  const order = clips.map((c, i) => i).filter(i => clips[i].startUtc != null).sort((a, b) => clips[a].startUtc - clips[b].startUtc);
+/** clip indexes in recording order; clips with no known start come last, as added (only kept when there is no activity file) */
+export function clipOrder(clips, all = false) {
+  const known = clips.map((c, i) => i).filter(i => clips[i].startUtc != null).sort((a, b) => clips[a].startUtc - clips[b].startUtc);
+  return all ? [...known, ...clips.map((c, i) => i).filter(i => clips[i].startUtc == null)] : known;
+}
+
+/** whole clips in time order, trimmed on the joined timeline (all = also clips with no known start: video-only mode) */
+export function fullSegments(clips, trimStart = 0, trimEnd = null, all = false) {
+  const order = clipOrder(clips, all);
   const end = trimEnd ?? order.reduce((a, i) => a + clips[i].duration, 0);
   const segs = []; let pos = 0;
   for (const i of order) {
     const c = clips[i], a = Math.max(trimStart - pos, 0), b = Math.min(end - pos, c.duration);
-    if (b - a > 0.5) segs.push({ clip: i, start: a, dur: b - a, utc: c.startUtc + a, label: null });
+    if (b - a > 0.5) segs.push({ clip: i, start: a, dur: b - a, utc: c.startUtc == null ? null : c.startUtc + a, label: null });
     pos += c.duration;
   }
   return segs;

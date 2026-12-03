@@ -2,6 +2,8 @@
 // Real time: a 60 s reel takes about 60 s; a 50 min ride takes about 50 min (keep the tab in front).
 // Adapted from AsanaReel (theyoginim/video/js/render.js), including its stall watchdog.
 import { drawCamera, sourceCrop, loadFonts } from './overlay.js';
+import { FxComposer } from './fx.js';
+import { titleCard } from './encode.js';
 import { drawStamp } from './brand.js';
 
 const TITLE_LEN = 3.5, TITLE_FADE = 0.8, FADE = 0.25;
@@ -23,7 +25,8 @@ const once = (el, ev) => new Promise((res, rej) => {
  */
 export async function renderVideo(job) {
   const ac = new AudioContext(); // created inside the click
-  const L = job.overlay.L, { W, H } = L;
+  const L = job.layout || job.overlay.L, { W, H } = L;
+  const fx = new FxComposer(W, H);
   await loadFonts();
 
   const v = document.createElement('video');
@@ -39,6 +42,7 @@ export async function renderVideo(job) {
   let music = null, gM = null;
   if (job.musicUrl && job.musicVol > 0) {
     music = new Audio(job.musicUrl); music.loop = true;
+    if (job.musicOffset) music.currentTime = job.musicOffset; // beat-synced: start on the first beat
     gM = ac.createGain(); gM.gain.value = 0;
     ac.createMediaElementSource(music).connect(gM).connect(dest);
     await once(music, 'canplay').catch(() => { music = null; });
@@ -65,11 +69,11 @@ export async function renderVideo(job) {
     if (!alive) return;
     if (seg && v.readyState >= 2) {
       const t = v.currentTime, local = Math.max(0, t - seg.start), outT = done + local;
-      drawCamera(ctx, v, L, crop);
-      job.overlay.draw(ctx, clip.startUtc + t, seg.label);
+      seg.fx ? fx.frame(ctx, v, L, crop, seg, local) : drawCamera(ctx, v, L, crop);
+      job.overlay?.draw(ctx, clip.startUtc + t, seg.label);
       if (job.brand) drawStamp(ctx, W, H);
-      if (job.showTitle && outT < TITLE_LEN + TITLE_FADE) job.overlay.drawTitle(ctx, job.summary, outT < TITLE_LEN ? 1 : 1 - (outT - TITLE_LEN) / TITLE_FADE);
-      if (job.highlights) {
+      if (job.showTitle && outT < TITLE_LEN + TITLE_FADE) titleCard(ctx, job, L, outT < TITLE_LEN ? 1 : 1 - (outT - TITLE_LEN) / TITLE_FADE);
+      if (job.highlights && !seg.fx) {
         const f = Math.min(FADE, seg.dur / 5), a = Math.max(0, 1 - local / f, 1 - (seg.dur - local) / f);
         if (a > 0) { ctx.fillStyle = `rgba(0,0,0,${Math.min(1, a)})`; ctx.fillRect(0, 0, W, H); }
       }
@@ -132,6 +136,7 @@ export async function renderVideo(job) {
         tick();
       });
       v.pause();
+      if (s.fx) fx.endSegment(s);
       done += s.dur;
     }
     if (gM) { gM.gain.setTargetAtTime(0, ac.currentTime, 0.2); await new Promise(r => setTimeout(r, 400)); }

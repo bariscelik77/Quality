@@ -105,8 +105,9 @@ export function drawCamera(g, v, L, crop) {
 
 // ---------------------------------------------------------------- data overlay
 export class Overlay {
-  constructor(ride, L, { maxHr = 185, title = '', tzHours = 0, style = null } = {}) {
+  constructor(ride, L, { maxHr = 185, title = '', tzHours = 0, style = null, place = null } = {}) {
     Object.assign(this, { ride, L, maxHr, title: title || ride.name, tzHours });
+    this.place = place || { x: 0, y: 0, s: 1 }; // where the user moved the overlay: shift (fractions of W, H) and size
     this.style = { ...presetStyle(detectSport(ride.type), ride.has), ...(style || {}) };
     this.sport = this.style.sport;
     this.cadMul = ride.has.cad ? cadenceMultiplier(this.sport, ride.d.cad) : 1;
@@ -181,11 +182,18 @@ export class Overlay {
     this.base = base;
   }
 
-  /** draws the live band into g at the layout's band position */
+  /** the overlay's box on the frame after the user's move / resize: [x, y, w, h] */
+  bandRect() {
+    const [bx, by, bw, bh] = this.L.band, { x = 0, y = 0, s = 1 } = this.place;
+    const cx = bx + bw / 2 + x * this.L.W, cy = by + bh / 2 + y * this.L.H;
+    return [cx - (bw * s) / 2, cy - (bh * s) / 2, bw * s, bh * s];
+  }
+
+  /** draws the live band into g at the layout's band position (moved and sized as the user set it) */
   draw(g, t, label) {
     const v = this.ride.at(t), { u, L } = this;
-    const [bx, by] = L.band;
-    g.save(); g.translate(bx, by);
+    const [rx, ry, , ] = this.bandRect(), s = this.place.s || 1;
+    g.save(); g.translate(rx, ry); g.scale(s, s);
     g.drawImage(this.base, 0, 0);
     // profile progress
     const [px, py, pw, ph] = this.prof;
@@ -309,4 +317,27 @@ export class Overlay {
     }
     g.restore();
   }
+}
+
+/** title card without activity data (video-only mode): the title and the date */
+export function drawPlainTitle(g, L, title, date, alpha = 1) {
+  title = String(title || '').replace(/_+/g, ' ').replace(/\s+/g, ' ').trim();
+  if (alpha <= 0 || (!title && !date)) return;
+  const { W, H, kind } = L;
+  g.save(); g.globalAlpha = alpha;
+  if (kind === 'landscape') {
+    const u = Math.min(W, H) / 1080, x = 56 * u, [px, lines] = title ? fitLines(g, title, W - 2 * x, 86 * u, 46 * u) : [86 * u, []], lh = px * 1.08, dy = lh * Math.max(0, lines.length - 1);
+    vgrad(g, 0, 0, W, H * 0.32 + dy, 0.7, 0);
+    lines.forEach((ln, k) => text(g, x, 118 * u + k * lh, ln, px));
+    g.fillStyle = ACCENT; rrect(g, x, 140 * u + dy, 90 * u, 7 * u, 3); g.fill();
+    if (date) text(g, x, 196 * u + dy, date, 34 * u, { weight: 600, fill: SOFT });
+  } else {
+    const areaH = kind === 'vertical-fit' ? L.video[1] : 560, cx = W / 2, yb = areaH - 70;
+    if (kind === 'vertical-crop') vgrad(g, 0, 0, W, 560, 0.75, 0);
+    const [px, lines] = title ? fitLines(g, title, W - 120, 92, 54) : [92, []], lh = px * 1.08, top = yb - 110 - lh * Math.max(0, lines.length - 1);
+    lines.forEach((ln, k) => text(g, cx, top + k * lh, ln, px, { align: 'center' }));
+    g.fillStyle = ACCENT; rrect(g, cx - 50, yb - 80, 100, 7, 3); g.fill();
+    if (date) text(g, cx, yb - 20, date, 38, { weight: 600, fill: SOFT, align: 'center' });
+  }
+  g.restore();
 }

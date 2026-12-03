@@ -4,7 +4,10 @@ import { SPORTS, detectSport, presetStyle } from './fields.js';
 import { drawStamp } from './brand.js';
 import { probe, findCandidates, readStampCandidate, resolveSync, applySync, STAMP_BOX, fmtNaive, parseNaive } from './sync.js';
 import { Overlay, makeLayout, sourceCrop, drawCamera, loadFonts, fmtTime } from './overlay.js';
-import { findHighlights, fullSegments } from './highlights.js';
+import { findHighlights, fullSegments, clipOrder } from './highlights.js';
+import { autoEdit, spreadMoments, swapMoment, assignFx, rng } from './edit.js';
+import { FxComposer, FX_NAMES } from './fx.js';
+import { analyseBeats } from './beats.js';
 import { renderVideo, pickMime } from './render.js';
 import { encodeVideo, prepareTracks, canEncode } from './encode.js';
 
@@ -18,13 +21,17 @@ let toastT;
 const toast = (m, ms = 3500) => { const el = $('#toast'); el.textContent = m; el.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), ms); };
 
 // ---------- settings ----------
-const DEF = { kind: 'landscape', mode: 'highlights', hlLen: 60, hlClip: 5, tz: -new Date().getTimezoneOffset() / 60, maxHr: 185, stamp: 'off', musicVol: 0.7, camVol: 0.4, showTitle: true, brand: true };
+const DEF = { kind: 'landscape', mode: 'highlights', hlLen: 60, hlClip: 5, tz: -new Date().getTimezoneOffset() / 60, maxHr: 185, stamp: 'off', musicVol: 0.7, camVol: 0.4, showTitle: true, brand: true,
+  pace: 'snappy', trans: 'mixed', fxZoom: true, fxShake: true, keepOrder: true, showLabels: false, showData: true, place: {} };
 let S = { ...DEF };
 try { S = { ...DEF, ...JSON.parse(localStorage.getItem('ridevideo') || '{}') }; } catch {}
 const save = () => { try { localStorage.setItem('ridevideo', JSON.stringify(S)); } catch {} };
 
 // ---------- state ----------
-const st = { clips: [], ride: null, rideFile: '', sport: 'cycling', tz: S.tz, offset: 0, cur: 0, overlay: null, layout: null, segs: [], music: null, rendering: null, busy: false };
+const st = { clips: [], ride: null, rideFile: '', sport: 'cycling', tz: S.tz, offset: 0, cur: 0, overlay: null, layout: null, segs: [], music: null, rendering: null, busy: false,
+  seed: (Math.random() * 2 ** 31) | 0, beats: null, banned: [], fx: null, drag: null, hover: false };
+/** activity data drawn on the video? (needs an activity file, and the user can turn it off) */
+const dataOn = () => !!st.ride && S.showData;
 const v = $('#srcVideo'), canvas = $('#preview'), ctx = canvas.getContext('2d');
 
 // ---------- files ----------
@@ -101,7 +108,8 @@ function refreshFiles() {
     [L('Avg speed', 'Ort. hız'), `${s.avgSpeed.toFixed(1)} km/h`], [L('Avg HR', 'Ort. nabız'), s.avgHr ? `${s.avgHr.toFixed(0)} bpm` : '–'], [L('Max HR', 'Maks. nabız'), s.maxHr ? `${s.maxHr.toFixed(0)} bpm` : '–'],
   ].map(([k, val]) => `<div><small>${k}</small><b>${val}</b></div>`).join('');
   $('#syncCard').hidden = !(st.ride && st.clips.length);
-  $('#outCard').hidden = $('#syncCard').hidden;
+  $('#outCard').hidden = !st.clips.length; // video-only reels work without an activity file
+  $('#noDataNote').hidden = !!st.ride; $('#dataChkRow').hidden = !st.ride; $('#ovPlace').hidden = !dataOn();
   const sel = $('#clipSel');
   sel.hidden = st.clips.length < 2;
   sel.innerHTML = st.clips.map((c, i) => `<option value="${i}">${esc(c.name)}</option>`).join('');
@@ -142,7 +150,9 @@ function rebuildOverlay() {
   const [, , cw, ch] = sourceCrop(c.width, c.height, S.stamp, STAMP_BOX);
   st.layout = makeLayout(S.kind, cw, ch);
   canvas.width = st.layout.W; canvas.height = st.layout.H;
-  st.overlay = st.ride ? new Overlay(st.ride, st.layout, { maxHr: +S.maxHr, title: $('#titleIn').value, tzHours: st.tz, style: presetStyle(st.sport, st.ride.has) }) : null;
+  st.overlay = dataOn() ? new Overlay(st.ride, st.layout, { maxHr: +S.maxHr, title: $('#titleIn').value, tzHours: st.tz, style: presetStyle(st.sport, st.ride.has), place: placeFor(S.kind) }) : null;
+  st.fx = new FxComposer(st.layout.W, st.layout.H);
+  $('#ovSize').value = placeFor(S.kind).s;
 }
 
 function showViewer() {
@@ -163,15 +173,23 @@ function loop() {
   const c = st.clips[st.cur];
   if (c && st.layout && v.readyState >= 2) {
     const crop = sourceCrop(v.videoWidth, v.videoHeight, S.stamp, STAMP_BOX);
-    drawCamera(ctx, v, st.layout, crop);
-    if (st.overlay && c.startUtc != null) {
-      const t = c.startUtc + v.currentTime, seg = st.segs.find(s => s.clip === st.cur && v.currentTime >= s.start && v.currentTime < s.start + s.dur);
-      st.overlay.draw(ctx, t, S.mode === 'highlights' ? seg?.label : null);
+    const seg = S.mode !== 'full' ? st.segs.find(s => !s.off && s.clip === st.cur && v.currentTime >= s.start && v.currentTime < s.start + s.dur) : null;
+    // auto edit: the preview shows each clip's zoom and shake (transitions only appear in the rendered video)
+    if (seg?.fx && st.fx) st.fx.frame(ctx, v, st.layout, crop, seg, v.currentTime - seg.start, false);
+    else drawCamera(ctx, v, st.layout, crop);
+    if (!st.overlay) {
+      drawStamp(ctx, st.layout.W, st.layout.H); // the logo is always on in the free web version
+      $('#nowLbl').innerHTML = st.ride ? L('Activity data is turned off for this video.', 'Bu video için etkinlik verileri kapalı.')
+        : L('No activity file: the video will have no numbers. Add a GPX, TCX or FIT file to show them.', 'Etkinlik dosyası yok: videoda rakam olmayacak. Göstermek için GPX, TCX veya FIT dosyası ekleyin.');
+    } else if (c.startUtc != null) {
+      const t = c.startUtc + v.currentTime;
+      st.overlay.draw(ctx, t, segLabel(seg));
+      if (st.hover || st.drag) outlineOverlay();
       drawStamp(ctx, st.layout.W, st.layout.H); // the logo is always on in the free web version
       const inRide = t >= st.ride.t0 && t <= st.ride.t1;
       $('#nowLbl').innerHTML = inRide ? L(`Ride time <b>${fmtTime(t - st.ride.t0)}</b> · check that speed and heart rate match the picture`, `Sürüş zamanı <b>${fmtTime(t - st.ride.t0)}</b> · hız ve nabzın görüntüyle uyuştuğunu kontrol edin`)
         : L('This moment is outside the ride data.', 'Bu an sürüş verisinin dışında.');
-    } else $('#nowLbl').textContent = st.ride ? L('Waiting for the clock stamp…', 'Saat damgası bekleniyor…') : L('Add the activity file (GPX, TCX or FIT).', 'Etkinlik dosyasını ekleyin (GPX, TCX veya FIT).');
+    } else $('#nowLbl').textContent = L('Waiting for the clock stamp…', 'Saat damgası bekleniyor…');
     $('#timeLbl').textContent = `${fmt(v.currentTime)} / ${fmt(c.duration)}`;
     if (!scrubbing) $('#scrub').value = String(Math.round((v.currentTime / c.duration) * 1000));
   }
@@ -179,33 +197,104 @@ function loop() {
 }
 let scrubbing = false;
 
-// ---------- highlights ----------
-/** longest highlight video allowed: the synced footage, and never more than 10 minutes */
+// ---------- highlights / auto edit ----------
+/** longest highlight video allowed: the synced footage (all footage without an activity file), and never more than 10 minutes */
 const LEN_CAP = 600;
 function maxLen() {
-  if (!st.ride) return LEN_CAP;
-  const cov = st.clips.reduce((a, c) => a + (c.startUtc == null ? 0 : Math.max(0, Math.min(c.startUtc + c.duration, st.ride.t1) - Math.max(c.startUtc, st.ride.t0))), 0);
+  const cov = st.ride
+    ? st.clips.reduce((a, c) => a + (c.startUtc == null ? 0 : Math.max(0, Math.min(c.startUtc + c.duration, st.ride.t1) - Math.max(c.startUtc, st.ride.t0))), 0)
+    : st.clips.reduce((a, c) => a + c.duration, 0);
   return Math.max(5, Math.min(LEN_CAP, Math.floor(cov)));
 }
 const clampLen = x => Math.round(Math.min(maxLen(), Math.max(5, Number.isFinite(x) && x > 0 ? x : 60)));
 
+/** picks the clips again (settings changed, files changed, or "Shuffle") */
 function refreshHighlights() {
   const list = $('#hlList');
-  st.segs = [];
-  if (!st.ride || !st.clips.some(c => c.startUtc != null)) { list.innerHTML = ''; return; }
+  st.segs = []; st.banned = [];
+  if (!st.clips.length || (st.ride && !st.clips.some(c => c.startUtc != null))) { list.innerHTML = ''; return; }
   const mx = maxLen(), len = Math.min(+S.hlLen || 60, mx);
   $('#hlLen').max = mx; $('#hlLen').value = len;
-  $('#hlMax').textContent = L(`Type any length from 5 s up to ${fmt(mx)} (max)${mx < LEN_CAP ? ', the synced footage' : ''}.`,
-    `5 sn ile ${fmt(mx)} (en fazla) arasında istediğiniz uzunluğu yazın${mx < LEN_CAP ? ' (senkronize görüntü kadar)' : ''}.`);
+  $('#hlMax').textContent = L(`Type any length from 5 s up to ${fmt(mx)} (max)${mx < LEN_CAP ? (st.ride ? ', the synced footage' : ', all the footage') : ''}.`,
+    `5 sn ile ${fmt(mx)} (en fazla) arasında istediğiniz uzunluğu yazın${mx < LEN_CAP ? (st.ride ? ' (senkronize görüntü kadar)' : ' (tüm görüntü kadar)') : ''}.`);
   try {
-    st.segs = findHighlights(st.ride, st.clips, len, +S.hlClip, st.sport);
-    const tot = st.segs.reduce((a, s) => a + s.dur, 0);
-    list.innerHTML = `<li class="sum">${L(`${st.segs.length} clips · ${tot.toFixed(1)} s`, `${st.segs.length} klip · ${tot.toFixed(1)} sn`)}</li>` + st.segs.map((s, i) => `<li data-i="${i}"><span class="at">${fmtTime(s.utc - st.ride.t0)}</span>${esc(trLabel(s.label))}</li>`).join('');
+    if (S.mode === 'auto') {
+      st.segs = autoEdit({ ride: st.ride, clips: st.clips, sport: st.sport, total: len, pace: S.pace, transition: S.trans, zoom: S.fxZoom, shake: S.fxShake,
+        keepOrder: S.keepOrder, seed: st.seed, beats: st.music ? st.beats : null });
+    } else if (st.ride) st.segs = findHighlights(st.ride, st.clips, len, +S.hlClip, st.sport);
+    else {
+      const n = Math.max(1, Math.floor(len / +S.hlClip + 1e-6));
+      st.segs = spreadMoments(st.clips, Array(n).fill(+S.hlClip), rng(st.seed));
+    }
+    if (!st.segs.length) throw new Error(L('The clips are too short for this.', 'Klipler bunun için çok kısa.'));
+    drawList();
   } catch (e) { list.innerHTML = `<li class="warn">${esc(e.message)}</li>`; }
+  showBeat();
 }
+
+/** the clip list: each row can be dropped / kept again and swapped for another moment */
+function drawList() {
+  const list = $('#hlList'), keep = st.segs.filter(s => !s.off), tot = keep.reduce((a, s) => a + s.dur, 0);
+  const at = s => (st.ride && s.utc != null ? fmtTime(s.utc - st.ride.t0) : `${L('Clip', 'Klip')} ${clipOrder(st.clips, true).indexOf(s.clip) + 1} · ${fmt(s.start)}`);
+  const fxTxt = s => (s.fx ? ` <span class="fx">${s.dur.toFixed(2).replace(/0$/, '')} ${L('s', 'sn')} · ${L(...FX_NAMES[s.fx.tin])}${s.fx.zoom ? ' · ' + L(s.fx.zoom === 'in' ? 'zoom in' : 'zoom out', s.fx.zoom === 'in' ? 'yakınlaş' : 'uzaklaş') : ''}${s.fx.shake ? ' · ' + L('shake', 'sarsıntı') : ''}</span>` : '');
+  list.innerHTML = `<li class="sum">${L(`${keep.length} clips · ${tot.toFixed(1)} s`, `${keep.length} klip · ${tot.toFixed(1)} sn`)}${st.segs.length > keep.length ? L(` (${st.segs.length - keep.length} dropped)`, ` (${st.segs.length - keep.length} çıkarıldı)`) : ''}</li>`
+    + st.segs.map((s, i) => `<li data-i="${i}"${s.off ? ' class="off"' : ''}><span class="at">${at(s)}</span><span class="lb">${esc(trLabel(s.label || ''))}${fxTxt(s)}</span>`
+      + `<span class="acts"><button type="button" data-act="drop" title="${s.off ? L('Keep', 'Geri al') : L('Drop', 'Çıkar')}">${s.off ? '↺' : '✕'}</button>`
+      + `<button type="button" data-act="swap" title="${L('Swap for another moment', 'Başka bir anla değiştir')}"${s.off ? ' disabled' : ''}>↻</button></span></li>`).join('');
+}
+
+function listAction(i, act) {
+  const s = st.segs[i];
+  if (act === 'drop') { s.off = !s.off; drawList(); return; }
+  const alt = swapMoment(st.segs, i, { ride: st.ride, clips: st.clips, banned: st.banned, seed: st.seed + i * 7919 + st.banned.length });
+  if (!alt) return toast(L('No other moment left to swap in.', 'Yerine konacak başka an kalmadı.'));
+  st.banned.push(s); st.segs[i] = alt;
+  drawList(); selectClip(alt.clip, alt.start);
+}
+
+/** adds the moment at the playhead as a clip (length: the clip setting, or about one beat in an auto edit) */
+function addMoment() {
+  const c = st.clips[st.cur];
+  if (!c) return;
+  const auto = S.mode === 'auto', beat = auto && st.music && st.beats ? st.beats.period : null;
+  const dur = auto ? (beat ? beat * Math.max(1, Math.round(0.75 / beat)) : 0.75) : +S.hlClip;
+  const start = Math.max(0, Math.min(v.currentTime, c.duration - dur));
+  if (st.ride && c.startUtc == null) return toast(L('This clip is not synced yet.', 'Bu klip henüz senkronize değil.'));
+  const seg = { clip: st.cur, start, dur, utc: c.startUtc == null ? null : c.startUtc + start, label: 'Your pick', hot: false, manual: true };
+  if (auto) assignFx(seg, st.segs.length, { transition: S.trans, zoom: S.fxZoom, shake: S.fxShake }, rng(st.seed + st.segs.length));
+  const order = clipOrder(st.clips, true), key = x => order.indexOf(x.clip) * 1e7 + x.start;
+  let at = st.segs.length;
+  if (!auto || S.keepOrder) { at = st.segs.findIndex(x => key(x) > key(seg)); if (at < 0) at = st.segs.length; }
+  st.segs.splice(at, 0, seg);
+  drawList();
+  toast(L('Added to the clip list.', 'Klip listesine eklendi.'));
+}
+
+function showBeat() {
+  const el = $('#beatInfo');
+  if (!el) return;
+  el.textContent = !st.music ? L('Tip: add music below and the cuts follow its beat.', 'İpucu: aşağıdan müzik ekleyin, kesmeler ritmine uysun.')
+    : st.beats === 'busy' ? L('Finding the beat…', 'Ritim bulunuyor…')
+    : st.beats ? L(`♪ ${Math.round(st.beats.bpm)} BPM: cuts land on the beat`, `♪ ${Math.round(st.beats.bpm)} BPM: kesmeler ritme oturuyor`)
+    : L('Could not find a beat in this music; using the length mix.', 'Bu müzikte ritim bulunamadı; uzunluk karışımı kullanılıyor.');
+}
+
+async function loadBeats() {
+  const m = st.music;
+  st.beats = 'busy'; showBeat();
+  let b = null;
+  try { b = await analyseBeats(m.url); } catch (e) { console.warn('beat detection failed', e); }
+  if (st.music !== m) return;
+  st.beats = b; showBeat();
+  if (S.mode === 'auto') refreshHighlights();
+}
+
+/** the label chip for a segment: always in Highlights, optional in an auto edit */
+const segLabel = seg => (!seg ? null : seg.fx ? (S.showLabels ? seg.label : null) : S.mode === 'highlights' ? seg.label : null);
+
 const trLabel = s => (window.I18N?.lang === 'tr' ? s.replace('Rolling out', 'Yola çıkış').replace('Top speed', 'En yüksek hız').replace('Max heart rate', 'En yüksek nabız')
   .replace('Heart rate', 'Nabız').replace('Climbing', 'Tırmanış').replace('Descent', 'İniş').replace('Sprint', 'Sprint').replace('Cruising', 'Seyir')
-  .replace('Fastest pace', 'En hızlı tempo').replace('Steady', 'Sabit tempo') : s);
+  .replace('Fastest pace', 'En hızlı tempo').replace('Steady', 'Sabit tempo').replace('Your pick', 'Sizin seçiminiz') : s);
 
 function orderedClips() { return st.clips.map((c, i) => i).filter(i => st.clips[i].startUtc != null).sort((a, b) => st.clips[a].startUtc - st.clips[b].startUtc); }
 function joinedNow() {
@@ -219,16 +308,18 @@ async function doRender() {
   if (st.rendering) return;
   if (!window.MediaRecorder) return toast(L('This browser cannot record video. Use Chrome or Edge on a computer.', 'Bu tarayıcı video kaydedemiyor. Bilgisayarda Chrome veya Edge kullanın.'), 6000);
   let segs;
-  if (S.mode === 'highlights') segs = st.segs;
+  if (S.mode !== 'full') segs = st.segs.filter(x => !x.off).map(x => ({ ...x, label: segLabel(x) }));
   else {
     const a = parseTime($('#trimA').value) ?? 0, b = parseTime($('#trimB').value);
-    segs = fullSegments(st.clips, a, b);
+    segs = fullSegments(st.clips, a, b, !st.ride);
   }
   if (!segs?.length) return toast(L('Nothing to render: check the sync.', 'Oluşturulacak bir şey yok: senkronizasyonu kontrol edin.'));
   v.pause();
   const exact = canEncode();
   const mime = exact ? 'video/mp4' : pickMime(), ext = mime.includes('mp4') ? 'mp4' : 'webm';
-  const s = st.ride.summary(), d = new Date((s.start.getTime() / 1000 + st.tz * 3600) * 1000).toISOString().slice(0, 10);
+  const s = st.ride?.summary() || null, first = st.clips[clipOrder(st.clips, true)[0]];
+  const startSec = s ? s.start.getTime() / 1000 : first?.startUtc ?? first?.file.lastModified / 1000 ?? Date.now() / 1000;
+  const d = new Date((startSec + st.tz * 3600) * 1000).toISOString().slice(0, 10);
   const slug = ($('#titleIn').value || 'ride').replace(/[^\w-]+/g, '_').slice(0, 40);
   const name = `${d}_${slug}_${S.mode}_${S.kind === 'landscape' ? '16x9' : 'reel'}.${ext}`;
   let writable = null;
@@ -245,8 +336,10 @@ async function doRender() {
   try {
     const job = {
       clips: st.clips, segments: segs, overlay: st.overlay, summary: s, stampMode: S.stamp, stampBox: STAMP_BOX,
-      highlights: S.mode === 'highlights', showTitle: S.showTitle, brand: true,
+      highlights: S.mode !== 'full', showTitle: S.showTitle, brand: true,
       musicUrl: st.music?.url, musicVol: +S.musicVol, camVol: +S.camVol, writable, signal: ac.signal,
+      layout: st.layout, title: $('#titleIn').value, date: titleDate(startSec),
+      musicOffset: S.mode === 'auto' && st.beats?.offset ? st.beats.offset : 0,
     };
     // preferred: frame-exact WebCodecs encoder; fallback: real-time recording
     const tracks = exact ? await prepareTracks(st.clips, segs) : null;
@@ -284,11 +377,80 @@ async function doRender() {
   }
 }
 
+/** date line for the title card when there is no activity data: "3 Dec 2026" */
+function titleDate(sec) {
+  const t = new Date((sec + st.tz * 3600) * 1000);
+  if (!Number.isFinite(t.getTime())) return '';
+  const mon = L('Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec', 'Oca Şub Mar Nis May Haz Tem Ağu Eyl Eki Kas Ara').split(' ')[t.getUTCMonth()];
+  return `${t.getUTCDate()} ${mon} ${t.getUTCFullYear()}`;
+}
+
+// ---------- overlay position and size (drag on the preview) ----------
+function placeFor(kind) {
+  const p = S.place[kind];
+  if (!p || !Number.isFinite(p.x)) S.place[kind] = { x: 0, y: 0, s: 1 };
+  return S.place[kind];
+}
+function canvasPoint(e) {
+  const r = canvas.getBoundingClientRect();
+  return [((e.clientX - r.left) / r.width) * canvas.width, ((e.clientY - r.top) / r.height) * canvas.height];
+}
+function onOverlay(pt) {
+  if (!st.overlay) return false;
+  const [x, y, w, h] = st.overlay.bandRect();
+  return pt[0] >= x && pt[0] <= x + w && pt[1] >= y && pt[1] <= y + h;
+}
+function outlineOverlay() {
+  const [x, y, w, h] = st.overlay.bandRect(), u = st.layout.W / 1280;
+  ctx.save(); ctx.setLineDash([12 * u, 8 * u]); ctx.lineWidth = 3 * u; ctx.strokeStyle = 'rgba(255,122,61,.95)';
+  ctx.strokeRect(x + 2, y + 2, w - 4, h - 4); ctx.restore();
+}
+/** keep at least a quarter of the overlay on the frame */
+function clampPlace(p) {
+  const [bx, by, bw, bh] = st.layout.band, { W, H } = st.layout;
+  p.s = Math.min(1.3, Math.max(0.5, p.s));
+  const hw = (bw * p.s) / 2, hh = (bh * p.s) / 2, cx0 = bx + bw / 2, cy0 = by + bh / 2;
+  const cx = Math.min(W + hw / 2, Math.max(-hw / 2, cx0 + p.x * W)), cy = Math.min(H + hh / 2, Math.max(-hh / 2, cy0 + p.y * H));
+  p.x = (cx - cx0) / W; p.y = (cy - cy0) / H;
+}
+function bindOverlayDrag() {
+  canvas.addEventListener('pointerdown', e => {
+    const pt = canvasPoint(e);
+    if (!onOverlay(pt)) return;
+    const p = placeFor(S.kind);
+    st.drag = { pt, x: p.x, y: p.y }; canvas.setPointerCapture(e.pointerId); e.preventDefault();
+  });
+  canvas.addEventListener('pointermove', e => {
+    const pt = canvasPoint(e);
+    if (st.drag) {
+      const p = placeFor(S.kind);
+      p.x = st.drag.x + (pt[0] - st.drag.pt[0]) / canvas.width; p.y = st.drag.y + (pt[1] - st.drag.pt[1]) / canvas.height;
+      clampPlace(p);
+    }
+    st.hover = onOverlay(pt);
+    canvas.style.cursor = st.drag ? 'grabbing' : st.hover ? 'grab' : '';
+  });
+  const end = () => { if (st.drag) { st.drag = null; save(); } };
+  canvas.addEventListener('pointerup', end); canvas.addEventListener('pointercancel', end);
+  canvas.addEventListener('pointerleave', () => { st.hover = false; });
+  canvas.addEventListener('wheel', e => {
+    if (!onOverlay(canvasPoint(e))) return;
+    e.preventDefault();
+    const p = placeFor(S.kind); p.s = Math.round((p.s - Math.sign(e.deltaY) * 0.05) * 100) / 100; clampPlace(p);
+    $('#ovSize').value = p.s; save();
+  }, { passive: false });
+  $('#ovSize').oninput = e => { const p = placeFor(S.kind); p.s = +e.target.value; clampPlace(p); save(); };
+  $('#ovReset').onclick = () => { S.place[S.kind] = { x: 0, y: 0, s: 1 }; save(); rebuildOverlay(); };
+}
+
 // ---------- UI ----------
 function setSeg(attr, val) { $$(`[data-${attr}]`).forEach(b => b.classList.toggle('on', b.dataset[attr] === val)); }
 function applyUI() {
   setSeg('kind', S.kind); setSeg('mode', S.mode);
-  $('#hlOpts').hidden = S.mode !== 'highlights'; $('#fullOpts').hidden = S.mode !== 'full';
+  $('#hlOpts').hidden = S.mode === 'full'; $('#fullOpts').hidden = S.mode !== 'full';
+  $('#autoOpts').hidden = S.mode !== 'auto'; $('#eachRow').hidden = S.mode === 'auto';
+  $('#paceSel').value = S.pace; $('#transSel').value = S.trans; $('#fxZoom').checked = S.fxZoom; $('#fxShake').checked = S.fxShake;
+  $('#keepOrder').checked = S.keepOrder; $('#showLabels').checked = S.showLabels; $('#showData').checked = S.showData;
   $('#hlLen').value = String(S.hlLen); $('#hlClip').value = String(S.hlClip);
   $('#maxHr').value = S.maxHr; $('#stampSel').value = S.stamp;
   $('#musicVol').value = S.musicVol; $('#camVol').value = S.camVol; $('#showTitle').checked = S.showTitle;
@@ -311,7 +473,7 @@ function bind() {
   scrub.onchange = () => (scrubbing = false);
   $('#clipSel').onchange = e => selectClip(+e.target.value);
   $$('[data-kind]').forEach(b => (b.onclick = () => { S.kind = b.dataset.kind; save(); applyUI(); rebuildOverlay(); }));
-  $$('[data-mode]').forEach(b => (b.onclick = () => { S.mode = b.dataset.mode; save(); applyUI(); }));
+  $$('[data-mode]').forEach(b => (b.onclick = () => { const was = S.mode; S.mode = b.dataset.mode; save(); applyUI(); if ((was === 'auto') !== (S.mode === 'auto')) refreshHighlights(); }));
   $('#tzIn').onchange = e => { st.tz = +e.target.value || 0; S.tz = st.tz; save(); resync(); };
   $('#offIn').oninput = e => { st.offset = Math.round(+$('#offMin').value || 0) * 60 + +e.target.value; showOffset(false); applySync(st.clips, st.tz, st.offset, st.ride); };
   $('#offIn').onchange = () => resync();
@@ -319,7 +481,19 @@ function bind() {
   $('#stampBtn').onclick = readStamps;
   $('#hlLen').onchange = e => { S.hlLen = clampLen(+e.target.value); save(); refreshHighlights(); };
   $('#hlClip').onchange = e => { S.hlClip = +e.target.value; save(); refreshHighlights(); };
-  $('#hlList').onclick = e => { const li = e.target.closest('li[data-i]'); if (!li) return; const s = st.segs[+li.dataset.i]; selectClip(s.clip, s.start); };
+  $('#hlList').onclick = e => {
+    const li = e.target.closest('li[data-i]'); if (!li) return;
+    const btn = e.target.closest('button[data-act]');
+    if (btn) return listAction(+li.dataset.i, btn.dataset.act);
+    const s = st.segs[+li.dataset.i]; selectClip(s.clip, s.start);
+  };
+  $('#addMoment').onclick = addMoment;
+  const autoSet = (id, key, prop = 'value') => ($(id).onchange = e => { S[key] = e.target[prop]; save(); refreshHighlights(); });
+  autoSet('#paceSel', 'pace'); autoSet('#transSel', 'trans'); autoSet('#fxZoom', 'fxZoom', 'checked'); autoSet('#fxShake', 'fxShake', 'checked'); autoSet('#keepOrder', 'keepOrder', 'checked');
+  $('#showLabels').onchange = e => { S.showLabels = e.target.checked; save(); };
+  $('#reroll').onclick = () => { st.seed = (st.seed * 48271 + 11) % 2147483647; refreshHighlights(); };
+  $('#showData').onchange = e => { S.showData = e.target.checked; save(); refreshFiles(); rebuildOverlay(); };
+  bindOverlayDrag();
   $('#trimANow').onclick = () => ($('#trimA').value = fmt(joinedNow()));
   $('#trimBNow').onclick = () => ($('#trimB').value = fmt(joinedNow()));
   $('#titleIn').onchange = () => rebuildOverlay();
@@ -335,8 +509,12 @@ function bind() {
     if (st.music) URL.revokeObjectURL(st.music.url);
     st.music = { name: f.name, url: URL.createObjectURL(f) };
     $('#musicName').textContent = f.name; $('#musicClear').hidden = false; e.target.value = '';
+    loadBeats();
   };
-  $('#musicClear').onclick = () => { if (st.music) URL.revokeObjectURL(st.music.url); st.music = null; $('#musicName').textContent = ''; $('#musicClear').hidden = true; };
+  $('#musicClear').onclick = () => {
+    if (st.music) URL.revokeObjectURL(st.music.url); st.music = null; st.beats = null; $('#musicName').textContent = ''; $('#musicClear').hidden = true;
+    if (S.mode === 'auto') refreshHighlights(); else showBeat();
+  };
   $('#renderBtn').onclick = doRender;
   $('#renCancel').onclick = () => st.rendering?.abort();
   document.addEventListener('keydown', e => {
@@ -345,7 +523,7 @@ function bind() {
     if (e.code === 'ArrowLeft') v.currentTime -= 5;
     if (e.code === 'ArrowRight') v.currentTime += 5;
   });
-  window.I18N?.on(() => { fillSports(); refreshFiles(); refreshSync(); refreshHighlights(); });
+  window.I18N?.on(() => { fillSports(); refreshFiles(); refreshSync(); if (st.segs.length) drawList(); showBeat(); });
 }
 
 function fillSports() {
