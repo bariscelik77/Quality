@@ -1,6 +1,6 @@
 // Optional "Tell us about you" sign-up and the privacy note.
 // The form posts to Formspree (a form service for static sites). Until the real form id replaces
-// YOUR_FORM_ID in index.html (data-endpoint on #joinForm), the sign-up card stays hidden.
+// YOUR_FORM_ID in index.html (data-endpoint on #joinForm), the sign-up card stays hidden. Live form: xjyrbgyn.
 // Videos and activity files are never part of this: only what the visitor types in the form is sent.
 (function () {
   var L = function (en, tr) { return window.I18N ? window.I18N.L(en, tr) : en; };
