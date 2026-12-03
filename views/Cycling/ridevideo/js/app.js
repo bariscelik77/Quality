@@ -178,14 +178,14 @@ function loop() {
     if (seg?.fx && st.fx) st.fx.frame(ctx, v, st.layout, crop, seg, v.currentTime - seg.start, false);
     else drawCamera(ctx, v, st.layout, crop);
     if (!st.overlay) {
-      if (S.brand) drawStamp(ctx, st.layout.W, st.layout.H);
+      drawStamp(ctx, st.layout.W, st.layout.H); // the logo is always on in the free web version
       $('#nowLbl').innerHTML = st.ride ? L('Activity data is turned off for this video.', 'Bu video için etkinlik verileri kapalı.')
         : L('No activity file: the video will have no numbers. Add a GPX, TCX or FIT file to show them.', 'Etkinlik dosyası yok: videoda rakam olmayacak. Göstermek için GPX, TCX veya FIT dosyası ekleyin.');
     } else if (c.startUtc != null) {
       const t = c.startUtc + v.currentTime;
       st.overlay.draw(ctx, t, segLabel(seg));
       if (st.hover || st.drag) outlineOverlay();
-      if (S.brand) drawStamp(ctx, st.layout.W, st.layout.H);
+      drawStamp(ctx, st.layout.W, st.layout.H); // the logo is always on in the free web version
       const inRide = t >= st.ride.t0 && t <= st.ride.t1;
       $('#nowLbl').innerHTML = inRide ? L(`Ride time <b>${fmtTime(t - st.ride.t0)}</b> · check that speed and heart rate match the picture`, `Sürüş zamanı <b>${fmtTime(t - st.ride.t0)}</b> · hız ve nabzın görüntüyle uyuştuğunu kontrol edin`)
         : L('This moment is outside the ride data.', 'Bu an sürüş verisinin dışında.');
@@ -336,7 +336,7 @@ async function doRender() {
   try {
     const job = {
       clips: st.clips, segments: segs, overlay: st.overlay, summary: s, stampMode: S.stamp, stampBox: STAMP_BOX,
-      highlights: S.mode !== 'full', showTitle: S.showTitle, brand: S.brand,
+      highlights: S.mode !== 'full', showTitle: S.showTitle, brand: true,
       musicUrl: st.music?.url, musicVol: +S.musicVol, camVol: +S.camVol, writable, signal: ac.signal,
       layout: st.layout, title: $('#titleIn').value, date: titleDate(startSec),
       musicOffset: S.mode === 'auto' && st.beats?.offset ? st.beats.offset : 0,
@@ -358,6 +358,7 @@ async function doRender() {
           `Oluşturuluyor… %${Math.round(p * 100)} · ${left > 90 ? Math.round(left / 60) + ' dk' : Math.round(left) + ' sn'} kaldı`);
       } });
     }
+    window.gtag?.('event', 'video_made', { mode: S.mode, shape: S.kind, seconds: Math.round(total) }); // anonymous usage count, no personal data
     if (out.saved) toast(L('Saved to the file you chose.', 'Seçtiğiniz dosyaya kaydedildi.'), 6000);
     else {
       const url = URL.createObjectURL(out.blob);
@@ -452,7 +453,7 @@ function applyUI() {
   $('#keepOrder').checked = S.keepOrder; $('#showLabels').checked = S.showLabels; $('#showData').checked = S.showData;
   $('#hlLen').value = String(S.hlLen); $('#hlClip').value = String(S.hlClip);
   $('#maxHr').value = S.maxHr; $('#stampSel').value = S.stamp;
-  $('#musicVol').value = S.musicVol; $('#camVol').value = S.camVol; $('#showTitle').checked = S.showTitle; $('#brandChk').checked = S.brand;
+  $('#musicVol').value = S.musicVol; $('#camVol').value = S.camVol; $('#showTitle').checked = S.showTitle;
 }
 
 function bind() {
@@ -498,7 +499,6 @@ function bind() {
   $('#titleIn').onchange = () => rebuildOverlay();
   $('#sportSel').onchange = e => { st.sport = e.target.value; rebuildOverlay(); refreshHighlights(); };
   $('#showTitle').onchange = e => { S.showTitle = e.target.checked; save(); };
-  $('#brandChk').onchange = e => { S.brand = e.target.checked; save(); };
   $('#maxHr').onchange = e => { S.maxHr = +e.target.value || 185; save(); rebuildOverlay(); };
   $('#stampSel').onchange = e => { S.stamp = e.target.value; save(); rebuildOverlay(); };
   $('#musicVol').oninput = e => { S.musicVol = +e.target.value; save(); };

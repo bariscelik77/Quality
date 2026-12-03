@@ -136,3 +136,14 @@ input[type=text], input[type=number], select { border: 1px solid var(--line); bo
 .hl-tools { margin-top: 2px; }
 .nodata { background: var(--ride-soft); border-radius: 8px; padding: 6px 10px; color: var(--ride-ink); }
 #autoOpts { border: 1px dashed var(--line); border-radius: 10px; padding: 4px 10px 6px; margin-bottom: 6px; }
+
+/* fold-out cards: sign-up and privacy note */
+.card.fold { padding: 12px 16px; }
+.card.fold summary { cursor: pointer; font-weight: 700; font-size: 15px; list-style-position: inside; }
+.card.fold summary small { font-weight: 500; color: var(--ink-3); font-size: 12.5px; margin-left: 4px; }
+.card.fold[open] summary { margin-bottom: 8px; }
+.card.fold input[type=email] { display: block; width: 100%; margin-top: 4px; border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; background: #fff; }
+#joinForm .chk { display: flex; align-items: flex-start; margin: 8px 0; font-size: 13px; }
+#joinForm .chk input { margin-top: 3px; flex: none; }
+#joinForm .btn { margin-top: 6px; }
+.privacy p { font-size: 13px; color: var(--ink-2); margin: 0 0 8px; }
