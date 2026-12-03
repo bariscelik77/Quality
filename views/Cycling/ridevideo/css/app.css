@@ -124,3 +124,15 @@ input[type=text], input[type=number], select { border: 1px solid var(--line); bo
 .brand-lockup { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
 .brand-lockup span { font-family: 'Barlow', 'Inter', sans-serif; font-weight: 700; font-size: 30px; color: #fff; letter-spacing: .3px; }
 .brand-lockup em { font-style: normal; color: var(--ride); }
+
+/* clip list: drop / swap buttons, auto edit details */
+.hl .fx { color: var(--ink-3); font-size: 12px; }
+.hl .acts { float: right; display: inline-flex; gap: 2px; margin-left: 6px; opacity: .55; }
+.hl li:hover .acts { opacity: 1; }
+.hl .acts button { border: 1px solid var(--line); background: #fff; border-radius: 6px; width: 24px; height: 22px; padding: 0; font-size: 12px; line-height: 1; cursor: pointer; color: var(--ink-2); }
+.hl .acts button:hover:not(:disabled) { border-color: var(--ride); color: var(--ride-ink); }
+.hl .acts button:disabled { opacity: .35; cursor: default; }
+.hl li.off .at, .hl li.off .lb { text-decoration: line-through; color: var(--ink-3); }
+.hl-tools { margin-top: 2px; }
+.nodata { background: var(--ride-soft); border-radius: 8px; padding: 6px 10px; color: var(--ride-ink); }
+#autoOpts { border: 1px dashed var(--line); border-radius: 10px; padding: 4px 10px 6px; margin-bottom: 6px; }

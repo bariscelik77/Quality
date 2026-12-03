@@ -3,7 +3,8 @@
 // output frame gets an exact 30 fps timestamp. Nothing depends on how the browser plays a <video>,
 // so the output never freezes, drops frames or stretches, and a background tab only makes it slower.
 // Ported from AsanaReel (theyoginim/video/js/encode.js) and extended for several clips per ride.
-import { drawCamera, sourceCrop, loadFonts } from './overlay.js';
+import { drawCamera, sourceCrop, loadFonts, drawPlainTitle } from './overlay.js';
+import { FxComposer } from './fx.js';
 import { drawStamp } from './brand.js';
 
 const MUXER_URL = 'https://cdn.jsdelivr.net/npm/mp4-muxer@5.1.3/build/mp4-muxer.mjs';
@@ -125,9 +126,11 @@ function frameStream(file, track, from) {
 
 /** Mixes source audio + looping music, applies gains/fade, feeds the AAC encoder in order. */
 class Mixer {
-  constructor(enc, rate, totalSec, music, musicGain) {
+  constructor(enc, rate, totalSec, music, musicGain, musicOffset = 0) {
     Object.assign(this, { enc, rate, music, mg: musicGain });
     this.total = Math.round(totalSec * rate); this.cursor = 0; this.fade = Math.round(2.5 * rate);
+    // beat-synced edits start the music on its first beat, with only a click-free fade-in
+    this.moff = Math.round(musicOffset * rate); this.fadeIn = musicOffset > 0 ? Math.round(0.03 * rate) : rate;
   }
   push(start, L, R) {
     if (start >= this.total) return;
@@ -150,8 +153,8 @@ class Mixer {
         const f = this.cursor + i;
         let l = L[o + i], r = R[o + i];
         if (this.music) {
-          const mi = f % this.music.len, left = this.total - f;
-          const mg = left < this.fade ? (this.mg * left) / this.fade : f < this.rate ? (this.mg * f) / this.rate : this.mg;
+          const mi = (f + this.moff) % this.music.len, left = this.total - f;
+          const mg = left < this.fade ? (this.mg * left) / this.fade : f < this.fadeIn ? (this.mg * f) / this.fadeIn : this.mg;
           l += this.music.L[mi] * mg; r += this.music.R[mi] * mg;
         }
         d[i] = l > 1 ? 1 : l < -1 ? -1 : l;
@@ -237,7 +240,7 @@ export async function prepareTracks(clips, segments) {
  *         showTitle, musicUrl, musicVol, camVol, writable?, signal, onProgress(p, note) }
  */
 export async function encodeVideo(job) {
-  const L = job.overlay.L, { W, H } = L, { signal } = job;
+  const L = job.layout || job.overlay.L, { W, H } = L, { signal } = job;
   const segs = job.segments, total = segs.reduce((a, s) => a + s.dur, 0);
   const bitrate = Math.max(W, H) >= 1900 ? 12_000_000 : 8_000_000;
   const report = (p, note) => job.onProgress?.(Math.max(0, Math.min(1, p)), note);
@@ -270,7 +273,7 @@ export async function encodeVideo(job) {
 
   // ----- audio pass (fast, decoding only) -----
   report(0, 'Preparing sound…');
-  const mixer = new Mixer(aenc, rate, total, music, job.musicVol);
+  const mixer = new Mixer(aenc, rate, total, music, job.musicVol, job.musicOffset || 0);
   if (job.camVol > 0) {
     let off = 0;
     for (const s of segs) {
@@ -299,6 +302,7 @@ export async function encodeVideo(job) {
     fctx.restore();
   };
 
+  const fx = new FxComposer(W, H); // auto edit: transitions, zoom, shake
   let lastTs = -1, lastKey = -10;
   const t0 = performance.now();
   const emit = async outT => {
@@ -334,17 +338,18 @@ export async function encodeVideo(job) {
           while (nxt && nxt.timestamp / 1e6 <= want + 0.5 / FPS) { cur?.close(); cur = nxt; nxt = await fs.next(); }
           const f = cur || nxt;
           if (f) { putFrame(f, vt.rotation); if (!crop) crop = sourceCrop(frameCanvas.width, frameCanvas.height, job.stampMode, job.stampBox); }
-          if (crop) drawCamera(ctx, frameCanvas, L, crop);
-          job.overlay.draw(ctx, clip.startUtc + want, seg.label);
+          if (crop) seg.fx ? fx.frame(ctx, frameCanvas, L, crop, seg, k / FPS) : drawCamera(ctx, frameCanvas, L, crop);
+          job.overlay?.draw(ctx, clip.startUtc + want, seg.label);
           if (job.brand) drawStamp(ctx, W, H);
-          if (job.showTitle && outT < TITLE_LEN + TITLE_FADE) job.overlay.drawTitle(ctx, job.summary, outT < TITLE_LEN ? 1 : 1 - (outT - TITLE_LEN) / TITLE_FADE);
-          if (job.highlights) {
+          if (job.showTitle && outT < TITLE_LEN + TITLE_FADE) titleCard(ctx, job, L, outT < TITLE_LEN ? 1 : 1 - (outT - TITLE_LEN) / TITLE_FADE);
+          if (job.highlights && !seg.fx) {
             const t = k / FPS, f = Math.min(FADE, seg.dur / 5), a = Math.max(0, 1 - t / f, 1 - (seg.dur - t) / f);
             if (a > 0) { ctx.fillStyle = `rgba(0,0,0,${Math.min(1, a)})`; ctx.fillRect(0, 0, W, H); }
           }
           await emit(outT);
         }
         cur?.close(); nxt?.close();
+        if (seg.fx) fx.endSegment(seg);
       } finally { fs.close(); }
       off += seg.dur;
     }
@@ -359,6 +364,12 @@ export async function encodeVideo(job) {
 
   if (job.writable) { await job.writable.close(); return { saved: true, mime: 'video/mp4', ext: 'mp4' }; }
   return { blob: new Blob([target.buffer], { type: 'video/mp4' }), mime: 'video/mp4', ext: 'mp4' };
+}
+
+/** the opening title: ride summary, or (no activity data on the video) just the title and date */
+export function titleCard(ctx, job, L, alpha) {
+  if (job.overlay) job.overlay.drawTitle(ctx, job.summary, alpha);
+  else drawPlainTitle(ctx, L, job.title, job.date, alpha);
 }
 
 function fmtLeft(s) { return !Number.isFinite(s) ? '…' : s > 90 ? `${Math.round(s / 60)} min` : `${Math.max(1, Math.round(s))} s`; }
