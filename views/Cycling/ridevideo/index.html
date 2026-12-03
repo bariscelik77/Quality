@@ -146,8 +146,8 @@
       <label class="full"><span data-i18n="title">Title</span> <input type="text" id="titleIn"></label>
       <div class="checks">
         <label class="chk"><input type="checkbox" id="showTitle" checked> <span data-i18n="showT">Title card at the start</span></label>
-        <label class="chk"><input type="checkbox" id="brandChk" checked> <span data-i18n="brand">Reelmetry logo in the corner</span></label>
       </div>
+      <p class="fine" data-i18n="brand">The free web version always shows the Reelmetry logo in the corner.</p>
       <div class="row">
         <label><span data-i18n="maxhr">Max heart rate</span> <input type="number" id="maxHr" min="120" max="230" style="width:80px"></label>
         <label><span data-i18n="stamp">Date printed on the video</span>
@@ -174,19 +174,63 @@
         <a class="btn btn-ride" id="downloadLink" download>Download</a>
       </div>
     </div>
-    <p class="fine about"><span data-i18n="about">Built with Claude. The desktop version and how it was made:</span> <a href="../cycling.html#build" data-i18n="aboutL">How I built Reelmetry</a></p>
+    <details class="card fold" id="joinCard" hidden>
+      <summary><span data-i18n="jT">Tell us about you</span> <small data-i18n="jOpt">optional</small></summary>
+      <p class="fine" data-i18n="jWhy">Reelmetry is free. A few words about you help me see who uses it and what to build next. You can skip this and still use everything.</p>
+      <form id="joinForm" data-endpoint="https://formspree.io/f/YOUR_FORM_ID" novalidate>
+        <div class="join-fields">
+          <label class="full"><span data-i18n="jName">Name</span> <input type="text" name="name" maxlength="80" autocomplete="name"></label>
+          <label class="full"><span data-i18n="jHandle">Strava or Instagram (optional)</span> <input type="text" name="handle" maxlength="80" placeholder="@"></label>
+        </div>
+        <label class="full"><span data-i18n="jMail">Email</span> <input type="email" name="email" maxlength="120" autocomplete="email" required></label>
+        <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" hidden>
+        <div class="join-fields">
+          <label class="chk"><input type="checkbox" name="updates" value="yes"> <span data-i18n="jUpd">Email me about new features (a few times a year at most)</span></label>
+          <label class="chk"><input type="checkbox" name="consent" value="yes" id="joinConsent"> <span data-i18n="jOk">I agree that these details are stored as described in the <a href="#privacy">privacy note</a>.</span></label>
+        </div>
+        <label class="chk"><input type="checkbox" name="delete" value="yes" id="joinDel"> <span data-i18n="jDel">Delete my details instead (enter the email you signed up with)</span></label>
+        <button class="btn btn-ride small" type="submit" id="joinBtn" data-i18n="jSend">Send</button>
+        <p class="fine" id="joinMsg" role="status"></p>
+      </form>
+    </details>
+
+    <details class="card fold" id="privacy">
+      <summary><span data-i18n="pT">Privacy</span></summary>
+      <div class="privacy" data-lang="en">
+        <p><b>Your videos and activity files never leave your device.</b> Everything is processed in this browser; nothing is uploaded. Your settings are saved only in this browser.</p>
+        <p><b>Visitor statistics.</b> This site uses Google Analytics to count visits, countries and devices, and how many videos are made (only the format and length). It uses cookies. It never sees your videos, your activity data or your name.</p>
+        <p><b>Sign-up (optional).</b> If you fill in “Tell us about you”, Reelmetry keeps your name, email, Strava or Instagram handle and your choice about updates. They are used only to know who uses Reelmetry and, if you ticked the box, to email you about new features. They are stored by the form service Formspree (USA), are never sold or shared, and are kept until you ask for them to be deleted.</p>
+        <p><b>Your rights.</b> You can ask to see, correct or delete your details at any time: send the form above with “Delete my details” ticked and the same email. Requests are handled within 30 days. This follows the Saudi Personal Data Protection Law (PDPL) and the EU GDPR.</p>
+        <p>Reelmetry is a personal, non-commercial project by Baris Celik.</p>
+      </div>
+      <div class="privacy" data-lang="tr" hidden>
+        <p><b>Videolarınız ve etkinlik dosyalarınız cihazınızdan asla çıkmaz.</b> Her şey bu tarayıcıda işlenir; hiçbir şey yüklenmez. Ayarlarınız yalnızca bu tarayıcıda saklanır.</p>
+        <p><b>Ziyaretçi istatistikleri.</b> Bu site ziyaretleri, ülkeleri ve cihazları, ayrıca kaç video yapıldığını (yalnızca biçim ve süre) saymak için Google Analytics kullanır. Çerez kullanır. Videolarınızı, etkinlik verilerinizi veya adınızı asla görmez.</p>
+        <p><b>Kayıt (isteğe bağlı).</b> “Bize kendinizden bahsedin” formunu doldurursanız Reelmetry adınızı, e-postanızı, Strava veya Instagram kullanıcı adınızı ve güncelleme tercihinizi saklar. Bunlar yalnızca Reelmetry’yi kimlerin kullandığını öğrenmek ve kutuyu işaretlediyseniz yeni özellikler hakkında e-posta göndermek için kullanılır. Form hizmeti Formspree (ABD) tarafından saklanır, asla satılmaz veya paylaşılmaz ve silinmesini isteyene kadar tutulur.</p>
+        <p><b>Haklarınız.</b> Bilgilerinizi istediğiniz zaman görmeyi, düzeltmeyi veya silmeyi isteyebilirsiniz: yukarıdaki formu “Bilgilerimi sil” işaretli ve aynı e-postayla gönderin. Talepler 30 gün içinde yerine getirilir. Bu, Suudi Arabistan Kişisel Verilerin Korunması Kanunu (PDPL) ve AB GDPR’a uygundur.</p>
+        <p>Reelmetry, Baris Celik’in kişisel ve ticari olmayan bir projesidir.</p>
+      </div>
+    </details>
+
+    <p class="fine about"><span data-i18n="about">Built with Claude. The desktop version and how it was made:</span> <a href="../cycling.html#build" data-i18n="aboutL">How I built Reelmetry</a> · <a href="#privacy" data-i18n="pT">Privacy</a></p>
   </aside>
 </main>
 
 <div class="toast" id="toast" role="status"></div>
-<div class="updated" data-i18n="updated">Last updated: 30 Nov 2026</div>
+<div class="updated" data-i18n="updated">Last updated: 3 Dec 2026</div>
 <style>.updated { position: fixed; right: 12px; bottom: 10px; z-index: 40; font: 600 12px/1.2 Inter, system-ui, sans-serif; color: #5b6b66; background: rgba(255,255,255,.88); border: 1px solid rgba(0,0,0,.08); border-radius: 999px; padding: 5px 10px; pointer-events: none; box-shadow: 0 1px 3px rgba(0,0,0,.08); }</style>
 <video id="srcVideo" playsinline preload="auto" hidden></video>
 
 <script>
 window.I18N_TR = {
   __title: 'Reelmetry | Baris Celik',
-  updated: 'Son güncelleme: 30 Kasım 2026', brand: 'Köşede Reelmetry logosu',
+  updated: 'Son güncelleme: 3 Aralık 2026', brand: 'Ücretsiz web sürümünde Reelmetry logosu her zaman köşede gösterilir.',
+  jT: 'Bize kendinizden bahsedin', jOpt: 'isteğe bağlı',
+  jWhy: 'Reelmetry ücretsizdir. Kendinizle ilgili birkaç kelime, kimlerin kullandığını ve sırada ne yapılması gerektiğini görmeme yardımcı olur. Bu adımı atlayıp her şeyi yine kullanabilirsiniz.',
+  jName: 'Ad', jHandle: 'Strava veya Instagram (isteğe bağlı)', jMail: 'E-posta',
+  jUpd: 'Yeni özellikler hakkında bana e-posta gönderin (yılda en fazla birkaç kez)',
+  jOk: 'Bu bilgilerin <a href="#privacy">gizlilik notunda</a> açıklandığı şekilde saklanmasını kabul ediyorum.',
+  jDel: 'Bunun yerine bilgilerimi sil (kayıt olduğunuz e-postayı girin)', jSend: 'Gönder', pT: 'Gizlilik',
   note: 'Video oluşturmak için <b>Chrome</b> veya <b>Edge</b> yüklü bir dizüstü ya da masaüstü bilgisayar gerekir. Bu cihazda göz atabilirsiniz ama video yapamazsınız.',
   h1: 'Etkinlik verilerinizi <em>videoya ekleyin</em>',
   lede: 'Aksiyon kamerası kayıtlarınızı ve saatinizden ya da spor uygulamanızdan aldığınız etkinlik dosyasını ekleyin. Uygulama ikisini senkronize eder; nabız, hız veya tempo, rakım ve rotayı görüntünün üzerine çizer, öne çıkanlar videosu ya da videonun tamamını hazırlar. Bisiklet, koşu, yürüyüş, kayak.',
@@ -211,5 +255,6 @@ window.I18N_TR = {
 </script>
 <script src="../../../assets/js/lang.js"></script>
 <script type="module" src="js/app.js"></script>
+<script src="js/signup.js"></script>
 </body>
 </html>
