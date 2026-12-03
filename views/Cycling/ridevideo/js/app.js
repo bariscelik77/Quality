@@ -167,7 +167,7 @@ function loop() {
     if (st.overlay && c.startUtc != null) {
       const t = c.startUtc + v.currentTime, seg = st.segs.find(s => s.clip === st.cur && v.currentTime >= s.start && v.currentTime < s.start + s.dur);
       st.overlay.draw(ctx, t, S.mode === 'highlights' ? seg?.label : null);
-      if (S.brand) drawStamp(ctx, st.layout.W, st.layout.H);
+      drawStamp(ctx, st.layout.W, st.layout.H); // the logo is always on in the free web version
       const inRide = t >= st.ride.t0 && t <= st.ride.t1;
       $('#nowLbl').innerHTML = inRide ? L(`Ride time <b>${fmtTime(t - st.ride.t0)}</b> · check that speed and heart rate match the picture`, `Sürüş zamanı <b>${fmtTime(t - st.ride.t0)}</b> · hız ve nabzın görüntüyle uyuştuğunu kontrol edin`)
         : L('This moment is outside the ride data.', 'Bu an sürüş verisinin dışında.');
@@ -245,7 +245,7 @@ async function doRender() {
   try {
     const job = {
       clips: st.clips, segments: segs, overlay: st.overlay, summary: s, stampMode: S.stamp, stampBox: STAMP_BOX,
-      highlights: S.mode === 'highlights', showTitle: S.showTitle, brand: S.brand,
+      highlights: S.mode === 'highlights', showTitle: S.showTitle, brand: true,
       musicUrl: st.music?.url, musicVol: +S.musicVol, camVol: +S.camVol, writable, signal: ac.signal,
     };
     // preferred: frame-exact WebCodecs encoder; fallback: real-time recording
@@ -265,6 +265,7 @@ async function doRender() {
           `Oluşturuluyor… %${Math.round(p * 100)} · ${left > 90 ? Math.round(left / 60) + ' dk' : Math.round(left) + ' sn'} kaldı`);
       } });
     }
+    window.gtag?.('event', 'video_made', { mode: S.mode, shape: S.kind, seconds: Math.round(total) }); // anonymous usage count, no personal data
     if (out.saved) toast(L('Saved to the file you chose.', 'Seçtiğiniz dosyaya kaydedildi.'), 6000);
     else {
       const url = URL.createObjectURL(out.blob);
@@ -290,7 +291,7 @@ function applyUI() {
   $('#hlOpts').hidden = S.mode !== 'highlights'; $('#fullOpts').hidden = S.mode !== 'full';
   $('#hlLen').value = String(S.hlLen); $('#hlClip').value = String(S.hlClip);
   $('#maxHr').value = S.maxHr; $('#stampSel').value = S.stamp;
-  $('#musicVol').value = S.musicVol; $('#camVol').value = S.camVol; $('#showTitle').checked = S.showTitle; $('#brandChk').checked = S.brand;
+  $('#musicVol').value = S.musicVol; $('#camVol').value = S.camVol; $('#showTitle').checked = S.showTitle;
 }
 
 function bind() {
@@ -324,7 +325,6 @@ function bind() {
   $('#titleIn').onchange = () => rebuildOverlay();
   $('#sportSel').onchange = e => { st.sport = e.target.value; rebuildOverlay(); refreshHighlights(); };
   $('#showTitle').onchange = e => { S.showTitle = e.target.checked; save(); };
-  $('#brandChk').onchange = e => { S.brand = e.target.checked; save(); };
   $('#maxHr').onchange = e => { S.maxHr = +e.target.value || 185; save(); rebuildOverlay(); };
   $('#stampSel').onchange = e => { S.stamp = e.target.value; save(); rebuildOverlay(); };
   $('#musicVol').oninput = e => { S.musicVol = +e.target.value; save(); };
