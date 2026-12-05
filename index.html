@@ -221,7 +221,8 @@
     @media (max-width: 860px) { .map-wrap { grid-template-columns: 1fr; } #projmap { height: 340px; } .places { max-height: none; } }
 
     /* tools teaser */
-    .tools3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .tools3 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+    @media (max-width: 1040px) { .tools3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     .tool-card { display: block; text-decoration: none; color: inherit; border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; background: #fff; transition: border-color .15s, transform .15s; }
     .tool-card:hover { border-color: var(--green); transform: translateY(-2px); }
     .tool-card .ic { width: 40px; height: 40px; border-radius: 10px; background: var(--green-soft); color: var(--green); display: grid; place-items: center; margin-bottom: 12px; }
@@ -473,6 +474,10 @@
           <div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 7l4 5 4 2 4 4"/></svg></div>
           <h3 data-i18n="t3_h">Punch burn-down forecast</h3><p data-i18n="t3_p">When the punch list reaches zero, and the closure rate needed to hit your date.</p>
         </a>
+        <a class="tool-card" href="./views/Tools/tools.html#inspection-level">
+          <div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V14"/><path d="M9 20V10"/><path d="M14 20V6"/><path d="M19 20V3"/><path d="M2 21h20"/></svg></div>
+          <h3 data-i18n="t4_h">Inspection level (procurement)</h3><p data-i18n="t4_p">Rate an item's criticality 0 to 4 and get its supplier inspection level and minimum requirements.</p>
+        </a>
       </div>
     </div>
   </section>
@@ -574,6 +579,7 @@
     t1_h: 'Numune alma planı (ISO 2859-1)', t1_p: 'Her parti ve AQL için numune büyüklüğü ve kabul/ret sayıları.',
     t2_h: 'Kaynak tamir oranı', t2_p: 'Ek yeri veya uzunluk bazında tamir oranı, hedefinizle karşılaştırmalı.',
     t3_h: 'Punch azalma tahmini', t3_p: 'Punch listesinin ne zaman sıfırlanacağı ve hedef tarih için gereken kapatma hızı.',
+    t4_h: 'Muayene seviyesi (satın alma)', t4_p: 'Kalemin kritikliğini 0–4 arasında derecelendirin; tedarikçi muayene seviyesini ve minimum gereklilikleri görün.',
     dash_k: 'Dijital kalite', dash_h: 'Kalite gösterge panelleri',
     dash_l4: 'NCR takibi: açılan ve kapanan NCR’lar, yaşlandırma, kök nedenler ve gecikmiş NCR listesi',
     dash_btn2: 'NCR takip demosu',
