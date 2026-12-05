@@ -147,6 +147,13 @@
     .il-grid { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); }
     @media (max-width: 860px) { .il-grid { grid-template-columns: 1fr; } }
     @media (min-width: 861px) { .il-res { position: sticky; top: calc(var(--hdr, 64px) + 12px); } }
+    .il-raise { background: var(--bg-soft); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+    .il-raise select { margin-top: 0; }
+    .il-raise > .hint { margin-top: 10px; }
+    .il-chk { display: flex; align-items: center; gap: 10px; font-size: 15px; color: var(--ink); cursor: pointer; margin: 0 0 4px; }
+    .il-chk input { width: 18px; height: 18px; accent-color: var(--green); margin: 0; }
+    #ilRaiseBox { margin-top: 8px; }
+    .il-worked { font-size: 13.5px; color: var(--ink-2); background: #fff; border: 1px dashed var(--line); border-radius: 12px; padding: 12px 14px; margin: 12px 0 0; }
     .il-key { background: var(--green-soft); border-radius: 12px; padding: 12px 16px; font-size: 14.5px; color: var(--ink); max-width: 820px; margin: 12px 0 0; }
     .opts.o4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     .opt span b em { font-style: normal; font-weight: 600; font-size: 12.5px; color: var(--ink-2); }
@@ -420,8 +427,28 @@
         <div class="il-step" data-i18n="i_s1">Score seven factors, 0 to 3 each</div>
         <div id="ilCons"></div>
         <p class="hint" data-i18n="i_bands">Score to level: 0 = L0 · 1 to 8 = L1 · 9 to 11 = L2 · 12 to 18 = L3 · 19 to 21 = L4. All factors start at 1.</p>
+        <div class="il-step" style="margin-top:22px" data-i18n="i_s3">Raise by one level (EPC or client judgement)</div>
+        <p class="hint" style="margin:0 0 10px" data-i18n="i_s3_p">The seven factors score the item, not the vendor, so a first-time vendor gets the same score as a proven one. The EPC and the client keep the right to raise the level.</p>
+        <div class="il-raise">
+          <label class="il-chk"><input type="checkbox" id="ilRaise"> <span data-i18n="i_raise">Raise the level by one</span></label>
+          <div id="ilRaiseBox" hidden>
+            <label for="ilReason" data-i18n="i_reason">Reason</label>
+            <select id="ilReason">
+              <option value="new" data-i18n="i_r1">Vendor new to the company, or first order of this item from this vendor</option>
+              <option value="ncr" data-i18n="i_r2">Open or repeat NCRs with this vendor</option>
+              <option value="audit" data-i18n="i_r3">Vendor's shop or subcontracted processes not yet audited</option>
+              <option value="other" data-i18n="i_r4">Other</option>
+            </select>
+            <input id="ilOther" type="text" maxlength="120" hidden placeholder="Describe the reason" data-i18n-attr="placeholder:i_other;aria-label:i_other" aria-label="Describe the reason" style="margin-top:8px">
+          </div>
+          <p class="hint" data-i18n="i_raise_n">A higher level costs a few extra visits. One failed new vendor in ten can cost millions in rework and delay.</p>
+        </div>
       </div>
-      <div class="result il-res" id="ilOut" aria-live="polite"></div>
+      <div class="il-res">
+        <div class="result" id="ilOut" aria-live="polite"></div>
+        <div data-lang="en"><p class="il-worked"><b>Worked example, no HSE floor:</b> a pressure relief valve scores 0 · 1 · 3 · 1 · 1 · 1 · 1 = 8, so L1, even though HSE is 3. The valve still gets every test its ITP and code require, such as the set-pressure test and certification. L1 only means the EPC and client attend the final inspection rather than the production stages.</p></div>
+        <div data-lang="tr"><p class="il-worked"><b>Örnek, İSG alt sınırı yok:</b> bir emniyet ventili 0 · 1 · 3 · 1 · 1 · 1 · 1 = 8 puan alır; İSG 3 olsa da seviye L1'dir. Ventil yine de ITP'sinin ve kodun gerektirdiği tüm testlerden, örneğin set basıncı testi ve sertifikasyondan geçer. L1 yalnızca EPC'nin ve müşterinin üretim aşamaları yerine son muayeneye katılması demektir.</p></div>
+      </div>
     </div>
 
     <h3 class="il-sub" data-i18n="i_req">What each level requires</h3>
@@ -521,6 +548,14 @@ window.I18N_TR = {
   i_ex: 'Örnek bir kalem yükleyin',
   i_reset: 'Sıfırla',
   i_s1: 'Yedi faktörü puanlayın, her biri 0–3',
+  i_s3: 'Bir seviye yükselt (EPC veya müşteri muhakemesi)',
+  i_s3_p: 'Yedi faktör kalemi puanlar, tedarikçiyi değil; bu yüzden ilk kez çalışılan bir tedarikçi, kanıtlanmış bir tedarikçiyle aynı puanı alır. EPC ve müşteri seviyeyi yükseltme hakkını saklı tutar.',
+  i_raise: 'Seviyeyi bir yükselt', i_reason: 'Gerekçe',
+  i_r1: 'Tedarikçi şirket için yeni, ya da bu kalem bu tedarikçiden ilk kez sipariş ediliyor',
+  i_r2: 'Bu tedarikçiyle açık veya tekrarlayan NCR’lar var',
+  i_r3: 'Tedarikçinin atölyesi veya taşeron prosesleri henüz denetlenmedi',
+  i_r4: 'Diğer', i_other: 'Gerekçeyi yazın',
+  i_raise_n: 'Daha yüksek bir seviye birkaç ek ziyarete mal olur. On yeni tedarikçiden birinin başarısız olması, yeniden işleme ve gecikmede milyonlara mal olabilir.',
   i_bands: 'Puandan seviyeye: 0 = L0 · 1–8 = L1 · 9–11 = L2 · 12–18 = L3 · 19–21 = L4. Tüm faktörler 1 ile başlar.',
   i_req: 'Her seviyenin gereklilikleri',
   i_oth: 'Projelerin kullandığı diğer yöntemler',
