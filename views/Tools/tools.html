@@ -147,6 +147,18 @@
     .il-grid { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); }
     @media (max-width: 860px) { .il-grid { grid-template-columns: 1fr; } }
     @media (min-width: 861px) { .il-res { position: sticky; top: calc(var(--hdr, 64px) + 12px); } }
+    .il-key { background: var(--green-soft); border-radius: 12px; padding: 12px 16px; font-size: 14.5px; color: var(--ink); max-width: 820px; margin: 12px 0 0; }
+    .opts.o4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .opt span b em { font-style: normal; font-weight: 600; font-size: 12.5px; color: var(--ink-2); }
+    @media (max-width: 560px) { .opts.o4 { grid-template-columns: 1fr; } }
+    .il-bar { position: relative; margin: 4px 0 26px; }
+    .il-bands { display: flex; height: 26px; border-radius: 8px; overflow: hidden; border: 1px solid var(--line); }
+    .il-bands div { display: grid; place-items: center; font-size: 11.5px; font-weight: 700; color: var(--ink-3); background: #fff; border-right: 1px solid var(--line); }
+    .il-bands div:last-child { border-right: 0; }
+    .il-bands div.on { background: var(--green-soft); color: var(--green); }
+    .il-mark { position: absolute; top: -4px; width: 3px; height: 34px; margin-left: -1.5px; background: var(--ink); border-radius: 2px; }
+    .il-ticks { position: absolute; left: 0; right: 0; top: 30px; height: 16px; font-size: 11px; color: var(--ink-3); }
+    .il-ticks span { position: absolute; }
     .il-head { display: flex; gap: 14px; align-items: center; margin-bottom: 10px; }
     .il-lvl { flex: 0 0 auto; background: var(--green); color: #fff; border-radius: 14px; padding: 10px 16px; text-align: center; min-width: 96px; }
     .il-lvl b { display: block; font-size: 44px; font-weight: 800; line-height: 1; }
@@ -329,19 +341,21 @@
     <span class="il-tag" data-i18n="i_tag">One example method. Your contract's definitions always win.</span>
 
     <div data-lang="en">
-      <p class="il-lead">Inspection effort should follow criticality: an item whose failure could hurt people or stop the plant deserves far more supplier inspection than a box of fittings. This tool rates an item 0 to 4 at the material requisition and turns that into an inspection level with its minimum requirements, from the requisition to release for shipment.</p>
+      <p class="il-lead">Inspection effort should follow criticality: an item whose failure could hurt people or stop the plant deserves far more supplier inspection than a box of fittings. This tool scores an item on seven factors at the material requisition, from 0 to 21, and turns the score into an inspection level with its minimum requirements, up to release for shipment.</p>
+      <p class="il-key"><b>What the level changes:</b> the surveillance effort of the EPC and the client, meaning how often and at which points their inspectors attend. It does not change the supplier's ITP, the code and specification tests, or the acceptance criteria. Those apply in full at every level.</p>
     </div>
     <div data-lang="tr">
-      <p class="il-lead">Muayene eforu kritikliği izlemelidir: arızası insanlara zarar verebilecek veya tesisi durdurabilecek bir kalem, bir kutu bağlantı parçasından çok daha fazla tedarikçi muayenesi gerektirir. Bu araç, kalemi malzeme talebi aşamasında 0 ile 4 arasında derecelendirir ve bunu, talepten sevkiyat onayına kadar geçerli minimum gereklilikleriyle birlikte bir muayene seviyesine çevirir.</p>
+      <p class="il-lead">Muayene eforu kritikliği izlemelidir: arızası insanlara zarar verebilecek veya tesisi durdurabilecek bir kalem, bir kutu bağlantı parçasından çok daha fazla tedarikçi muayenesi gerektirir. Bu araç, kalemi malzeme talebi aşamasında yedi faktör üzerinden 0 ile 21 arasında puanlar ve puanı, sevkiyat onayına kadar geçerli minimum gereklilikleriyle birlikte bir muayene seviyesine çevirir.</p>
+      <p class="il-key"><b>Seviyenin değiştirdiği şey:</b> EPC'nin ve müşterinin gözetim eforu, yani muayene görevlilerinin ne sıklıkla ve hangi noktalarda katıldığı. Tedarikçinin ITP'sini, kod ve şartname testlerini veya kabul kriterlerini değiştirmez. Bunlar her seviyede eksiksiz uygulanır.</p>
     </div>
 
     <h3 class="il-sub" data-i18n="i_proc">The process: from requisition to release for shipment</h3>
     <div data-lang="en">
-      <div class="flow" role="img" aria-label="Process flow: requisition, rate criticality, set level, then L2 to L4 go through approved ITP, pre-inspection meeting from L3, surveillance and FAT; L0 to L1 go through certificates and ISO 2859-1 sampling; both end in a release note and release to ship.">
+      <div class="flow" role="img" aria-label="Process flow: requisition, score criticality on 7 factors from 0 to 21, set level from the score band, then L2 to L4 go through approved ITP, pre-inspection meeting from L3, surveillance and FAT; L0 to L1 go through certificates and ISO 2859-1 sampling; both end in a release note and release to ship.">
         <div class="flow-row">
           <div class="fbox"><b>Requisition (MR)</b><span>assessed at MR stage</span></div><div class="farr">→</div>
-          <div class="fbox"><b>Rate criticality</b><span>worst answer, 0 to 4</span></div><div class="farr">→</div>
-          <div class="fbox"><b>Set level</b><span>rating + uplift</span></div><div class="farr">→</div>
+          <div class="fbox"><b>Score criticality</b><span>7 factors, 0 to 21</span></div><div class="farr">→</div>
+          <div class="fbox"><b>Set level</b><span>score band to level</span></div><div class="farr">→</div>
           <div class="fbox dec"><b>Which level?</b><span>two paths</span></div>
         </div>
         <div class="lanes">
@@ -365,11 +379,11 @@
       <p class="flow-cap">L2 to L4 items run through an approved ITP, and from L3 a pre-inspection meeting; L0 and L1 lots are accepted on certificates and ISO 2859-1 sampling. Both paths end in a release note before shipment.</p>
     </div>
     <div data-lang="tr">
-      <div class="flow" role="img" aria-label="Süreç akışı: malzeme talebi, kritiklik derecesi, seviye; L2–L4 onaylı ITP, L3'ten itibaren muayene öncesi toplantı, gözetim ve FAT; L0–L1 sertifikalar ve ISO 2859-1 numune alma; her iki yol da onay notu ve sevkiyat onayıyla biter.">
+      <div class="flow" role="img" aria-label="Süreç akışı: malzeme talebi, 7 faktörle 0–21 kritiklik puanı, puan bandından seviye; L2–L4 onaylı ITP, L3'ten itibaren muayene öncesi toplantı, gözetim ve FAT; L0–L1 sertifikalar ve ISO 2859-1 numune alma; her iki yol da onay notu ve sevkiyat onayıyla biter.">
         <div class="flow-row">
           <div class="fbox"><b>Malzeme talebi (MR)</b><span>MR aşamasında değerlendirilir</span></div><div class="farr">→</div>
-          <div class="fbox"><b>Kritikliği derecelendir</b><span>en kötü cevap, 0–4</span></div><div class="farr">→</div>
-          <div class="fbox"><b>Seviyeyi belirle</b><span>derece + artırım</span></div><div class="farr">→</div>
+          <div class="fbox"><b>Kritikliği puanla</b><span>7 faktör, 0–21</span></div><div class="farr">→</div>
+          <div class="fbox"><b>Seviyeyi belirle</b><span>puan bandından seviyeye</span></div><div class="farr">→</div>
           <div class="fbox dec"><b>Hangi seviye?</b><span>iki yol</span></div>
         </div>
         <div class="lanes">
@@ -403,17 +417,9 @@
           </div>
           <button type="button" class="btn-s" id="ilReset" data-i18n="i_reset">Reset</button>
         </div>
-        <div class="il-step" data-i18n="i_s1">Step 1 · Consequence (one choice per row)</div>
+        <div class="il-step" data-i18n="i_s1">Score seven factors, 0 to 3 each</div>
         <div id="ilCons"></div>
-        <div class="il-step" data-i18n="i_s2">Step 2 · Likelihood</div>
-        <div id="ilLike"></div>
-        <div class="yn" style="margin-top:8px">
-          <p><b data-i18n="i_up">Uplift setting</b><br><small class="hint" style="display:inline" data-i18n="i_up_h">How far “yes” answers raise the level. Both are capped at L4.</small></p>
-          <div class="seg" role="group" aria-label="Uplift setting" data-i18n-attr="aria-label:i_up">
-            <button type="button" data-up="max" aria-pressed="true" data-i18n="i_up1">+1 maximum</button>
-            <button type="button" data-up="each" aria-pressed="false" data-i18n="i_up2">+1 per yes</button>
-          </div>
-        </div>
+        <p class="hint" data-i18n="i_bands">Score to level: 0 = L0 · 1 to 8 = L1 · 9 to 11 = L2 · 12 to 18 = L3 · 19 to 21 = L4. All factors start at 1.</p>
       </div>
       <div class="result il-res" id="ilOut" aria-live="polite"></div>
     </div>
@@ -421,45 +427,45 @@
     <h3 class="il-sub" data-i18n="i_req">What each level requires</h3>
     <div data-lang="en">
       <table class="tbl" id="ilTable">
-        <thead><tr><th>Level</th><th>Adds to the level below</th><th>Sampling</th></tr></thead>
+        <thead><tr><th>Level</th><th>EPC and client involvement (adds to the level below)</th></tr></thead>
         <tbody>
-          <tr data-l="0"><td>L0</td><td data-h="Adds">No supplier surveillance. Certificate review (CoC or EN 10204 3.1) and inspection on arrival at site.</td><td data-h="Sampling">ISO 2859-1 for lots</td></tr>
-          <tr data-l="1"><td>L1</td><td data-h="Adds">Final inspection before shipment (may be virtual, or waived with documented justification). Inspection release note.</td><td data-h="Sampling">ISO 2859-1 for lots</td></tr>
-          <tr data-l="2"><td>L2</td><td data-h="Adds">Approved ITP with Hold, Witness and Review points. Witness of the final test. Packing inspection.</td><td data-h="Sampling">ITP</td></tr>
-          <tr data-l="3"><td>L3</td><td data-h="Adds">Pre-inspection meeting. In-process surveillance visits. FAT witnessed. Hold points before key stages. MDR reviewed before release.</td><td data-h="Sampling">ITP</td></tr>
-          <tr data-l="4"><td>L4</td><td data-h="Adds">Resident or continuous inspection at critical stages. Owner or client takes part in FAT. Every special process witnessed.</td><td data-h="Sampling">ITP</td></tr>
+          <tr data-l="0"><td>L0</td><td>No visits to the supplier. Certificates (CoC or EN 10204 3.1) reviewed and goods inspected on arrival at site; lots accepted with ISO 2859-1 sampling.</td></tr>
+          <tr data-l="1"><td>L1</td><td>Final inspection before shipment (may be virtual, or waived with documented justification). Inspection release note issued.</td></tr>
+          <tr data-l="2"><td>L2</td><td>EPC and client attend the Hold and Witness points they mark on the supplier's ITP, including the final test, plus packing inspection.</td></tr>
+          <tr data-l="3"><td>L3</td><td>Pre-inspection meeting, in-process surveillance visits, FAT witnessed, MDR reviewed before release.</td></tr>
+          <tr data-l="4"><td>L4</td><td>Resident or continuous inspector at critical stages; client attends FAT; every special process witnessed.</td></tr>
         </tbody>
       </table>
-      <p class="tbl-note">Each level includes everything in the level below it. The pre-inspection meeting is mandatory from L3. The row for your current result is highlighted.</p>
+      <p class="tbl-note">Each level describes what the EPC and client inspectors do, and includes everything in the level below it. The pre-inspection meeting is mandatory from L3. At every level the supplier performs all ITP, code and specification tests in full; the level only decides which of them the EPC and the client attend or review.</p>
     </div>
     <div data-lang="tr">
       <table class="tbl" id="ilTable">
-        <thead><tr><th>Seviye</th><th>Bir alt seviyeye eklenenler</th><th>Numune alma</th></tr></thead>
+        <thead><tr><th>Seviye</th><th>EPC ve müşteri katılımı (bir alt seviyeye eklenenler)</th></tr></thead>
         <tbody>
-          <tr data-l="0"><td>L0</td><td data-h="Ekler">Tedarikçi gözetimi yok. Sertifika incelemesi (CoC veya EN 10204 3.1) ve sahaya varışta muayene.</td><td data-h="Numune">Partiler için ISO 2859-1</td></tr>
-          <tr data-l="1"><td>L1</td><td data-h="Ekler">Sevkiyat öncesi son muayene (sanal olabilir veya belgelenmiş gerekçeyle muaf tutulabilir). Muayene onay notu.</td><td data-h="Numune">Partiler için ISO 2859-1</td></tr>
-          <tr data-l="2"><td>L2</td><td data-h="Ekler">Hold, Witness ve Review noktaları olan onaylı ITP. Son teste tanıklık. Ambalaj muayenesi.</td><td data-h="Numune">ITP</td></tr>
-          <tr data-l="3"><td>L3</td><td data-h="Ekler">Muayene öncesi toplantı. İmalat sırasında gözetim ziyaretleri. FAT'e tanıklık. Kilit aşamalardan önce hold noktaları. Onaydan önce MDR incelemesi.</td><td data-h="Numune">ITP</td></tr>
-          <tr data-l="4"><td>L4</td><td data-h="Ekler">Kritik aşamalarda yerleşik veya sürekli muayene. İşveren veya müşteri FAT'e katılır. Her özel prosese tanıklık edilir.</td><td data-h="Numune">ITP</td></tr>
+          <tr data-l="0"><td>L0</td><td>Tedarikçiye ziyaret yok. Sertifikalar (CoC veya EN 10204 3.1) incelenir ve mallar sahaya varışta muayene edilir; partiler ISO 2859-1 numune alma ile kabul edilir.</td></tr>
+          <tr data-l="1"><td>L1</td><td>Sevkiyat öncesi son muayene (sanal olabilir veya belgelenmiş gerekçeyle muaf tutulabilir). Muayene onay notu düzenlenir.</td></tr>
+          <tr data-l="2"><td>L2</td><td>EPC ve müşteri, tedarikçinin ITP'sinde işaretledikleri Hold ve Witness noktalarına, son test dahil, katılır; ayrıca ambalaj muayenesi.</td></tr>
+          <tr data-l="3"><td>L3</td><td>Muayene öncesi toplantı, imalat sırasında gözetim ziyaretleri, FAT'e tanıklık, onaydan önce MDR incelemesi.</td></tr>
+          <tr data-l="4"><td>L4</td><td>Kritik aşamalarda yerleşik veya sürekli muayene görevlisi; müşteri FAT'e katılır; her özel prosese tanıklık edilir.</td></tr>
         </tbody>
       </table>
-      <p class="tbl-note">Her seviye, bir altındaki seviyenin tüm gerekliliklerini içerir. Muayene öncesi toplantı L3'ten itibaren zorunludur. Mevcut sonucunuzun satırı vurgulanır.</p>
+      <p class="tbl-note">Her seviye, EPC ve müşteri muayene görevlilerinin ne yaptığını tanımlar ve bir altındaki seviyenin tamamını içerir. Muayene öncesi toplantı L3'ten itibaren zorunludur. Her seviyede tedarikçi tüm ITP, kod ve şartname testlerini eksiksiz yapar; seviye yalnızca EPC'nin ve müşterinin bunlardan hangisine katılacağını veya hangisini inceleyeceğini belirler.</p>
     </div>
 
     <h3 class="il-sub" data-i18n="i_oth">Other ways projects do it</h3>
     <div data-lang="en">
       <div class="methods">
-        <div class="method"><h4>Factor sum</h4><p>7 factors scored 0 to 3 (design maturity, design complexity, HSE, manufacturing complexity, economics, lead time, installation), summed 0 to 21, with thresholds to L0 to L4.</p><p class="pro">Transparent, easy to copy.</p><p class="con">Every factor weighs the same; a long lead time can outscore safety.</p></div>
+        <div class="method"><h4>Consequence rating</h4><p>A rating of 0 to 4 from plain risk definitions (no risk to high risk); the level usually equals the rating.</p><p class="pro">Fast, easy to explain.</p><p class="con">Judgement only; two engineers can rate the same item differently.</p></div>
         <div class="method"><h4>Factor average</h4><p>5 factors scored 1 to 5 (functionality, safety, accessibility, durability, failure modes), averaged and rounded; level = rating.</p><p class="pro">Simple.</p><p class="con">One severe factor is diluted by four low ones.</p></div>
-        <div class="method"><h4>5 × 5 risk matrix</h4><p>Likelihood (design and fabrication complexity, ease of fault detection, reliance on operator input) × impact (repairability, replaceability, redundancy, next activity, schedule, operations), score 1 to 25 in four bands.</p><p class="pro">Familiar to risk teams; separates likelihood from impact.</p><p class="con">Bands need careful edges; gaps between bands are easy to leave.</p></div>
+        <div class="method"><h4>5 × 5 risk matrix</h4><p>Likelihood (design and fabrication complexity, ease of fault detection, reliance on operator input) × impact (repairability, replaceability, redundancy, next activity, schedule, operations), score 1 to 25 in four bands.</p><p class="pro">Separates likelihood from impact.</p><p class="con">Bands need careful edges; gaps between bands are easy to leave.</p></div>
       </div>
       <p class="tbl-note">Some contracts number the levels the other way: Level 1 is the most intensive. Always use the contract's own definition.</p>
     </div>
     <div data-lang="tr">
       <div class="methods">
-        <div class="method"><h4>Faktör toplamı</h4><p>7 faktör 0–3 arası puanlanır (tasarım olgunluğu, tasarım karmaşıklığı, İSG-Çevre, imalat karmaşıklığı, ekonomi, teslim süresi, montaj), 0–21 arası toplanır ve eşiklerle L0–L4'e çevrilir.</p><p class="pro">Şeffaf, kolay uygulanır.</p><p class="con">Her faktör eşit ağırlıkta; uzun teslim süresi güvenliği geçebilir.</p></div>
+        <div class="method"><h4>Sonuç derecelendirmesi</h4><p>Basit risk tanımlarından (risk yok ile yüksek risk arası) 0–4 arası bir derece; seviye genellikle dereceye eşittir.</p><p class="pro">Hızlı, açıklaması kolay.</p><p class="con">Yalnızca muhakemeye dayanır; iki mühendis aynı kalemi farklı derecelendirebilir.</p></div>
         <div class="method"><h4>Faktör ortalaması</h4><p>5 faktör 1–5 arası puanlanır (işlevsellik, güvenlik, erişilebilirlik, dayanıklılık, arıza modları), ortalaması alınıp yuvarlanır; seviye = derece.</p><p class="pro">Basit.</p><p class="con">Tek bir ağır faktör, dört düşük faktörle seyrelir.</p></div>
-        <div class="method"><h4>5 × 5 risk matrisi</h4><p>Olasılık (tasarım ve imalat karmaşıklığı, hatanın tespit kolaylığı, operatöre bağımlılık) × etki (tamir edilebilirlik, değiştirilebilirlik, yedeklilik, sonraki faaliyet, takvim, operasyon), 1–25 arası puan, dört bant.</p><p class="pro">Risk ekiplerine tanıdık; olasılığı etkiden ayırır.</p><p class="con">Bant sınırları dikkat ister; bantlar arasında boşluk kalması kolaydır.</p></div>
+        <div class="method"><h4>5 × 5 risk matrisi</h4><p>Olasılık (tasarım ve imalat karmaşıklığı, hatanın tespit kolaylığı, operatöre bağımlılık) × etki (tamir edilebilirlik, değiştirilebilirlik, yedeklilik, sonraki faaliyet, takvim, operasyon), 1–25 arası puan, dört bant.</p><p class="pro">Olasılığı etkiden ayırır.</p><p class="con">Bant sınırları dikkat ister; bantlar arasında boşluk kalması kolaydır.</p></div>
       </div>
       <p class="tbl-note">Bazı sözleşmeler seviyeleri ters numaralandırır: Seviye 1 en yoğun olanıdır. Her zaman sözleşmenin kendi tanımını kullanın.</p>
     </div>
@@ -514,11 +520,8 @@ window.I18N_TR = {
   i_tool: 'Araç',
   i_ex: 'Örnek bir kalem yükleyin',
   i_reset: 'Sıfırla',
-  i_s1: 'Adım 1 · Sonuç (her satırda bir seçim)',
-  i_s2: 'Adım 2 · Olasılık',
-  i_up: 'Artırım ayarı',
-  i_up_h: '“Evet” cevaplarının seviyeyi ne kadar artıracağı. İkisinde de üst sınır L4.',
-  i_up1: 'En fazla +1', i_up2: 'Her evet için +1',
+  i_s1: 'Yedi faktörü puanlayın, her biri 0–3',
+  i_bands: 'Puandan seviyeye: 0 = L0 · 1–8 = L1 · 9–11 = L2 · 12–18 = L3 · 19–21 = L4. Tüm faktörler 1 ile başlar.',
   i_req: 'Her seviyenin gereklilikleri',
   i_oth: 'Projelerin kullandığı diğer yöntemler',
   i_gray: 'Gri alanlar',
