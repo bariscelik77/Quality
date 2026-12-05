@@ -67,19 +67,26 @@
     ['LV power cable', 'AG güç kablosu', [1, 1, 2, 1, 1, 2, 1]],
     ['Motorised vehicle barrier', 'Motorlu araç bariyeri', [1, 1, 1, 1, 1, 2, 2]],
     ['Emergency diesel generator package', 'Acil durum dizel jeneratör paketi', [1, 1, 2, 2, 2, 2, 2]],
-    ['LV switchgear', 'AG şalt panosu', [2, 2, 3, 3, 3, 3, 3]]
+    ['LV switchgear', 'AG şalt panosu', [2, 2, 3, 3, 3, 3, 3]],
+    ['Pressure relief valve', 'Emniyet ventili', [0, 1, 3, 1, 1, 1, 1]]
   ];
   var DEFAULT = [1, 1, 1, 1, 1, 1, 1];
-  var state = { s: DEFAULT.slice() };
+  var state = { s: DEFAULT.slice(), raise: false, reason: 'new', other: '' };
+  var REASONS = {
+    'new': ['vendor new to the company', 'tedarikçi şirket için yeni'],
+    ncr: ['open or repeat NCRs with this vendor', 'bu tedarikçiyle açık veya tekrarlayan NCR’lar'],
+    audit: ['vendor’s shop or subcontracted processes not yet audited', 'tedarikçinin atölyesi veya taşeron prosesleri henüz denetlenmedi'],
+    other: ['other', 'diğer']
+  };
 
   /* ---------- logic (pure) ---------- */
   function bandLevel(score) { for (var l = 0; l < BANDS.length; l++) if (score >= BANDS[l][0] && score <= BANDS[l][1]) return l; return null; }
-  function assess(s) {
+  function assess(s, raise) {
     var score = s.reduce(function (a, b) { return a + b; }, 0);
-    var level = bandLevel(score);
+    var band = bandLevel(score), level = raise ? Math.min(4, band + 1) : band;
     var top = s.map(function (v, i) { return [v, i]; }).filter(function (p) { return p[0] > 0; })
       .sort(function (a, b) { return b[0] - a[0] || a[1] - b[1]; }).slice(0, 3);
-    return { score: score, level: level, top: top };
+    return { score: score, band: band, level: level, raised: level > band, top: top };
   }
   window.InspectionLevel = { assess: assess, EX: EX, BANDS: BANDS };
 
@@ -126,8 +133,19 @@
     state.s = e[2].slice();
     syncForm(); render();
   });
+  function syncRaise() {
+    el('ilRaise').checked = state.raise;
+    el('ilRaiseBox').hidden = !state.raise;
+    el('ilReason').value = state.reason;
+    el('ilOther').hidden = state.reason !== 'other';
+    el('ilOther').value = state.other;
+  }
+  el('ilRaise').addEventListener('change', function () { state.raise = this.checked; syncRaise(); render(); });
+  el('ilReason').addEventListener('change', function () { state.reason = this.value; syncRaise(); render(); if (state.reason === 'other') el('ilOther').focus(); });
+  el('ilOther').addEventListener('input', function () { state.other = this.value; render(); });
   el('ilReset').addEventListener('click', function () {
-    state.s = DEFAULT.slice();
+    state.s = DEFAULT.slice(); state.raise = false; state.reason = 'new'; state.other = '';
+    syncRaise();
     el('ilEx').value = '';
     syncForm(); render();
   });
@@ -137,15 +155,27 @@
   function bar(r) {
     var total = 22, h = '<div class="il-bar" role="img" aria-label="' + L('Score ', 'Puan ') + r.score + ' / 21"><div class="il-bands">';
     BANDS.forEach(function (b, l) {
-      h += '<div class="b' + l + (l === r.level ? ' on' : '') + '" style="flex:' + (b[1] - b[0] + 1) + '"><span>L' + l + '</span></div>';
+      h += '<div class="b' + l + (l === r.band ? ' on' : '') + '" style="flex:' + (b[1] - b[0] + 1) + '"><span>L' + l + '</span></div>';
     });
     h += '</div><i class="il-mark" style="left:' + ((r.score + 0.5) / total * 100).toFixed(2) + '%"></i>' +
       '<div class="il-ticks"><span style="left:0">0</span><span style="left:' + (9 / total * 100).toFixed(2) + '%">9</span><span style="left:' + (12 / total * 100).toFixed(2) + '%">12</span><span style="left:' + (19 / total * 100).toFixed(2) + '%">19</span><span style="right:0">21</span></div></div>';
     return h;
   }
+  function reasonText() {
+    var t = REASONS[state.reason][I18N.lang === 'tr' ? 1 : 0];
+    if (state.reason === 'other' && state.other.trim()) t = state.other.trim();
+    return t;
+  }
+  function raiseText(r) {
+    if (!state.raise) return '';
+    if (!r.raised) return L('Raise not applied: L4 is the cap (' + reasonText() + ').', 'Yükseltme uygulanmadı: üst sınır L4 (' + reasonText() + ').');
+    return L('Score ' + r.score + ', L' + r.band + '. Raised to L' + r.level + ': ' + reasonText() + '.',
+             'Puan ' + r.score + ', L' + r.band + '. L' + r.level + (r.level === 2 ? '’ye' : '’e') + ' yükseltildi: ' + reasonText() + '.');
+  }
   function summary(r) {
     var k = I18N.lang === 'tr' ? 1 : 0, lines = [];
     lines.push(L('Inspection level: L', 'Muayene seviyesi: L') + r.level + ' (' + L('criticality score ', 'kritiklik puanı ') + r.score + '/21' + ')');
+    if (state.raise) lines.push(raiseText(r));
     lines.push(L('Factors: ', 'Faktörler: ') + F.map(function (f, i) { return f[k].charAt(0) + ' ' + state.s[i]; }).join(' · '));
     lines.push(L('Top drivers: ', 'En yüksek faktörler: ') + topText(r));
     lines.push(L('EPC and client surveillance (minimum):', 'EPC ve müşteri gözetimi (minimum):'));
@@ -157,12 +187,12 @@
 
   function render() {
     var out = el('ilOut'), k = I18N.lang === 'tr' ? 1 : 0;
-    var r = assess(state.s);
+    var r = assess(state.s, state.raise);
     last = r;
     var h = '<div class="il-head"><div class="il-lvl"><b>L' + r.level + '</b><span>' + L('inspection level', 'muayene seviyesi') + '</span></div>' +
       '<div class="il-rate"><b>' + r.score + ' / 21</b><span>' + L('criticality score', 'kritiklik puanı') + '</span></div></div>';
     h += bar(r);
-    h += '<p class="il-why"><b>' + L('Top drivers: ', 'En yüksek faktörler: ') + '</b>' + esc(topText(r)) + '</p>';
+    h += '<p class="il-why">' + (state.raise ? '<b>' + esc(raiseText(r)) + '</b><br>' : '') + '<b>' + L('Top drivers: ', 'En yüksek faktörler: ') + '</b>' + esc(topText(r)) + '</p>';
     h += '<b style="font-size:14px">' + L('What the EPC and client do at L' + r.level, 'L' + r.level + ' seviyesinde EPC ve müşterinin yaptıkları') + '</b><ul class="il-req">';
     reqs(r.level).forEach(function (q) {
       h += '<li class="' + (q[0] === r.level ? 'new' : '') + '"><i>L' + q[0] + '</i>' + esc(q[k ? 3 : 2]) + '</li>';
@@ -191,7 +221,7 @@
     else fallback();
   }
 
-  function all() { buildForm(); syncForm(); render(); }
+  function all() { buildForm(); syncForm(); syncRaise(); render(); }
   I18N.on(all);
   all();
 })();
