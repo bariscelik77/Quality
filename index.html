@@ -239,6 +239,64 @@
     footer { padding: 32px 0 40px; color: var(--ink-3); font-size: 14px; }
     footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
     footer a { color: var(--ink-3); }
+
+/* ---------- visual refresh (Dec 2026) ---------- */
+:root{ --night:#071a16; --night-2:#0b241f; --mint:#3fd6a6; --radius:18px; }
+/* 1. Dark hero with soft glow + rings */
+.top{background:rgba(7,26,22,.96);border-bottom-color:rgba(255,255,255,.08);backdrop-filter:blur(18px)}
+.brand{color:#fff}.brand span{color:var(--mint)}
+.top .nav a{color:#c9d6d2}.top .nav a:hover{color:var(--mint)}
+.lang{border-color:rgba(255,255,255,.18)}.lang button{background:transparent;color:#9fb3ad}.lang button[aria-pressed="true"]{background:var(--mint);color:#062019}
+.menu-btn{color:#fff;border-color:rgba(255,255,255,.2)}
+.hero{position:relative;overflow:hidden;color:#f3f8f6;padding:96px 0 64px;
+ background:radial-gradient(circle at 82% 12%,rgba(63,214,166,.16),transparent 36%),radial-gradient(circle at 8% 40%,rgba(242,182,50,.08),transparent 30%),linear-gradient(180deg,var(--night),var(--night-2))}
+.hero::before,.hero::after{content:"";position:absolute;border:1px solid rgba(63,214,166,.10);border-radius:50%;pointer-events:none}
+.hero::before{width:640px;height:640px;top:-220px;right:-200px}.hero::after{width:420px;height:420px;bottom:-260px;left:-140px}
+.hero .wrap{position:relative}
+/* 2. Kicker with leading line */
+.eyebrow,.kicker{display:inline-flex;align-items:center;gap:10px}
+.eyebrow::before,.kicker::before{content:"";width:28px;height:1px;background:currentColor}
+.hero .eyebrow{color:var(--mint)}
+/* 3. Bigger, tighter type */
+.hero h1{font-size:clamp(48px,7vw,92px);line-height:.95;letter-spacing:-.045em;color:#fff}
+.hero .role{color:#fff;font-size:clamp(20px,2.4vw,28px)}
+.hero .lede{color:#b8c9c4;font-size:18px}
+.sec-head h2,.about h2,.dash h2{font-size:clamp(32px,4.2vw,48px);letter-spacing:-.035em;line-height:1.08}
+/* buttons lift */
+.btn{transition:transform .2s,background .2s,border-color .2s}.btn:hover{transform:translateY(-2px)}
+.hero .btn-primary{background:var(--mint);color:#062019}
+.hero .btn-ghost{background:rgba(255,255,255,.04);color:#e8f1ee;border-color:rgba(255,255,255,.16)}
+.hero .btn-ghost:hover{border-color:var(--mint);color:var(--mint)}
+/* 4. Portrait: outline frame, fade, floating badge */
+.portrait::before{background:none;border:1px solid rgba(63,214,166,.4);border-radius:26px}
+.portrait img{border-radius:24px;border:1px solid rgba(255,255,255,.12);box-shadow:0 28px 80px rgba(0,0,0,.4)}
+.badge{position:absolute;z-index:2;right:-28px;bottom:26px;background:rgba(8,30,25,.9);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:12px 16px;box-shadow:0 20px 50px rgba(0,0,0,.35);color:#fff}
+.badge span{display:block;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:#8fb0a6}.badge strong{font-size:14px}
+.loc{margin-top:26px;display:flex;align-items:center;gap:10px;color:#a9bdb7;font-size:14px}
+.loc i{width:8px;height:8px;border-radius:50%;background:var(--mint);box-shadow:0 0 0 6px rgba(63,214,166,.12);animation:pulse 2.4s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 10px rgba(63,214,166,0)}}
+/* 5. Stats as dark proof strip joined to hero */
+.stats{background:var(--night-2);border-color:rgba(255,255,255,.08)}
+.stat+.stat{border-left-color:rgba(255,255,255,.08)}
+.stat b{color:var(--mint)}.stat span{color:#a9bdb7}
+/* 6. Numbered sections */
+main{counter-reset:sec}
+section.block .kicker{counter-increment:sec}
+#map .kicker{counter-increment:none}
+#map .kicker::before{content:"";width:28px;height:1px;background:currentColor;padding:0;border:0}
+section.block .kicker::before{content:counter(sec,decimal-leading-zero);width:auto;height:auto;background:none;font-weight:800;padding-right:10px;border-right:1px solid currentColor}
+/* 7. Cards: subtle gradient, hover lift + accent */
+.skill,.proj-card,.cert,.tool-card,.earlier{background:linear-gradient(160deg,#fff,#f7faf9);transition:transform .2s,box-shadow .2s,border-color .2s}
+.skill:hover,.proj-card:hover,.cert:hover,.tool-card:hover{transform:translateY(-4px);border-color:rgba(15,92,77,.35);box-shadow:0 18px 40px rgba(15,92,77,.10)}
+.proj-card img{transition:transform .5s}.proj-card:hover img{transform:scale(1.03)}
+.tag{background:transparent;border:1px solid rgba(15,92,77,.25)}
+/* 8. Contact band glow */
+.contact{background:radial-gradient(circle at 85% 20%,rgba(63,214,166,.25),transparent 40%),linear-gradient(135deg,#0b3d33,var(--night))}
+/* 9. Scroll reveal */
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .7s,transform .7s}.reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none}.loc i{animation:none}}
+@media (max-width:860px){.badge{display:none}}
+@media (max-width:1180px){.nav{background:var(--night)!important;border-bottom-color:rgba(255,255,255,.08)!important}}
   </style>
 </head>
 <body>
@@ -280,9 +338,11 @@
           <a data-i18n="cv" class="btn btn-ghost" href="./assets/Baris_Celik_CV.pdf" download>Download CV</a>
           <a class="btn btn-ghost" href="https://www.linkedin.com/in/bariscelik/" target="_blank" rel="noopener">LinkedIn</a>
         </div>
+        <div class="loc"><i aria-hidden="true"></i><span data-i18n="loc">Based in Saudi Arabia</span></div>
       </div>
       <div class="portrait">
         <img src="./assets/images/Bariscelik.jpg" alt="Photo of Baris Celik" width="300" height="375">
+        <div class="badge"><span data-i18n="focus_k">Current focus</span><strong data-i18n="focus_v">Green hydrogen &amp; ammonia QA/QC</strong></div>
       </div>
     </div>
   </section>
@@ -539,11 +599,20 @@
     if (e.target.tagName === 'A') { nav.classList.remove('open'); btn.setAttribute('aria-expanded', 'false'); }
   });
 
+  /* ---------- scroll reveal ---------- */
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (x) { if (x.isIntersecting) { x.target.classList.add('in'); io.unobserve(x.target); } });
+    }, { threshold: 0.1 });
+    document.querySelectorAll('section.block .wrap').forEach(function (el) { el.classList.add('reveal'); io.observe(el); });
+  }
+
   /* ---------- EN / TR ---------- */
   var TR = {
     nav_about: 'Hakkımda', nav_exp: 'Deneyim', nav_proj: 'Projeler', nav_cert: 'Sertifikalar', nav_tools: 'Araçlar', nav_dash: 'Gösterge Panelleri', nav_know: 'Bilgi Bankası', nav_cycle: 'Bisiklet',
     cv: 'CV İndir', contact: 'Bana ulaşın',
     eyebrow: 'Kalite · Tamamlama · Devreye Alma',
+    focus_k: 'Şu anki odak', focus_v: 'Yeşil hidrojen ve amonyak QA/QC', loc: 'Suudi Arabistan merkezli',
     role: 'Kıdemli Kalite Müdürü · NEOM Green Hydrogen Company',
     lede: 'Orta Doğu ve Orta Asya’daki milyar dolarlık EPC projelerinde QA/QC, tamamlama ve operasyonel hazırlık alanında 20 yılı aşkın liderlik deneyimi. Şu anda dünyanın en büyük yeşil hidrojen ve amonyak tesisinin kalite yönetimini yürütüyorum.',
     st1: 'yıl kalite deneyimi', st2: 'büyük proje', st3: 'ülke', st4b: 'İşveren &amp; EPC', st4: 'BP, Aramco, ADNOC, LUKOIL için',
