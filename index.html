@@ -296,6 +296,28 @@ section.block .kicker::before{content:counter(sec,decimal-leading-zero);width:au
 .reveal{opacity:0;transform:translateY(18px);transition:opacity .7s,transform .7s}.reveal.in{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none}.loc i{animation:none}}
 @media (max-width:860px){.badge{display:none}}
+/* EPC contractor vs Owner section */
+section.block.dark{color:#e8f1ee;background:radial-gradient(circle at 90% 0%,rgba(63,214,166,.12),transparent 40%),linear-gradient(180deg,var(--night-2),var(--night))}
+section.block.dark .kicker{color:var(--mint)}
+section.block.dark .sec-head h2{color:#fff}
+section.block.dark .sec-head p{color:#b8c9c4}
+.sides{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.side{border:1px solid rgba(255,255,255,.10);border-radius:var(--radius);padding:26px 26px 22px;background:rgba(255,255,255,.03);transition:transform .2s,border-color .2s}
+.side:hover{transform:translateY(-4px);border-color:rgba(63,214,166,.45)}
+.side .tag{color:var(--mint);border-color:rgba(63,214,166,.35)}
+.side h3{margin:12px 0 4px;font-size:22px;color:#fff;letter-spacing:-.01em}
+.side .meta{font-size:13.5px;color:#8fb0a6}
+.side ul{margin:16px 0 0;padding:0;list-style:none}
+.side li{position:relative;padding:0 0 10px 22px;color:#c9d6d2;font-size:15px}
+.side li::before{content:"";position:absolute;left:2px;top:9px;width:8px;height:8px;border-radius:2px;background:var(--mint)}
+.phases-h{margin:44px 0 16px;font-size:15px;letter-spacing:.14em;text-transform:uppercase;color:var(--mint);font-weight:600}
+.phases{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:14px;counter-reset:ph}
+.phases li{counter-increment:ph;border-top:2px solid rgba(63,214,166,.5);padding:14px 4px 4px}
+.phases b{display:block;color:#fff;font-size:16px;margin-bottom:4px}
+.phases b::before{content:counter(ph) ". ";color:var(--mint)}
+.phases span{color:#a9bdb7;font-size:14px}
+@media (max-width:860px){.sides{grid-template-columns:1fr}.phases{grid-template-columns:1fr 1fr}}
+@media (max-width:560px){.phases{grid-template-columns:1fr}.side{padding:22px 20px 16px}}
 @media (max-width:1180px){.nav{background:var(--night)!important;border-bottom-color:rgba(255,255,255,.08)!important}}
   </style>
 </head>
@@ -391,6 +413,47 @@ section.block .kicker::before{content:counter(sec,decimal-leading-zero);width:au
           <h3 data-i18n="sk6h">Continuous improvement</h3><p data-i18n="sk6p">Finding and fixing the process behind repeat problems.</p>
         </div>
       </div>
+    </div>
+  </section>
+  <section class="block dark" id="epc">
+    <div class="wrap">
+      <div class="sec-head">
+        <div><div data-i18n="epc_k" class="kicker">EPC experience</div><h2 data-i18n="epc_h">Both sides of the EPC contract</h2>
+        <p data-i18n="epc_p">Quality delivered as the EPC contractor, and quality assured as the Owner overseeing EPC contractors, across every phase from engineering to handover.</p></div>
+      </div>
+      <div class="sides">
+        <div class="side">
+          <span data-i18n="epc_s1t" class="tag">EPC contractor side</span>
+          <h3 data-i18n="epc_s1h">Delivering quality</h3>
+          <div class="meta" data-i18n="epc_s1m">Tekfen, Técnicas Reunidas, Çalık Enerji, GAMA · for BP, Saudi Aramco and LUKOIL</div>
+          <ul>
+            <li data-i18n="epc_s1a">Built site Project Quality Management Systems from scratch and led QA/QC teams of up to 15 people</li>
+            <li data-i18n="epc_s1b">Owned quality across home-office engineering, procurement, construction with subcontractors, commissioning and handover</li>
+            <li data-i18n="epc_s1c">Set up completion management: punch lists, mechanical completion certificates and system turnover to the client</li>
+            <li data-i18n="epc_s1d">Ran site quality assurance under Saudi Aramco QA Manager approval, to SAES and project requirements</li>
+          </ul>
+        </div>
+        <div class="side">
+          <span data-i18n="epc_s2t" class="tag">Owner / Client side</span>
+          <h3 data-i18n="epc_s2h">Assuring EPC contractor quality</h3>
+          <div class="meta" data-i18n="epc_s2m">NEOM Green Hydrogen Company (Owner) · Foster Wheeler PMC for ADNOC</div>
+          <ul>
+            <li data-i18n="epc_s2a">Review and approve EPC contractor Project Quality Plans, procedures and ITPs against contract and Owner requirements</li>
+            <li data-i18n="epc_s2b">Run risk-based surveillance and audit programmes on EPC contractors, subcontractors and vendors</li>
+            <li data-i18n="epc_s2c">Lead the Owner Quality Management Plan, quality procedures and the company ISO 9001:2015 certification initiative</li>
+            <li data-i18n="epc_s2d">Track quality KPIs and quality risks, and report weekly to management through to start-up</li>
+          </ul>
+        </div>
+      </div>
+      <h3 class="phases-h" data-i18n="epc_ph">Full-cycle EPC quality</h3>
+      <ol class="phases">
+        <li><b data-i18n="ph1h">Engineering</b><span data-i18n="ph1p">Review of design deliverables, specifications, quality plans and ITPs; QA interface with home-office engineering.</span></li>
+        <li><b data-i18n="ph2h">Procurement</b><span data-i18n="ph2p">Vendor ITP review, pre-inspection meetings, shop surveillance and FAT witness.</span></li>
+        <li><b data-i18n="ph3h">Construction</b><span data-i18n="ph3p">Site QMS, risk-based surveillance, welding, NDT and coating control, NCR/CAPA.</span></li>
+        <li><b data-i18n="ph4h">Pre-commissioning &amp; commissioning</b><span data-i18n="ph4p">Test-pack and cleaning verification, equipment preservation, readiness for energization and start-up.</span></li>
+        <li><b data-i18n="ph5h">Mechanical completion &amp; handover</b><span data-i18n="ph5p">Punch-list governance, completion certificates (CCC, STCC, STSC) and system turnover to operations.</span></li>
+        <li><b data-i18n="ph6h">Governance &amp; reporting</b><span data-i18n="ph6p">Quality management plans, audit plans, risk register, KPIs and executive reporting.</span></li>
+      </ol>
     </div>
   </section>
 
@@ -626,6 +689,27 @@ section.block .kicker::before{content:counter(sec,decimal-leading-zero);width:au
     sk4h: 'Liderlik', sk4p: 'Çok uluslu QA/QC ekiplerine liderlik ve mentorluk.',
     sk5h: 'İletişim', sk5p: 'Yönetime, müşterilere, yüklenicilere ve tedarikçilere net raporlama.',
     sk6h: 'Sürekli iyileştirme', sk6p: 'Tekrarlayan sorunların arkasındaki prosesi bulup düzeltmek.',
+    epc_k: 'EPC deneyimi', epc_h: 'EPC sözleşmesinin iki tarafı',
+    epc_p: 'Mühendislikten teslime kadar her aşamada, hem EPC yüklenicisi olarak kaliteyi sağladım hem de EPC yüklenicilerini denetleyen İşveren olarak kalite güvencesi verdim.',
+    epc_s1t: 'EPC yüklenici tarafı', epc_s1h: 'Kaliteyi sağlamak',
+    epc_s1m: 'Tekfen, Técnicas Reunidas, Çalık Enerji, GAMA · BP, Saudi Aramco ve LUKOIL için',
+    epc_s1a: 'Saha Proje Kalite Yönetim Sistemlerini sıfırdan kurdum ve 15 kişiye kadar QA/QC ekiplerini yönettim',
+    epc_s1b: 'Merkez ofis mühendisliği, satın alma, alt yüklenicilerle inşaat, devreye alma ve teslim boyunca kaliteden sorumlu oldum',
+    epc_s1c: 'Tamamlama yönetimini kurdum: punch listeleri, mekanik tamamlama sertifikaları ve sistemlerin müşteriye teslimi',
+    epc_s1d: 'Saudi Aramco QA Müdürü onayıyla, SAES ve proje gerekliliklerine göre saha kalite güvencesini yürüttüm',
+    epc_s2t: 'İşveren / Müşteri tarafı', epc_s2h: 'EPC yüklenici kalitesinin güvencesi',
+    epc_s2m: 'NEOM Green Hydrogen Company (İşveren) · ADNOC için Foster Wheeler PMC',
+    epc_s2a: 'EPC yüklenicilerinin Proje Kalite Planlarını, prosedürlerini ve ITP’lerini sözleşme ve İşveren gerekliliklerine göre inceleyip onaylıyorum',
+    epc_s2b: 'EPC yüklenicileri, alt yükleniciler ve tedarikçiler üzerinde risk bazlı gözetim ve denetim programları yürütüyorum',
+    epc_s2c: 'İşveren Kalite Yönetim Planını, kalite prosedürlerini ve şirketin ISO 9001:2015 belgelendirme girişimini yönetiyorum',
+    epc_s2d: 'Kalite KPI’larını ve kalite risklerini takip ediyor, devreye almaya kadar yönetime haftalık raporluyorum',
+    epc_ph: 'Tam döngü EPC kalitesi',
+    ph1h: 'Mühendislik', ph1p: 'Tasarım çıktıları, şartnameler, kalite planları ve ITP’lerin incelenmesi; merkez ofis mühendisliğiyle QA arayüzü.',
+    ph2h: 'Satın alma', ph2p: 'Tedarikçi ITP incelemesi, muayene öncesi toplantılar, atölye gözetimi ve FAT tanıklığı.',
+    ph3h: 'İnşaat', ph3p: 'Saha KYS’si, risk bazlı gözetim, kaynak, NDT ve kaplama kontrolü, NCR/CAPA.',
+    ph4h: 'Ön devreye alma ve devreye alma', ph4p: 'Test paketi ve temizlik doğrulaması, ekipman muhafazası, enerjilendirme ve işletmeye alma hazırlığı.',
+    ph5h: 'Mekanik tamamlama ve teslim', ph5p: 'Punch listesi yönetimi, tamamlama sertifikaları (CCC, STCC, STSC) ve sistemlerin işletmeye teslimi.',
+    ph6h: 'Yönetişim ve raporlama', ph6p: 'Kalite yönetim planları, denetim planları, risk kaydı, KPI’lar ve üst yönetim raporlaması.',
     exp_k: 'Deneyim', exp_h: 'Kariyer',
     proj_k: 'Projeler', proj_h: 'Öne çıkan projeler',
     proj_p: 'Hidrojen, enerji, rafineri, petrokimya ve upstream tesislerinde işveren ve EPC yüklenici rolleri.',
