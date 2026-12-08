@@ -147,3 +147,23 @@ input[type=text], input[type=number], select { border: 1px solid var(--line); bo
 #joinForm .chk input { margin-top: 3px; flex: none; }
 #joinForm .btn { margin-top: 6px; }
 .privacy p { font-size: 13px; color: var(--ink-2); margin: 0 0 8px; }
+
+/* free web version: Pro-only features are shown locked with a small PRO badge */
+.pro { display: inline-block; font: 800 9.5px/1 Inter, system-ui, sans-serif; letter-spacing: .06em; color: #fff; background: var(--green); border-radius: 4px; padding: 3px 5px 2px; vertical-align: 1px; margin-left: 4px; }
+.pro.big { font-size: 13px; padding: 5px 8px 4px; }
+.seg button.locked, .pro-item { cursor: pointer; }
+.panel .seg button.locked { color: #9aa3a8; }
+.panel .seg button.locked:hover { color: var(--ink-2); }
+.lbl-inline { font-size: 13.5px; color: var(--ink-2); }
+.pro-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.pro-item { border: 1px dashed #cfd6d4; background: var(--bg-soft); color: #8a959a; border-radius: 8px; padding: 4px 8px; font-size: 12.5px; font-weight: 500; }
+.pro-item:hover { border-color: var(--green); color: var(--ink-2); }
+.pro-back { position: fixed; inset: 0; z-index: 60; background: rgba(12,20,18,.45); display: flex; align-items: center; justify-content: center; padding: 16px; }
+.pro-box { position: relative; background: #fff; border-radius: 16px; padding: 22px 22px 20px; max-width: 340px; width: 100%; box-shadow: 0 20px 50px rgba(0,0,0,.3); text-align: center; }
+.pro-box p { margin: 10px 0 16px; font-size: 15px; color: var(--ink); }
+.pro-box p b { display: block; margin-top: 4px; }
+.pro-head { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.pro-head .pro { margin: 0; }
+.pro-box .btn { width: 100%; }
+.pro-box .btn.soon { background: var(--bg-soft); border-color: var(--line); color: var(--ink-3); cursor: default; }
+.pro-x { position: absolute; top: 8px; right: 10px; border: 0; background: none; font-size: 15px; color: var(--ink-3); cursor: pointer; padding: 4px; }

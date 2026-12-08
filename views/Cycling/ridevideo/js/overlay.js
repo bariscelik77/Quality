@@ -133,9 +133,14 @@ export class Overlay {
       this.map = [bw - pad - ms, top, ms];
       this.prof = [pad, top + ms - 160, bw - 2 * pad - ms - 30, 160];
     }
+    // free web version: no route map or climb profile (Reelmetry Pro); the numbers then use the whole band
+    this.showMap = this.style.map !== false; this.showProf = this.style.profile !== false;
+    this.right = this.showProf ? this.prof[0] : this.showMap ? this.map[0] : bw;
+    this.base = base;
+    if (!this.showMap && !this.showProf) return;
     // map panel + route
     const [mx, my, ms] = this.map, d = ride.d;
-    g.fillStyle = 'rgba(10,12,16,.43)'; rrect(g, mx, my, ms, ms, k === 'landscape' ? 18 * u : 24); g.fill();
+    if (this.showMap) { g.fillStyle = 'rgba(10,12,16,.43)'; rrect(g, mx, my, ms, ms, k === 'landscape' ? 18 * u : 24); g.fill(); }
     let lat = 0; for (let i = 0; i < ride.n; i++) lat += d.lat[i]; lat /= ride.n;
     const cosl = Math.cos((lat * Math.PI) / 180);
     let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
@@ -155,8 +160,10 @@ export class Overlay {
       for (let i = 0; i <= to; i += this.step) i ? g.lineTo(this.rx[i], this.ry[i]) : g.moveTo(this.rx[i], this.ry[i]);
       g.stroke();
     };
-    route(ride.n - 1, 'rgba(0,0,0,.47)', this.lw + Math.max(2, 3 * u));
-    route(ride.n - 1, 'rgba(255,255,255,.6)', this.lw);
+    if (this.showMap) {
+      route(ride.n - 1, 'rgba(0,0,0,.47)', this.lw + Math.max(2, 3 * u));
+      route(ride.n - 1, 'rgba(255,255,255,.6)', this.lw);
+    }
 
     // elevation profile: dim on the base, bright copy revealed per frame
     const [px, py, pw, ph] = this.prof;
@@ -176,10 +183,11 @@ export class Overlay {
       gg.beginPath(); for (let c = 0; c < cols; c++) c ? gg.lineTo(px + c, this.profY[c]) : gg.moveTo(px, this.profY[0]);
       gg.strokeStyle = stroke; gg.lineWidth = lw; gg.stroke();
     };
-    poly(g, 'rgba(255,255,255,.22)', 'rgba(255,255,255,.55)', Math.max(1, 2 * u));
-    this.bright = mk(bw, bh);
-    poly(this.bright.getContext('2d'), 'rgba(255,122,61,.59)', ACCENT, Math.max(2, 3 * u));
-    this.base = base;
+    if (this.showProf) {
+      poly(g, 'rgba(255,255,255,.22)', 'rgba(255,255,255,.55)', Math.max(1, 2 * u));
+      this.bright = mk(bw, bh);
+      poly(this.bright.getContext('2d'), 'rgba(255,122,61,.59)', ACCENT, Math.max(2, 3 * u));
+    }
   }
 
   /** the overlay's box on the frame after the user's move / resize: [x, y, w, h] */
@@ -195,16 +203,24 @@ export class Overlay {
     const [rx, ry, , ] = this.bandRect(), s = this.place.s || 1;
     g.save(); g.translate(rx, ry); g.scale(s, s);
     g.drawImage(this.base, 0, 0);
-    // profile progress
-    const [px, py, pw, ph] = this.prof;
+    if (this.showProf) this.drawProfile(g, v);
+    if (this.showMap) this.drawMap(g, v);
+    if (L.kind === 'landscape') this.numbersLandscape(g, v, label); else this.numbersVertical(g, v, label);
+    g.restore();
+  }
+
+  drawProfile(g, v) {
+    const { u } = this, [px, py, , ph] = this.prof;
     const frac = Math.min(Math.max(v.dist / this.total, 0), 1), cut = Math.floor(frac * (this.profY.length - 1));
     if (cut > 0) g.drawImage(this.bright, px, py, cut, ph, px, py, cut, ph);
     const yy = this.profY[cut], r = Math.max(4, 7 * u);
     g.strokeStyle = 'rgba(255,255,255,.8)'; g.lineWidth = Math.max(1, 2 * u);
     g.beginPath(); g.moveTo(px + cut, yy); g.lineTo(px + cut, py + ph); g.stroke();
     g.beginPath(); g.arc(px + cut, yy, r, 0, Math.PI * 2); g.fillStyle = WHITE; g.fill(); g.strokeStyle = ACCENT; g.lineWidth = Math.max(2, 3 * u); g.stroke();
-    // map progress + dot
-    const i = Math.round(v.idx);
+  }
+
+  drawMap(g, v) {
+    const { u } = this, i = Math.round(v.idx);
     g.strokeStyle = ACCENT; g.lineWidth = this.lw; g.lineJoin = g.lineCap = 'round'; g.beginPath();
     g.moveTo(this.rx[0], this.ry[0]);
     for (let k = this.step; k <= i; k += this.step) g.lineTo(this.rx[k], this.ry[k]);
@@ -212,9 +228,6 @@ export class Overlay {
     const dr = Math.max(5, 9 * u);
     g.beginPath(); g.arc(this.rx[i], this.ry[i], dr + 3, 0, Math.PI * 2); g.fillStyle = 'rgba(0,0,0,.47)'; g.fill();
     g.beginPath(); g.arc(this.rx[i], this.ry[i], dr, 0, Math.PI * 2); g.fillStyle = WHITE; g.fill(); g.strokeStyle = ACCENT; g.lineWidth = Math.max(2, 4 * u); g.stroke();
-
-    if (L.kind === 'landscape') this.numbersLandscape(g, v, label); else this.numbersVertical(g, v, label);
-    g.restore();
   }
 
   smallStats(v) {
@@ -267,7 +280,7 @@ export class Overlay {
     const gx = Math.max(x + 48 * u, pad + 740 * u), colW = 190 * u;
     this.smallStats(v).slice(0, 6).forEach(([lab, val, unit], k) => {
       const cx = gx + Math.floor(k / 2) * colW, cy = bh - 132 * u + (k % 2) * 88 * u;
-      if (cx + colW * 0.8 > this.prof[0]) return;
+      if (cx + colW * 0.8 > this.right) return;
       text(g, cx, cy - 40 * u, lab, 20 * u, { weight: 600, fill: SOFT });
       text(g, cx, cy, val + (unit ? ` ${unit}` : ''), 40 * u);
     });

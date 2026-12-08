@@ -20,11 +20,30 @@ const parseTime = s => { const p = String(s).trim().split(':').map(Number); retu
 let toastT;
 const toast = (m, ms = 3500) => { const el = $('#toast'); el.textContent = m; el.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), ms); };
 
+/** plain message with a short reference code; the technical detail only goes to the browser console */
+const oops = (en, tr, code, e) => { if (e) console.warn(`[${code}]`, e); toast(`${L(en, tr)} (${L('ref', 'kod')} ${code})`, 7000); };
+
+// ---------- free web version (matches the Android app's free tier; the rest is Reelmetry Pro on Android) ----------
+const FREE_LEN = 15; // seconds of highlight reel
+const FREE_CLIPS = [3, 5]; // "short" or "longer" clips
+const FREE_SMALL = ['dist', 'elev']; // speed or pace and heart rate are the big numbers
+/** free overlay: speed/pace, heart rate, distance, elevation; no map, climb profile or power */
+function freeStyle(sport, has) {
+  const p = presetStyle(sport, has);
+  const big = p.big.filter(k => k !== 'power');
+  const small = FREE_SMALL.filter(k => !big.includes(k) && (k !== 'elev' || has.ele));
+  if (sport === 'walking' && !big.includes('pace')) small.unshift('pace');
+  return { ...p, big, small, map: false, profile: false };
+}
+
 // ---------- settings ----------
 const DEF = { kind: 'landscape', mode: 'highlights', hlLen: 60, hlClip: 5, tz: -new Date().getTimezoneOffset() / 60, maxHr: 185, stamp: 'off', musicVol: 0.7, camVol: 0.4, showTitle: true, brand: true,
   pace: 'snappy', trans: 'mixed', fxZoom: true, fxShake: true, keepOrder: true, showLabels: false, showData: true, place: {} };
 let S = { ...DEF };
 try { S = { ...DEF, ...JSON.parse(localStorage.getItem('ridevideo') || '{}') }; } catch {}
+// settings saved by an earlier version may hold Pro choices: bring them back to the free tier
+Object.assign(S, { mode: 'highlights', hlLen: FREE_LEN, showTitle: false, showLabels: false, place: {} });
+if (!FREE_CLIPS.includes(+S.hlClip)) S.hlClip = 5;
 const save = () => { try { localStorage.setItem('ridevideo', JSON.stringify(S)); } catch {} };
 
 // ---------- state ----------
@@ -43,11 +62,14 @@ async function addFiles(files) {
       st.ride = await loadRideFile(gpx); st.rideFile = gpx.name; st.sport = detectSport(st.ride.type); $('#sportSel').value = st.sport;
       if (!$('#titleIn').value) $('#titleIn').value = st.ride.name;
     }
-    catch (e) { toast(e.message, 6000); }
+    catch (e) {
+      if (/use a \.gpx/i.test(e.message)) oops('Please use a GPX, TCX or FIT activity file.', 'Lütfen GPX, TCX veya FIT etkinlik dosyası kullanın.', 'RM-101', e);
+      else oops('This activity file could not be read. Try exporting it again.', 'Bu etkinlik dosyası okunamadı. Yeniden dışa aktarmayı deneyin.', 'RM-102', e);
+    }
   }
   for (const f of vids) {
     if (st.clips.some(c => c.name === f.name && c.file.size === f.size)) continue;
-    try { st.clips.push(await probe(f)); } catch (e) { toast(`${f.name}: ${e.message}`, 6000); }
+    try { st.clips.push(await probe(f)); } catch (e) { oops('One video could not be opened by this browser. Try an MP4 file.', 'Bir video bu tarayıcıda açılamadı. MP4 dosyası deneyin.', 'RM-201', e); }
   }
   for (const c of st.clips) if (!c.cands) await findCandidates(c);
   autoSync();
@@ -109,7 +131,7 @@ function refreshFiles() {
   ].map(([k, val]) => `<div><small>${k}</small><b>${val}</b></div>`).join('');
   $('#syncCard').hidden = !(st.ride && st.clips.length);
   $('#outCard').hidden = !st.clips.length; // video-only reels work without an activity file
-  $('#noDataNote').hidden = !!st.ride; $('#dataChkRow').hidden = !st.ride; $('#ovPlace').hidden = !dataOn();
+  $('#noDataNote').hidden = !!st.ride; $('#dataChkRow').hidden = !st.ride; $('#ovFree').hidden = $('#ovPro').hidden = !dataOn();
   const sel = $('#clipSel');
   sel.hidden = st.clips.length < 2;
   sel.innerHTML = st.clips.map((c, i) => `<option value="${i}">${esc(c.name)}</option>`).join('');
@@ -150,9 +172,8 @@ function rebuildOverlay() {
   const [, , cw, ch] = sourceCrop(c.width, c.height, S.stamp, STAMP_BOX);
   st.layout = makeLayout(S.kind, cw, ch);
   canvas.width = st.layout.W; canvas.height = st.layout.H;
-  st.overlay = dataOn() ? new Overlay(st.ride, st.layout, { maxHr: +S.maxHr, title: $('#titleIn').value, tzHours: st.tz, style: presetStyle(st.sport, st.ride.has), place: placeFor(S.kind) }) : null;
+  st.overlay = dataOn() ? new Overlay(st.ride, st.layout, { maxHr: +S.maxHr, title: $('#titleIn').value, tzHours: st.tz, style: freeStyle(st.sport, st.ride.has), place: { x: 0, y: 0, s: 1 } }) : null;
   st.fx = new FxComposer(st.layout.W, st.layout.H);
-  $('#ovSize').value = placeFor(S.kind).s;
 }
 
 function showViewer() {
@@ -184,7 +205,6 @@ function loop() {
     } else if (c.startUtc != null) {
       const t = c.startUtc + v.currentTime;
       st.overlay.draw(ctx, t, segLabel(seg));
-      if (st.hover || st.drag) outlineOverlay();
       drawStamp(ctx, st.layout.W, st.layout.H); // the logo is always on in the free web version
       const inRide = t >= st.ride.t0 && t <= st.ride.t1;
       $('#nowLbl').innerHTML = inRide ? L(`Ride time <b>${fmtTime(t - st.ride.t0)}</b> · check that speed and heart rate match the picture`, `Sürüş zamanı <b>${fmtTime(t - st.ride.t0)}</b> · hız ve nabzın görüntüyle uyuştuğunu kontrol edin`)
@@ -199,24 +219,22 @@ let scrubbing = false;
 
 // ---------- highlights / auto edit ----------
 /** longest highlight video allowed: the synced footage (all footage without an activity file), and never more than 10 minutes */
-const LEN_CAP = 600;
+const LEN_CAP = FREE_LEN; // longer reels are Reelmetry Pro
 function maxLen() {
   const cov = st.ride
     ? st.clips.reduce((a, c) => a + (c.startUtc == null ? 0 : Math.max(0, Math.min(c.startUtc + c.duration, st.ride.t1) - Math.max(c.startUtc, st.ride.t0))), 0)
     : st.clips.reduce((a, c) => a + c.duration, 0);
-  return Math.max(5, Math.min(LEN_CAP, Math.floor(cov)));
+  return Math.max(3, Math.min(LEN_CAP, Math.floor(cov)));
 }
-const clampLen = x => Math.round(Math.min(maxLen(), Math.max(5, Number.isFinite(x) && x > 0 ? x : 60)));
 
 /** picks the clips again (settings changed, files changed, or "Shuffle") */
 function refreshHighlights() {
   const list = $('#hlList');
   st.segs = []; st.banned = [];
   if (!st.clips.length || (st.ride && !st.clips.some(c => c.startUtc != null))) { list.innerHTML = ''; return; }
-  const mx = maxLen(), len = Math.min(+S.hlLen || 60, mx);
-  $('#hlLen').max = mx; $('#hlLen').value = len;
-  $('#hlMax').textContent = L(`Type any length from 5 s up to ${fmt(mx)} (max)${mx < LEN_CAP ? (st.ride ? ', the synced footage' : ', all the footage') : ''}.`,
-    `5 sn ile ${fmt(mx)} (en fazla) arasında istediğiniz uzunluğu yazın${mx < LEN_CAP ? (st.ride ? ' (senkronize görüntü kadar)' : ' (tüm görüntü kadar)') : ''}.`);
+  const mx = maxLen(), len = mx;
+  $('#hlMax').textContent = mx < LEN_CAP ? L(`The reel is ${mx} s: ${st.ride ? 'that is all the synced footage' : 'that is all the footage'}.`,
+    `Reel ${mx} sn: ${st.ride ? 'senkronize görüntünün tamamı bu kadar' : 'görüntünün tamamı bu kadar'}.`) : '';
   try {
     if (S.mode === 'auto') {
       st.segs = autoEdit({ ride: st.ride, clips: st.clips, sport: st.sport, total: len, pace: S.pace, transition: S.trans, zoom: S.fxZoom, shake: S.fxShake,
@@ -226,9 +244,14 @@ function refreshHighlights() {
       const n = Math.max(1, Math.floor(len / +S.hlClip + 1e-6));
       st.segs = spreadMoments(st.clips, Array(n).fill(+S.hlClip), rng(st.seed));
     }
-    if (!st.segs.length) throw new Error(L('The clips are too short for this.', 'Klipler bunun için çok kısa.'));
+    if (!st.segs.length) throw new Error('too short');
     drawList();
-  } catch (e) { list.innerHTML = `<li class="warn">${esc(e.message)}</li>`; }
+  } catch (e) {
+    console.warn('[RM-301]', e);
+    const why = /overlap/.test(e.message) ? L('The videos do not overlap the activity data. Check the sync.', 'Videolar etkinlik verisiyle örtüşmüyor. Senkronizasyonu kontrol edin.')
+      : L('Could not pick the moments: the clips may be too short.', 'Anlar seçilemedi: klipler çok kısa olabilir.');
+    list.innerHTML = `<li class="warn">${esc(why)} (${L('ref', 'kod')} RM-301)</li>`;
+  }
   showBeat();
 }
 
@@ -239,8 +262,7 @@ function drawList() {
   const fxTxt = s => (s.fx ? ` <span class="fx">${s.dur.toFixed(2).replace(/0$/, '')} ${L('s', 'sn')} · ${L(...FX_NAMES[s.fx.tin])}${s.fx.zoom ? ' · ' + L(s.fx.zoom === 'in' ? 'zoom in' : 'zoom out', s.fx.zoom === 'in' ? 'yakınlaş' : 'uzaklaş') : ''}${s.fx.shake ? ' · ' + L('shake', 'sarsıntı') : ''}</span>` : '');
   list.innerHTML = `<li class="sum">${L(`${keep.length} clips · ${tot.toFixed(1)} s`, `${keep.length} klip · ${tot.toFixed(1)} sn`)}${st.segs.length > keep.length ? L(` (${st.segs.length - keep.length} dropped)`, ` (${st.segs.length - keep.length} çıkarıldı)`) : ''}</li>`
     + st.segs.map((s, i) => `<li data-i="${i}"${s.off ? ' class="off"' : ''}><span class="at">${at(s)}</span><span class="lb">${esc(trLabel(s.label || ''))}${fxTxt(s)}</span>`
-      + `<span class="acts"><button type="button" data-act="drop" title="${s.off ? L('Keep', 'Geri al') : L('Drop', 'Çıkar')}">${s.off ? '↺' : '✕'}</button>`
-      + `<button type="button" data-act="swap" title="${L('Swap for another moment', 'Başka bir anla değiştir')}"${s.off ? ' disabled' : ''}>↻</button></span></li>`).join('');
+      + `</li>`).join(''); // keep / drop / swap is Reelmetry Pro
 }
 
 function listAction(i, act) {
@@ -290,7 +312,7 @@ async function loadBeats() {
 }
 
 /** the label chip for a segment: always in Highlights, optional in an auto edit */
-const segLabel = seg => (!seg ? null : seg.fx ? (S.showLabels ? seg.label : null) : S.mode === 'highlights' ? seg.label : null);
+const segLabel = () => null; // moment labels are Reelmetry Pro
 
 const trLabel = s => (window.I18N?.lang === 'tr' ? s.replace('Rolling out', 'Yola çıkış').replace('Top speed', 'En yüksek hız').replace('Max heart rate', 'En yüksek nabız')
   .replace('Heart rate', 'Nabız').replace('Climbing', 'Tırmanış').replace('Descent', 'İniş').replace('Sprint', 'Sprint').replace('Cruising', 'Seyir')
@@ -308,12 +330,8 @@ async function doRender() {
   if (st.rendering) return;
   if (!window.MediaRecorder) return toast(L('This browser cannot record video. Use Chrome or Edge on a computer.', 'Bu tarayıcı video kaydedemiyor. Bilgisayarda Chrome veya Edge kullanın.'), 6000);
   let segs;
-  if (S.mode !== 'full') segs = st.segs.filter(x => !x.off).map(x => ({ ...x, label: segLabel(x) }));
-  else {
-    const a = parseTime($('#trimA').value) ?? 0, b = parseTime($('#trimB').value);
-    segs = fullSegments(st.clips, a, b, !st.ride);
-  }
-  if (!segs?.length) return toast(L('Nothing to render: check the sync.', 'Oluşturulacak bir şey yok: senkronizasyonu kontrol edin.'));
+  segs = st.segs.filter(x => !x.off).map(x => ({ ...x, label: null })); // full-video output is Reelmetry Pro
+  if (!segs?.length) return oops('Nothing to render: check the sync.', 'Oluşturulacak bir şey yok: senkronizasyonu kontrol edin.', 'RM-402');
   v.pause();
   const exact = canEncode();
   const mime = exact ? 'video/mp4' : pickMime(), ext = mime.includes('mp4') ? 'mp4' : 'webm';
@@ -336,8 +354,8 @@ async function doRender() {
   try {
     const job = {
       clips: st.clips, segments: segs, overlay: st.overlay, summary: s, stampMode: S.stamp, stampBox: STAMP_BOX,
-      highlights: S.mode !== 'full', showTitle: S.showTitle, brand: true,
-      musicUrl: st.music?.url, musicVol: +S.musicVol, camVol: +S.camVol, writable, signal: ac.signal,
+      highlights: true, showTitle: false, brand: true, // title card and music are Reelmetry Pro; the logo is always on
+      musicUrl: null, musicVol: 0, camVol: +S.camVol, writable, signal: ac.signal,
       layout: st.layout, title: $('#titleIn').value, date: titleDate(startSec),
       musicOffset: S.mode === 'auto' && st.beats?.offset ? st.beats.offset : 0,
     };
@@ -371,7 +389,7 @@ async function doRender() {
   } catch (e) {
     try { await writable?.abort(); } catch {}
     if (e.name === 'AbortError') toast(L('Render cancelled.', 'İptal edildi.'));
-    else { console.error(e); toast(`${L('Render failed', 'Oluşturma başarısız')}: ${e.message}`, 8000); }
+    else oops('The video could not be made. Try again, or use fewer or shorter clips.', 'Video oluşturulamadı. Tekrar deneyin ya da daha az veya daha kısa klip kullanın.', 'RM-401', e);
   } finally {
     st.rendering = null; prog.hidden = true; $('#renderBtn').disabled = false;
   }
@@ -451,9 +469,9 @@ function applyUI() {
   $('#autoOpts').hidden = S.mode !== 'auto'; $('#eachRow').hidden = S.mode === 'auto';
   $('#paceSel').value = S.pace; $('#transSel').value = S.trans; $('#fxZoom').checked = S.fxZoom; $('#fxShake').checked = S.fxShake;
   $('#keepOrder').checked = S.keepOrder; $('#showLabels').checked = S.showLabels; $('#showData').checked = S.showData;
-  $('#hlLen').value = String(S.hlLen); $('#hlClip').value = String(S.hlClip);
+  $('#hlClip').value = String(S.hlClip);
   $('#maxHr').value = S.maxHr; $('#stampSel').value = S.stamp;
-  $('#musicVol').value = S.musicVol; $('#camVol').value = S.camVol; $('#showTitle').checked = S.showTitle;
+  $('#camVol').value = S.camVol;
 }
 
 function bind() {
@@ -479,42 +497,23 @@ function bind() {
   $('#offIn').onchange = () => resync();
   $('#offMin').onchange = e => { st.offset = (Math.round(+e.target.value) || 0) * 60 + +$('#offIn').value; resync(); };
   $('#stampBtn').onclick = readStamps;
-  $('#hlLen').onchange = e => { S.hlLen = clampLen(+e.target.value); save(); refreshHighlights(); };
   $('#hlClip').onchange = e => { S.hlClip = +e.target.value; save(); refreshHighlights(); };
   $('#hlList').onclick = e => {
     const li = e.target.closest('li[data-i]'); if (!li) return;
-    const btn = e.target.closest('button[data-act]');
-    if (btn) return listAction(+li.dataset.i, btn.dataset.act);
     const s = st.segs[+li.dataset.i]; selectClip(s.clip, s.start);
   };
-  $('#addMoment').onclick = addMoment;
   const autoSet = (id, key, prop = 'value') => ($(id).onchange = e => { S[key] = e.target[prop]; save(); refreshHighlights(); });
   autoSet('#paceSel', 'pace'); autoSet('#transSel', 'trans'); autoSet('#fxZoom', 'fxZoom', 'checked'); autoSet('#fxShake', 'fxShake', 'checked'); autoSet('#keepOrder', 'keepOrder', 'checked');
   $('#showLabels').onchange = e => { S.showLabels = e.target.checked; save(); };
   $('#reroll').onclick = () => { st.seed = (st.seed * 48271 + 11) % 2147483647; refreshHighlights(); };
   $('#showData').onchange = e => { S.showData = e.target.checked; save(); refreshFiles(); rebuildOverlay(); };
-  bindOverlayDrag();
   $('#trimANow').onclick = () => ($('#trimA').value = fmt(joinedNow()));
   $('#trimBNow').onclick = () => ($('#trimB').value = fmt(joinedNow()));
   $('#titleIn').onchange = () => rebuildOverlay();
   $('#sportSel').onchange = e => { st.sport = e.target.value; rebuildOverlay(); refreshHighlights(); };
-  $('#showTitle').onchange = e => { S.showTitle = e.target.checked; save(); };
   $('#maxHr').onchange = e => { S.maxHr = +e.target.value || 185; save(); rebuildOverlay(); };
   $('#stampSel').onchange = e => { S.stamp = e.target.value; save(); rebuildOverlay(); };
-  $('#musicVol').oninput = e => { S.musicVol = +e.target.value; save(); };
   $('#camVol').oninput = e => { S.camVol = +e.target.value; save(); };
-  $('#musicBtn').onclick = () => $('#musicIn').click();
-  $('#musicIn').onchange = e => {
-    const f = e.target.files[0]; if (!f) return;
-    if (st.music) URL.revokeObjectURL(st.music.url);
-    st.music = { name: f.name, url: URL.createObjectURL(f) };
-    $('#musicName').textContent = f.name; $('#musicClear').hidden = false; e.target.value = '';
-    loadBeats();
-  };
-  $('#musicClear').onclick = () => {
-    if (st.music) URL.revokeObjectURL(st.music.url); st.music = null; st.beats = null; $('#musicName').textContent = ''; $('#musicClear').hidden = true;
-    if (S.mode === 'auto') refreshHighlights(); else showBeat();
-  };
   $('#renderBtn').onclick = doRender;
   $('#renCancel').onclick = () => st.rendering?.abort();
   document.addEventListener('keydown', e => {
