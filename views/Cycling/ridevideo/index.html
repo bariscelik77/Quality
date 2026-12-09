@@ -50,7 +50,7 @@
       <div class="drop-inner">
         <div class="brand-lockup" lang="en"><img src="img/mark.svg" alt="" width="44" height="44"><span>Reel<em>metry</em></span></div>
         <h1 data-i18n="h1">Put your activity data <em>on the video</em></h1>
-        <p data-i18n="lede">Add your action-camera clips and the activity file from your watch or sports app. The app syncs them, draws heart rate, speed or pace, elevation and the route on top, and makes a highlight reel or the full video. Cycling, running, walking, skiing.</p>
+        <p data-i18n="lede">Add your action-camera clips and the activity file from your watch or sports app. The app syncs them, draws heart rate, speed or pace, distance and elevation on top, and makes a short highlight reel. Cycling, running, walking, skiing.</p>
         <div class="btns">
           <button class="btn btn-ride" id="dropVid" type="button" data-i18n="pickV">Choose videos</button>
           <button class="btn btn-line" id="dropGpx" type="button" data-i18n="pickG">Choose activity file</button>
@@ -123,8 +123,8 @@
       <h3><span class="n">3</span><span data-i18n="s3">Make the video</span></h3>
       <div class="seg wide" role="group">
         <button type="button" data-mode="highlights" data-i18n="mH">Highlights</button>
-        <button type="button" data-mode="auto" data-i18n="mA">Auto edit</button>
-        <button type="button" data-mode="full" data-i18n="mF">Full video</button>
+        <button type="button" class="locked" data-pro><span data-i18n="mA">Auto edit</span> <b class="pro">PRO</b></button>
+        <button type="button" class="locked" data-pro><span data-i18n="mF">Full video</span> <b class="pro">PRO</b></button>
       </div>
       <p class="fine nodata" id="noDataNote" hidden data-i18n="noData">No activity file, so the video shows no numbers. Add a GPX, TCX or FIT file any time to put the data on it.</p>
       <div id="hlOpts">
@@ -158,16 +158,29 @@
           </div>
         </div>
         <div class="row">
-          <label><span data-i18n="len">Length</span>
-            <input type="number" id="hlLen" min="5" max="600" step="1" value="60" style="width:80px"> s</label>
-          <label id="eachRow"><span data-i18n="each">Each clip</span>
-            <select id="hlClip"><option>0.5</option><option>0.75</option><option>1</option><option>1.5</option><option>2</option><option>3</option><option>4</option><option selected>5</option><option>6</option><option>8</option><option>10</option></select> s</label>
+          <span class="lbl-inline" data-i18n="len">Length</span>
+          <div class="seg" role="group" aria-label="Length">
+            <button type="button" class="on" id="len15">15 s</button>
+            <button type="button" class="locked" data-pro>30 s <b class="pro">PRO</b></button>
+            <button type="button" class="locked" data-pro>60 s <b class="pro">PRO</b></button>
+            <button type="button" class="locked" data-pro>90 s <b class="pro">PRO</b></button>
+          </div>
+        </div>
+        <div class="row" id="eachRow">
+          <label><span data-i18n="each">Clips</span>
+            <select id="hlClip">
+              <option value="3" data-i18n="cShort">Short clips (3 s)</option>
+              <option value="5" data-i18n="cLong">Longer clips (5 s)</option>
+            </select></label>
         </div>
         <p class="fine" id="hlMax"></p>
         <ol class="hl" id="hlList"></ol>
         <div class="row hl-tools">
-          <button class="link" type="button" id="addMoment" data-i18n="addM">+ add the moment at the playhead</button>
-          <span class="fine" data-i18n="hlTip">Click a clip to see it. ✕ drops it, ↻ swaps it for another moment.</span>
+          <span class="fine" data-i18n="hlTip">Click a clip to see it.</span>
+        </div>
+        <div class="pro-row">
+          <button type="button" class="pro-item" data-pro><span data-i18n="pKeep">Keep, drop or swap clips</span> <b class="pro">PRO</b></button>
+          <button type="button" class="pro-item" data-pro><span data-i18n="pAdd">+ add moment</span> <b class="pro">PRO</b></button>
         </div>
       </div>
       <div id="fullOpts" hidden>
@@ -179,11 +192,12 @@
         </div>
         <p class="fine" data-i18n="fullNote">Full rides take a while; the progress bar shows the time left. You choose where to save the file first.</p>
       </div>
-      <label class="full"><span data-i18n="title">Title</span> <input type="text" id="titleIn"></label>
-      <div class="checks">
-        <label class="chk"><input type="checkbox" id="showTitle" checked> <span data-i18n="showT">Title card at the start</span></label>
-      </div>
+      <input type="hidden" id="titleIn">
       <p class="fine" data-i18n="brand">The free web version always shows the Reelmetry logo in the corner.</p>
+      <div class="pro-row">
+        <button type="button" class="pro-item" data-pro><span data-i18n="showT">Title card at the start</span> <b class="pro">PRO</b></button>
+        <button type="button" class="pro-item" data-pro><span data-i18n="pMark">Your own watermark (name, @handle, logo)</span> <b class="pro">PRO</b></button>
+      </div>
       <div class="row">
         <label><span data-i18n="maxhr">Max heart rate</span> <input type="number" id="maxHr" min="120" max="230" style="width:80px"></label>
         <label><span data-i18n="stamp">Date printed on the video</span>
@@ -196,21 +210,18 @@
       <div class="checks" id="dataChkRow">
         <label class="chk"><input type="checkbox" id="showData" checked> <span data-i18n="showD">Show the activity data on the video</span></label>
       </div>
-      <div id="ovPlace">
-        <label class="full"><span data-i18n="ovSize">Size</span> <input type="range" id="ovSize" min="0.5" max="1.3" step="0.05" value="1"></label>
-        <div class="row">
-          <span class="fine" data-i18n="ovDrag">Drag the numbers on the preview to move them (the mouse wheel also resizes).</span>
-          <button class="link" type="button" id="ovReset" data-i18n="ovReset">reset</button>
-        </div>
+      <p class="fine" id="ovFree" data-i18n="ovFree">Speed or pace, heart rate, distance and elevation.</p>
+      <div class="pro-row" id="ovPro">
+        <button type="button" class="pro-item" data-pro><span data-i18n="pMap">Route map</span> <b class="pro">PRO</b></button>
+        <button type="button" class="pro-item" data-pro><span data-i18n="pProf">Climb profile</span> <b class="pro">PRO</b></button>
+        <button type="button" class="pro-item" data-pro><span data-i18n="pPow">Power</span> <b class="pro">PRO</b></button>
+        <button type="button" class="pro-item" data-pro><span data-i18n="pMove">Move and resize the overlay</span> <b class="pro">PRO</b></button>
+        <button type="button" class="pro-item" data-pro><span data-i18n="pGauge">Gauge styles and layouts</span> <b class="pro">PRO</b></button>
       </div>
       <h4 data-i18n="sound">Sound</h4>
-      <div class="row">
-        <button class="btn small" id="musicBtn" type="button" data-i18n="music">Background music…</button>
-        <span class="fine" id="musicName"></span>
-        <button class="link" id="musicClear" type="button" hidden data-i18n="remove">remove</button>
+      <div class="pro-row">
+        <button type="button" class="pro-item" data-pro><span data-i18n="music">Background music…</span> <b class="pro">PRO</b></button>
       </div>
-      <input type="file" id="musicIn" accept="audio/*" hidden>
-      <label class="full"><span data-i18n="mvol">Music volume</span> <input type="range" id="musicVol" min="0" max="1.2" step="0.05" value="0.7"></label>
       <label class="full"><span data-i18n="cvol">Camera sound (wind, road)</span> <input type="range" id="camVol" min="0" max="1.2" step="0.05" value="0.4"></label>
 
       <button class="btn btn-ride big" id="renderBtn" type="button" data-i18n="render">Render video</button>
@@ -264,14 +275,24 @@
 </main>
 
 <div class="toast" id="toast" role="status"></div>
-<div class="updated" data-i18n="updated">Last updated: 3 Dec 2026</div>
+<div class="pro-back" id="proBox" hidden>
+  <div class="pro-box" role="dialog" aria-modal="true" aria-labelledby="proMsg">
+    <button type="button" class="pro-x" id="proClose" aria-label="Close">✕</button>
+    <div class="pro-head"><img src="img/mark.svg" alt="" width="34" height="34"> <b class="pro big">PRO</b></div>
+    <p id="proMsg"><span data-i18n="proMsg">This is a Reelmetry Pro feature.</span> <b data-i18n="proGet">Get Pro on Android</b></p>
+    <!-- Google Play: when the Android app is public, set data-live="true" (or PLAY_LIVE in js/pro.js). -->
+    <a class="btn btn-ride" id="playLink" data-live="false" href="https://play.google.com/store/apps/details?id=com.reelmetry.app" target="_blank" rel="noopener">
+      <span id="playTxt" data-i18n="playSoon">Coming soon on Google Play</span></a>
+  </div>
+</div>
+<div class="updated" data-i18n="updated">Last updated: 9 Dec 2026</div>
 <style>.updated { position: fixed; right: 12px; bottom: 10px; z-index: 40; font: 600 12px/1.2 Inter, system-ui, sans-serif; color: #5b6b66; background: rgba(255,255,255,.88); border: 1px solid rgba(0,0,0,.08); border-radius: 999px; padding: 5px 10px; pointer-events: none; box-shadow: 0 1px 3px rgba(0,0,0,.08); }</style>
 <video id="srcVideo" playsinline preload="auto" hidden></video>
 
 <script>
 window.I18N_TR = {
   __title: 'Reelmetry | Baris Celik',
-  updated: 'Son güncelleme: 3 Aralık 2026', brand: 'Ücretsiz web sürümünde Reelmetry logosu her zaman köşede gösterilir.',
+  updated: 'Son güncelleme: 9 Aralık 2026', brand: 'Ücretsiz web sürümünde Reelmetry logosu her zaman köşede gösterilir.',
   jT: 'Bize kendinizden bahsedin', jOpt: 'isteğe bağlı',
   jWhy: 'Reelmetry ücretsizdir. Kendinizle ilgili birkaç kelime, kimlerin kullandığını ve sırada ne yapılması gerektiğini görmeme yardımcı olur. Bu adımı atlayıp her şeyi yine kullanabilirsiniz.',
   jName: 'Ad', jHandle: 'Strava veya Instagram (isteğe bağlı)', jMail: 'E-posta',
@@ -280,7 +301,7 @@ window.I18N_TR = {
   jDel: 'Bunun yerine bilgilerimi sil (kayıt olduğunuz e-postayı girin)', jSend: 'Gönder', pT: 'Gizlilik',
   note: 'Video oluşturmak için <b>Chrome</b> veya <b>Edge</b> yüklü bir dizüstü ya da masaüstü bilgisayar gerekir. Bu cihazda göz atabilirsiniz ama video yapamazsınız.',
   h1: 'Etkinlik verilerinizi <em>videoya ekleyin</em>',
-  lede: 'Aksiyon kamerası kayıtlarınızı ve saatinizden ya da spor uygulamanızdan aldığınız etkinlik dosyasını ekleyin. Uygulama ikisini senkronize eder; nabız, hız veya tempo, rakım ve rotayı görüntünün üzerine çizer, öne çıkanlar videosu ya da videonun tamamını hazırlar. Bisiklet, koşu, yürüyüş, kayak.',
+  lede: 'Aksiyon kamerası kayıtlarınızı ve saatinizden ya da spor uygulamanızdan aldığınız etkinlik dosyasını ekleyin. Uygulama ikisini senkronize eder; nabız, hız veya tempo, mesafe ve rakımı görüntünün üzerine çizer, kısa bir öne çıkanlar videosu hazırlar. Bisiklet, koşu, yürüyüş, kayak.',
   pickV: 'Videoları seç', pickG: 'Etkinlik dosyası seç', sport: 'Spor (videoda gösterilecek değerleri belirler)',
   drop: 'Ya da dosyaları buraya bırakın. Her şey bu cihazda kalır; hiçbir şey yüklenmez.',
   t1: 'Etkinlik dosyası: Garmin Connect, Strava, Wahoo, Coros, Suunto, Polar veya saat uygulamanızdan dışa aktarılan <b>GPX, TCX veya FIT</b>',
@@ -291,7 +312,7 @@ window.I18N_TR = {
   tz: 'Kamera saat dilimi (UTC ±s)', fine: 'İnce ayar (saniye): rakamlar görüntüyle eşleşene kadar kaydırın',
   syncHow: 'Başlangıç saatleri her video dosyasından alınır. Bir klip kaymışsa başlangıç saatini yazın ya da rakamlar görüntüyle eşleşene kadar aşağıdan kaydırın.',
   shiftMin: 'Kaydır (dakika)', stampBtn: 'Videoya basılı tarihi oku', stampNote: 'Köşeye tarih ve saat basan kameralar için',
-  mH: 'Öne çıkanlar', mF: 'Tüm video', len: 'Uzunluk', each: 'Her klip', from: 'Başlangıç', to: 'bitiş', ph: 'oynatma noktası',
+  mH: 'Öne çıkanlar', mF: 'Tüm video', len: 'Uzunluk', each: 'Klipler', from: 'Başlangıç', to: 'bitiş', ph: 'oynatma noktası',
   fullNote: 'Tüm sürüşler biraz zaman alır; ilerleme çubuğu kalan süreyi gösterir. Önce dosyanın nereye kaydedileceğini seçersiniz.',
   title: 'Başlık', showT: 'Başta başlık kartı', maxhr: 'Maksimum nabız', stamp: 'Videoya basılı tarih',
   stZ: 'Yakınlaştırıp gizle', stO: 'Yok ya da olduğu gibi bırak', sound: 'Ses', music: 'Arka plan müziği…', remove: 'kaldır',
@@ -304,13 +325,18 @@ window.I18N_TR = {
   pace: 'Klip uzunlukları', pS: 'Hızlı karışım: 0,5 / 0,75 / 1 sn', pC: 'Daha sakin: 1 / 1,5 / 2 sn',
   trans: 'Geçişler', trM: 'Karışık', trF: 'Hızlı geçiş', trL: 'Flaş', trZ: 'Zoom vuruşu', trW: 'Hızlı kaydırma', trC: 'Düz kesme',
   fxZ: 'Yakınlaş ve uzaklaş', fxS: 'Hareketli anlarda sarsıntı', ord: 'Zaman sırasını koru', labs: 'An etiketleri (ör. “En yüksek hız”)',
-  reroll: 'Kurguyu karıştır', addM: '+ oynatma noktasındaki anı ekle', hlTip: 'Görmek için bir klibe tıklayın. ✕ çıkarır, ↻ başka bir anla değiştirir.',
+  reroll: 'Kurguyu karıştır', addM: '+ oynatma noktasındaki anı ekle', hlTip: 'Görmek için bir klibe tıklayın.',
   ovH: 'Veri katmanı', showD: 'Etkinlik verilerini videoda göster', ovSize: 'Boyut',
-  ovDrag: 'Taşımak için önizlemedeki rakamları sürükleyin (fare tekerleği boyutu da değiştirir).', ovReset: 'sıfırla'
+  ovDrag: 'Taşımak için önizlemedeki rakamları sürükleyin (fare tekerleği boyutu da değiştirir).', ovReset: 'sıfırla',
+  cShort: 'Kısa klipler (3 sn)', cLong: 'Daha uzun klipler (5 sn)', pKeep: 'Klipleri tut, çıkar veya değiştir', pAdd: '+ an ekle',
+  pMark: 'Kendi filigranınız (ad, @kullanıcı adı, logo)', ovFree: 'Hız veya tempo, nabız, mesafe ve rakım.',
+  pMap: 'Rota haritası', pProf: 'Tırmanış profili', pPow: 'Güç', pMove: 'Veri katmanını taşı ve boyutlandır', pGauge: 'Gösterge stilleri ve düzenleri',
+  proMsg: 'Bu bir Reelmetry Pro özelliğidir.', proGet: 'Pro’yu Android’de edinin', playSoon: 'Yakında Google Play’de', playGo: 'Google Play’den edinin'
 };
 </script>
 <script src="../../../assets/js/lang.js"></script>
 <script type="module" src="js/app.js"></script>
 <script src="js/signup.js"></script>
+<script src="js/pro.js"></script>
 </body>
 </html>
