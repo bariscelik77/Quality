@@ -12,13 +12,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Reelmetry | Baris Celik</title>
-<meta name="description" content="Turn action-camera footage and a GPX, TCX or FIT activity file (cycling, running, walking, skiing) into a video with a live data overlay: heart rate, speed or pace, elevation, route map. Runs in your browser; videos never leave your device.">
+<meta name="description" content="Turn action-camera footage and a GPX, TCX or FIT activity file (cycling, running, walking, skiing) into a video with a live data overlay: heart rate, speed or pace, distance and elevation. Runs in your browser; videos never leave your device.">
   <link rel="icon" href="img/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="img/icon-180.png">
   <link rel="canonical" href="https://bariscelik77.github.io/Quality/views/Cycling/ridevideo/index.html">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Reelmetry | Baris Celik">
-  <meta property="og:description" content="Turn action-camera footage and a GPX, TCX or FIT activity file (cycling, running, walking, skiing) into a video with a live data overlay: heart rate, speed or pace, elevation, route map. Runs in your browser; videos never leave your device.">
+  <meta property="og:description" content="Turn action-camera footage and a GPX, TCX or FIT activity file (cycling, running, walking, skiing) into a video with a live data overlay: heart rate, speed or pace, distance and elevation. Runs in your browser; videos never leave your device.">
   <meta property="og:url" content="https://bariscelik77.github.io/Quality/views/Cycling/ridevideo/index.html">
   <meta property="og:image" content="https://bariscelik77.github.io/Quality/assets/images/og-preview.png">
   <meta property="og:image:width" content="1200">
@@ -270,7 +270,7 @@
       </div>
     </details>
 
-    <p class="fine about"><span data-i18n="about">Built with Claude. The desktop version and how it was made:</span> <a href="../cycling.html#build" data-i18n="aboutL">How I built Reelmetry</a> · <a href="#privacy" data-i18n="pT">Privacy</a></p>
+    <p class="fine about"><span data-i18n="about">More about Reelmetry and Reelmetry Pro:</span> <a href="../cycling.html#reelmetry" data-i18n="aboutL">What Reelmetry does</a> · <a href="#privacy" data-i18n="pT">Privacy</a></p>
   </aside>
 </main>
 
@@ -285,14 +285,14 @@
       <span id="playTxt" data-i18n="playSoon">Coming soon on Google Play</span></a>
   </div>
 </div>
-<div class="updated" data-i18n="updated">Last updated: 9 Dec 2026</div>
+<div class="updated" data-i18n="updated">Last updated: 11 Dec 2026</div>
 <style>.updated { position: fixed; right: 12px; bottom: 10px; z-index: 40; font: 600 12px/1.2 Inter, system-ui, sans-serif; color: #5b6b66; background: rgba(255,255,255,.88); border: 1px solid rgba(0,0,0,.08); border-radius: 999px; padding: 5px 10px; pointer-events: none; box-shadow: 0 1px 3px rgba(0,0,0,.08); }</style>
 <video id="srcVideo" playsinline preload="auto" hidden></video>
 
 <script>
 window.I18N_TR = {
   __title: 'Reelmetry | Baris Celik',
-  updated: 'Son güncelleme: 9 Aralık 2026', brand: 'Ücretsiz web sürümünde Reelmetry logosu her zaman köşede gösterilir.',
+  updated: 'Son güncelleme: 11 Aralık 2026', brand: 'Ücretsiz web sürümünde Reelmetry logosu her zaman köşede gösterilir.',
   jT: 'Bize kendinizden bahsedin', jOpt: 'isteğe bağlı',
   jWhy: 'Reelmetry ücretsizdir. Kendinizle ilgili birkaç kelime, kimlerin kullandığını ve sırada ne yapılması gerektiğini görmeme yardımcı olur. Bu adımı atlayıp her şeyi yine kullanabilirsiniz.',
   jName: 'Ad', jHandle: 'Strava veya Instagram (isteğe bağlı)', jMail: 'E-posta',
@@ -318,7 +318,7 @@ window.I18N_TR = {
   stZ: 'Yakınlaştırıp gizle', stO: 'Yok ya da olduğu gibi bırak', sound: 'Ses', music: 'Arka plan müziği…', remove: 'kaldır',
   mvol: 'Müzik sesi', cvol: 'Kamera sesi (rüzgâr, yol)', render: 'Videoyu oluştur', cancel: 'İptal',
   rt: 'Her kare tam olarak işlenir, video takılmaz. İşlem bitene kadar bu sekmeyi açık tutun.',
-  about: 'Claude ile yapıldı. Masaüstü sürümü ve nasıl yapıldığı:', aboutL: 'Reelmetry’yi nasıl yaptım',
+  about: 'Reelmetry ve Reelmetry Pro hakkında daha fazlası:', aboutL: 'Reelmetry ne yapıyor',
   t4: 'Etkinlik dosyanız yok mu? Sadece videoları ekleyin: uygulama yine reel hazırlar, rakamlar olmadan',
   mA: 'Otomatik kurgu', noData: 'Etkinlik dosyası yok, bu yüzden videoda rakam görünmez. Verileri eklemek için istediğiniz zaman GPX, TCX veya FIT dosyası ekleyin.',
   autoHow: 'Uygulama anları seçer, kısa keser ve geçiş, zoom ve sarsıntı ekler: hızlı, Instagram tarzı bir reel. Ses bölümünden müzik ekleyin, kesmeler müziğin ritmine oturur.',
