@@ -11,13 +11,13 @@
   </script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Cycling &amp; Reelmetry | Baris Celik</title>
-  <meta name="description" content="Cycling ride videos with a live data overlay, and how I built Reelmetry, a Windows app that turns action-camera footage and a Strava GPX file into a finished video, in one conversation with Claude.">
+  <title>Reelmetry &amp; Cycling | Baris Celik</title>
+  <meta name="description" content="Reelmetry turns action-camera footage and a Strava ride file into a video with a live data overlay: heart rate, speed, distance and elevation. Free in your browser. Plus my cycling ride videos.">
   <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
   <link rel="canonical" href="https://bariscelik77.github.io/Quality/views/Cycling/cycling.html">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Cycling &amp; Reelmetry | Baris Celik">
-  <meta property="og:description" content="Cycling ride videos with a live data overlay, and how I built Reelmetry, a Windows app that turns action-camera footage and a Strava GPX file into a finished video, in one conversation with Claude.">
+  <meta property="og:title" content="Reelmetry &amp; Cycling | Baris Celik">
+  <meta property="og:description" content="Reelmetry turns action-camera footage and a Strava ride file into a video with a live data overlay: heart rate, speed, distance and elevation. Free in your browser. Plus my cycling ride videos.">
   <meta property="og:url" content="https://bariscelik77.github.io/Quality/views/Cycling/cycling.html">
   <meta property="og:image" content="https://bariscelik77.github.io/Quality/assets/images/og-preview.png">
   <meta property="og:image:width" content="1200">
@@ -140,125 +140,25 @@
     .reels .vthumb, .reels iframe { aspect-ratio: 9 / 16; }
     .channel { margin-top: 26px; }
 
-    /* build guide */
-    .guide-head { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 40px; align-items: end; margin-bottom: 36px; }
-    .guide-head h2 { font-size: clamp(30px, 4.2vw, 44px); line-height: 1.1; letter-spacing: -.015em; margin: 0 0 14px; }
-    .guide-head p { color: var(--ink-2); font-size: 17px; margin: 0; }
-    .byline { font-size: 13.5px; color: var(--ink-3); margin-top: 12px; }
-    .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
-    .stat { border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; background: #fff; }
-    .stat b { display: block; font-size: 28px; font-weight: 800; color: var(--ride-ink); line-height: 1.1; letter-spacing: -.01em; }
-    .stat span { font-size: 13.5px; color: var(--ink-2); }
-    @media (max-width: 860px) { .guide-head { grid-template-columns: minmax(0, 1fr); gap: 22px; } }
-
-    .jump { position: sticky; top: var(--hdr, 64px); z-index: 10; background: rgba(255,255,255,.95); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
-    .jump a.on { background: var(--ink); border-color: var(--ink); color: #fff; }
-    .jump .wrap { display: flex; gap: 6px; overflow-x: auto; padding-top: 10px; padding-bottom: 10px; scrollbar-width: none; }
-    .jump a { white-space: nowrap; font-size: 13.5px; font-weight: 600; color: var(--ink-2); text-decoration: none; border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px; background: #fff; }
-    .jump a:hover { border-color: var(--ride); color: var(--ride-ink); }
-
+    /* product sections */
     .features { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); gap: 14px; }
     .feat { border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; background: #fff; }
     .feat .ib { width: 40px; height: 40px; border-radius: 11px; display: grid; place-items: center; background: var(--ride-soft); color: var(--ride-ink); margin-bottom: 10px; }
     .feat h3 { font-size: 16px; margin: 0 0 4px; }
     .feat p { font-size: 14px; color: var(--ink-2); margin: 0; }
-
-    /* pipeline */
-    .pipe { display: grid; grid-template-columns: 1fr auto 1.1fr auto 1fr auto 1fr; align-items: center; gap: 10px; margin-top: 8px; }
-    .pcol { display: flex; flex-direction: column; gap: 10px; }
-    .pbox { border: 1px solid var(--line); background: #fff; border-radius: 12px; padding: 12px 14px; }
-    .pbox b { display: block; font-size: 14.5px; }
-    .pbox code { font-family: var(--mono); font-size: 12px; color: var(--ride-ink); }
-    .pbox span { display: block; font-size: 13px; color: var(--ink-2); line-height: 1.45; margin-top: 2px; }
-    .pbox.in { background: #fff; border-style: dashed; }
-    .pbox.out { background: var(--night); border-color: var(--night); color: #e9f0ee; }
-    .pbox.out span { color: #a9bab5; }
-    .parrow { color: #9aa6a3; display: grid; place-items: center; }
-    .parrow svg { width: 26px; height: 26px; }
-    .pipe-ui { margin-top: 12px; border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; font-size: 13.5px; color: var(--ink-2); background: #fff; display: flex; gap: 10px; align-items: center; }
-    .pipe-ui code { font-family: var(--mono); font-size: 12px; color: var(--ride-ink); }
-    @media (max-width: 900px) { .pipe { grid-template-columns: 1fr; } .parrow svg { transform: rotate(90deg); } }
-
-    /* need cards */
-    .need { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 14px; }
-    .ncard { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; background: #fff; }
-    .ncard .ib { grid-row: span 3; width: 40px; height: 40px; border-radius: 11px; display: grid; place-items: center; background: var(--green-soft); color: var(--green); }
-    .ncard h3 { font-size: 15.5px; margin: 0; line-height: 1.35; }
-    .ncard p { margin: 0; font-size: 14px; color: var(--ink-2); }
-    .ncard .note { font-size: 13px; color: var(--ink-3); }
-    .ncard .opt { font-size: 11.5px; font-weight: 600; color: var(--ink-3); border: 1px solid var(--line); border-radius: 999px; padding: 0 7px; margin-left: 6px; vertical-align: 2px; }
-    .tools-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 18px; font-size: 14px; color: var(--ink-2); }
-    .chip { font-size: 13px; font-weight: 600; border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 3px 11px; color: var(--ink); }
-
-    /* conversation */
-    .convo { list-style: none; margin: 0; padding: 0; position: relative; max-width: 860px; }
-    .convo::before { content: ""; position: absolute; left: 19px; top: 8px; bottom: 8px; width: 2px; background: var(--line); }
-    .turn { position: relative; padding: 0 0 34px 60px; }
-    .turn:last-child { padding-bottom: 0; }
-    .turn .n { position: absolute; left: 0; top: 0; width: 40px; height: 40px; border-radius: 50%; background: var(--ink); color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 15px; box-shadow: 0 0 0 6px var(--bg-soft); }
-    .turn h3 { font-size: 18px; margin: 6px 0 4px; }
-    .turn .pre { color: var(--ink-2); font-size: 14.5px; margin: 0 0 10px; }
-    .bubble { position: relative; border-radius: 16px; padding: 12px 16px; font-size: 15px; line-height: 1.55; max-width: 640px; }
-    .bubble .who { display: flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 4px; }
-    .you { background: var(--green); color: #fff; margin-left: auto; border-bottom-right-radius: 4px; }
-    .you .who { color: #bfe0d5; justify-content: flex-end; }
-    .claude { background: #fff; border: 1px solid var(--line); color: var(--ink-2); border-bottom-left-radius: 4px; margin-top: 10px; }
-    .claude .who { color: var(--ride-ink); }
-    .claude .who i { width: 8px; height: 8px; border-radius: 50%; background: var(--ride); }
-    .after { margin-top: 26px; max-width: 760px; }
-
-    /* tables */
-    .tbl { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
-    .tbl table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
-    .tbl th { text-align: left; background: var(--bg-soft); font-weight: 600; font-size: 13px; color: var(--ink-2); padding: 10px 14px; border-bottom: 1px solid var(--line); white-space: nowrap; }
-    .tbl td { padding: 11px 14px; border-top: 1px solid var(--line); vertical-align: top; color: var(--ink-2); }
-    .tbl td:first-child { color: var(--ink); font-weight: 600; }
-    .tbl code, .mono { font-family: var(--mono); font-size: 12.5px; }
-    .callout { display: flex; gap: 12px; align-items: flex-start; border: 1px solid #f3d0bd; background: var(--ride-soft); border-radius: 12px; padding: 14px 16px; margin-top: 16px; font-size: 14.5px; color: var(--ink); }
-    .callout .ic { color: var(--ride-ink); margin-top: 1px; }
-
-    /* tips */
-    .tips { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 14px; counter-reset: tip; }
-    .tip { border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; background: #fff; counter-increment: tip; }
-    .tip::before { content: counter(tip, decimal-leading-zero); font-family: var(--mono); font-weight: 700; font-size: 13px; color: var(--ride-ink); }
-    .tip h3 { font-size: 15.5px; margin: 6px 0 4px; }
-    .tip p { margin: 0; font-size: 14px; color: var(--ink-2); }
-    .hero-tip { grid-column: 1 / -1; background: var(--night); border-color: var(--night); color: #e9f0ee; display: flex; gap: 16px; align-items: center; }
-    .hero-tip::before { display: none; }
-    .tip.hero-tip { counter-increment: none; }
-    .hero-tip p { color: #c9d6d2; font-size: 15.5px; }
-    .hero-tip b { color: #fff; }
-    .hero-tip .ib { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; background: var(--ride); color: #fff; flex: none; }
-
-    /* change requests */
-    .asks { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 14px; }
-    .ask { border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; background: #fff; display: flex; flex-direction: column; gap: 8px; }
-    .ask .want { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
-    .ask q { quotes: none; display: block; font-size: 14.5px; color: var(--ink); background: var(--bg-soft); border-left: 3px solid var(--ride); border-radius: 0 8px 8px 0; padding: 8px 12px; flex: 1; }
-    .copy { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; font: inherit; font-size: 12.5px; font-weight: 600; color: var(--ink-2); background: none; border: 1px solid var(--line); border-radius: 8px; padding: 4px 10px; cursor: pointer; }
-    .copy:hover { border-color: var(--ride); color: var(--ride-ink); }
-    .copy .ic { width: 14px; height: 14px; }
-    .copy.done { color: var(--green); border-color: var(--green); }
-
-    /* troubleshooting */
-    .faq { display: grid; gap: 10px; max-width: 860px; }
-    .faq details { border: 1px solid var(--line); border-radius: 12px; background: #fff; }
-    .faq summary { cursor: pointer; list-style: none; padding: 14px 18px; font-weight: 600; display: flex; justify-content: space-between; gap: 14px; align-items: center; }
-    .faq summary::-webkit-details-marker { display: none; }
-    .faq summary::after { content: "+"; font-size: 20px; line-height: 1; color: var(--ink-3); transition: transform .2s; }
-    .faq details[open] summary::after { transform: rotate(45deg); }
-    .faq summary:focus-visible { outline: 2px solid var(--ride); outline-offset: 2px; border-radius: 12px; }
-    .faq .ans { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; padding: 0 18px 16px; font-size: 14.5px; color: var(--ink-2); }
-    .faq .ans b { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); padding-top: 2px; }
-
-    /* reference */
-    .ref { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 28px; align-items: start; }
-    @media (max-width: 900px) { .ref { grid-template-columns: minmax(0, 1fr); } }
-    .lives { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
-    .lives li { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; background: #fff; font-size: 14px; color: var(--ink-2); }
-    .lives li b { display: block; color: var(--ink); font-size: 14.5px; }
-    .lives code { font-family: var(--mono); font-size: 12px; color: var(--ride-ink); word-break: break-all; }
-    .built { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+    .free-tag { display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; border-radius: 999px; padding: 2px 10px; background: var(--green-soft); color: var(--green); margin-bottom: 8px; }
+    .pro { margin-top: 18px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 18px 28px; align-items: center; background: var(--night); color: #e9f0ee; border-radius: var(--radius); padding: 22px 24px; }
+    .pro h3 { margin: 0 0 6px; font-size: 18px; color: #fff; }
+    .pro h3 .badge { font-size: 11px; font-weight: 800; letter-spacing: .1em; background: var(--ride); color: #fff; border-radius: 6px; padding: 2px 7px; margin-left: 6px; vertical-align: 3px; }
+    .pro p { margin: 0; font-size: 14.5px; color: #b7c6c1; }
+    .pro .soon { white-space: nowrap; font-size: 14px; font-weight: 600; color: #e9f0ee; border: 1.5px solid #3a4c47; border-radius: 10px; padding: 10px 16px; }
+    @media (max-width: 700px) { .pro { grid-template-columns: minmax(0, 1fr); } }
+    .steps3 { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 14px; counter-reset: st; }
+    .steps3 li { border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; background: #fff; counter-increment: st; }
+    .steps3 li::before { content: counter(st); display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--ink); color: #fff; font-weight: 800; margin-bottom: 10px; }
+    .steps3 h3 { font-size: 16px; margin: 0 0 4px; }
+    .steps3 p { font-size: 14px; color: var(--ink-2); margin: 0; }
+    .cta-row { margin-top: 26px; }
 
     footer.site-foot { border-top: 1px solid var(--line); padding: 28px 0 40px; color: var(--ink-3); font-size: 14px; }
     footer.site-foot .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
@@ -313,14 +213,14 @@
   <section class="hero">
     <div class="wrap">
       <div>
-        <div class="kicker" data-i18n="kicker">Cycling</div>
-        <h1 data-i18n="h1">My rides, with the <em>numbers on screen</em></h1>
-        <p class="lede" data-i18n="lede">I film my rides with an action camera and record them on Strava. Reelmetry, an app I built with Claude in an afternoon,
-          puts the two together: heart rate, speed, climbs and the route, synced to the video automatically.</p>
+        <div class="kicker" data-i18n="kicker">Reelmetry</div>
+        <h1 data-i18n="h1">Your ride, with the <em>numbers on screen</em></h1>
+        <p class="lede" data-i18n="lede">Reelmetry turns your action-camera footage and your Strava ride file into a video with a live data overlay:
+          heart rate, speed, distance and elevation, synced to the picture automatically. Free in your browser, and your videos never leave your computer.</p>
         <div class="btns">
-          <a class="btn btn-ride" href="#rides"><svg class="ic" style="width:18px;height:18px"><use href="#i-video"/></svg><span data-i18n="b1">Watch the rides</span></a>
-          <a class="btn btn-line" href="#build" data-i18n="b2">How I built the app</a>
-          <a class="btn btn-line" href="ridevideo/" data-i18n="b3">Try it in your browser</a>
+          <a class="btn btn-ride" href="ridevideo/"><svg class="ic" style="width:18px;height:18px"><use href="#i-video"/></svg><span data-i18n="b3">Try Reelmetry free</span></a>
+          <a class="btn btn-line" href="#reelmetry" data-i18n="b2">What it does</a>
+          <a class="btn btn-line" href="#rides" data-i18n="b1">Watch my rides</a>
         </div>
       </div>
 
@@ -369,8 +269,69 @@
             <svg class="prof" viewBox="0 0 400 60" preserveAspectRatio="none" id="prof"></svg>
           </div>
         </div>
-        <div class="shape-note" data-i18n="note">A live mock-up of the overlay with made-up ride data. The real app draws it onto the camera footage.</div>
+        <div class="shape-note" data-i18n="note">A live mock-up with made-up ride data. The free web app shows heart rate, speed, distance and elevation; the route map, climb profile and gradient come with Reelmetry Pro on Android.</div>
       </div>
+    </div>
+  </section>
+
+  <!-- ================= REELMETRY =================
+       Each section has an English block (data-lang="en") and a Turkish block (data-lang="tr").
+       Edit both when you change the text. Keep the free list in line with the web app (ridevideo/js/app.js) and the Android free tier. -->
+  <section class="block soft" id="reelmetry">
+    <div class="wrap" data-lang="en">
+      <div class="sec-head"><div><div class="sec-kick">Reelmetry</div><h2>What it does</h2>
+        <p>Everything below is in the free version you can use right now, in Chrome or Edge on a computer.</p></div></div>
+      <div class="features">
+        <div class="feat"><div class="ib"><svg class="ic"><use href="#i-route"/></svg></div><h3>Reads your ride</h3><p>A GPX, TCX or FIT file from Strava or your bike computer. No file? Make a video-only reel.</p></div>
+        <div class="feat"><div class="ib"><svg class="ic"><use href="#i-clock"/></svg></div><h3>Syncs automatically</h3><p>Finds when each clip was recorded from the video file itself, so any camera or phone works. You can fine-tune it by hand.</p></div>
+        <div class="feat"><div class="ib"><svg class="ic"><use href="#i-pulse"/></svg></div><h3>Draws the overlay</h3><p>Heart rate, speed or pace, distance and elevation, on top of your footage.</p></div>
+        <div class="feat"><div class="ib"><svg class="ic"><use href="#i-star"/></svg></div><h3>Picks the best moments</h3><p>Scores the whole ride and cuts a highlight reel of up to 15 seconds, in short or longer clips.</p></div>
+        <div class="feat"><div class="ib"><svg class="ic"><use href="#i-shape"/></svg></div><h3>Two shapes</h3><p>YouTube at 16:9 or an Instagram Reel at 9:16, with the camera sound kept. The Reelmetry logo sits in the corner.</p></div>
+        <div class="feat"><div class="ib"><svg class="ic"><use href="#i-shield"/></svg></div><h3>Private by design</h3><p>Everything runs in your browser. Your videos and ride data are never uploaded.</p></div>
+      </div>
+      <div class="pro">
+        <div><h3>Reelmetry Pro<span class="badge">PRO</span></h3>
+          <p>On Android: 30, 60 and 90 second reels or the full video, route map and climb profile, power, gauge styles, auto edit, choosing your own moments, music, a title card and your own watermark.</p></div>
+        <span class="soon">Coming soon on Google Play</span>
+      </div>
+    </div>
+    <div class="wrap" data-lang="tr" hidden lang="tr">
+      <div class="sec-head"><div><div class="sec-kick">Reelmetry</div><h2>Ne yapıyor</h2>
+        <p>Aşağıdakilerin hepsi şu anda bilgisayarda Chrome veya Edge ile kullanabileceğiniz ücretsiz sürümde var.</p></div></div>
+      <div class="features">
+        <div class="feat"><div class="ib"><svg class="ic"><use href="#i-route"/></svg></div><h3>Sürüşünüzü okur</h3><p>Strava’dan veya bisiklet bilgisayarınızdan GPX, TCX ya da FIT dosyası. Dosya yok mu? Sadece videodan bir reel yapın.</p></div>
+        <div class="feat"><div class="ib"><svg class="ic"><use href="#i-clock"/></svg></div><h3>Otomatik senkronize eder</h3><p>Her klibin ne zaman çekildiğini video dosyasının kendisinden bulur; her kamera veya telefon olur. İsterseniz elle ince ayar yapabilirsiniz.</p></div>
+        <div class="feat"><div class="ib"><svg class="ic"><use href="#i-pulse"/></svg></div><h3>Veri katmanını çizer</h3><p>Nabız, hız veya tempo, mesafe ve yükseklik, görüntünüzün üzerinde.</p></div>
+        <div class="feat"><div class="ib"><svg class="ic"><use href="#i-star"/></svg></div><h3>En iyi anları seçer</h3><p>Tüm sürüşü puanlar ve kısa ya da uzun kliplerle en fazla 15 saniyelik bir özet video keser.</p></div>
+        <div class="feat"><div class="ib"><svg class="ic"><use href="#i-shape"/></svg></div><h3>İki format</h3><p>16:9 YouTube veya 9:16 Instagram Reel; kamera sesi korunur. Köşede Reelmetry logosu yer alır.</p></div>
+        <div class="feat"><div class="ib"><svg class="ic"><use href="#i-shield"/></svg></div><h3>Gizlilik öncelikli</h3><p>Her şey tarayıcınızda çalışır. Videolarınız ve sürüş verileriniz hiçbir yere yüklenmez.</p></div>
+      </div>
+      <div class="pro">
+        <div><h3>Reelmetry Pro<span class="badge">PRO</span></h3>
+          <p>Android’de: 30, 60 ve 90 saniyelik reel’ler veya tam video, rota haritası ve tırmanış profili, güç, gösterge stilleri, otomatik kurgu, anları kendiniz seçme, müzik, başlık kartı ve kendi filigranınız.</p></div>
+        <span class="soon">Yakında Google Play’de</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="how">
+    <div class="wrap" data-lang="en">
+      <div class="sec-head"><div><h2>Three steps to your video</h2></div></div>
+      <ol class="steps3">
+        <li><h3>Add your ride file</h3><p>Export it from Strava (⋯ → Export GPX) or take it from your bike computer.</p></li>
+        <li><h3>Add your videos</h3><p>Drop in the clips from your camera or phone. Reelmetry lines them up with the ride.</p></li>
+        <li><h3>Make the video</h3><p>Pick 16:9 or 9:16 and download a finished MP4, ready to post.</p></li>
+      </ol>
+      <div class="cta-row"><a class="btn btn-ride" href="ridevideo/">Try Reelmetry free</a></div>
+    </div>
+    <div class="wrap" data-lang="tr" hidden lang="tr">
+      <div class="sec-head"><div><h2>Videonuza üç adım</h2></div></div>
+      <ol class="steps3">
+        <li><h3>Sürüş dosyanızı ekleyin</h3><p>Strava’dan dışa aktarın (⋯ → Export GPX) veya bisiklet bilgisayarınızdan alın.</p></li>
+        <li><h3>Videolarınızı ekleyin</h3><p>Kameranızdan veya telefonunuzdan klipleri bırakın. Reelmetry onları sürüşle eşleştirir.</p></li>
+        <li><h3>Videoyu yapın</h3><p>16:9 veya 9:16 seçin ve paylaşmaya hazır bir MP4 indirin.</p></li>
+      </ol>
+      <div class="cta-row"><a class="btn btn-ride" href="ridevideo/">Reelmetry’yi ücretsiz deneyin</a></div>
     </div>
   </section>
 
@@ -379,7 +340,7 @@
     <div class="wrap">
       <div class="sec-head">
         <div><div class="sec-kick" data-i18n="r_kick">Ride videos</div><h2 data-i18n="r_h">Out on the bike</h2>
-        <p data-i18n="r_p">Full rides and highlight reels, made with Reelmetry. Click a video to play it here.</p></div>
+        <p data-i18n="r_p">My own rides, made with Reelmetry. Click a video to play it here.</p></div>
       </div>
       <div class="vgrid" id="videos"></div>
       <h3 class="reels-h" id="reels-h" hidden>Reels</h3>
@@ -388,444 +349,9 @@
     </div>
   </section>
 
-  <!-- ================= GUIDE =================
-       Each guide section has an English block (data-lang="en") and a Turkish block (data-lang="tr").
-       Edit both when you change the text. -->
-  <div class="guide-all">
-  <section class="block soft" id="build" style="padding-bottom:28px">
-    <div class="wrap" data-lang="en">
-      <div class="guide-head">
-        <div>
-          <div class="sec-kick">How I built it</div>
-          <h2>How to build Reelmetry with Claude</h2>
-          <p>You can build Reelmetry (first called RideVideo) in one conversation with Claude, in an afternoon, without writing any code yourself.
-            It's a personal Windows app that turns action-camera ride footage and a Strava GPX file into a finished video with a live data overlay.</p>
-          <p><b>New:</b> there is now a <a href="ridevideo/">browser version of Reelmetry</a> you can use right here. It runs in Chrome or Edge on a computer, and your videos never leave your device. It works with any camera or phone: it finds when each clip was recorded from the video file itself, so you don't need a date stamp on the picture.</p>
-          <div class="byline">26 Nov 2026 · Baris Celik</div>
-        </div>
-        <div class="stats">
-          <div class="stat"><b>5</b><span>short messages to Claude</span></div>
-          <div class="stat"><b>1</b><span>afternoon, start to finish</span></div>
-          <div class="stat"><b>~1,600</b><span>lines of Python, none typed by me</span></div>
-          <div class="stat"><b>8</b><span>files, plus a launcher</span></div>
-        </div>
-      </div>
-    </div>
-    <div class="wrap" data-lang="tr" hidden lang="tr">
-      <div class="guide-head">
-        <div>
-          <div class="sec-kick">Nasıl yaptım</div>
-          <h2>Claude ile Reelmetry nasıl yapılır</h2>
-          <p>Reelmetry’yi (ilk adıyla RideVideo) Claude ile tek bir sohbette, bir öğleden sonrada, tek satır kod yazmadan yapabilirsiniz.
-            Aksiyon kamerası sürüş görüntülerini ve Strava GPX dosyasını, üzerinde canlı veri katmanı olan bitmiş bir videoya dönüştüren kişisel bir Windows uygulaması.</p>
-          <p><b>Yeni:</b> Reelmetry’nin burada kullanabileceğiniz bir <a href="ridevideo/">tarayıcı sürümü</a> de var. Bilgisayarda Chrome veya Edge ile çalışır; videolarınız cihazınızdan hiç çıkmaz. Her kamera veya telefonla çalışır: her klibin ne zaman çekildiğini video dosyasının kendisinden bulur, görüntüde tarih damgası gerekmez.</p>
-          <div class="byline">26 Kasım 2026 · Baris Celik</div>
-        </div>
-        <div class="stats">
-          <div class="stat"><b>5</b><span>Claude’a kısa mesaj</span></div>
-          <div class="stat"><b>1</b><span>öğleden sonra, baştan sona</span></div>
-          <div class="stat"><b>~1.600</b><span>satır Python, hiçbirini ben yazmadım</span></div>
-          <div class="stat"><b>8</b><span>dosya, artı bir başlatıcı</span></div>
-        </div>
-      </div>
-    </div>
-  </section>
-    <nav class="jump" aria-label="Guide sections" data-i18n-attr="aria-label:j_aria">
-      <div class="wrap">
-        <a href="#what" data-i18n="j1">What it does</a><a href="#how" data-i18n="j2">How it works</a><a href="#need" data-i18n="j3">What you need</a><a href="#steps" data-i18n="j4">The conversation</a>
-        <a href="#perms" data-i18n="j5">Permissions</a><a href="#tips" data-i18n="j6">Tips</a><a href="#change" data-i18n="j7">Changing it later</a><a href="#trouble" data-i18n="j8">Troubleshooting</a><a href="#files" data-i18n="j9">Reference</a>
-      </div>
-    </nav>
-
-  <section class="block soft" id="what" style="padding-top:56px">
-    <div class="wrap" data-lang="en">
-      <div class="sec-head"><div><h2>What the finished app does</h2></div></div>
-      <div class="features">
-        <div class="feat"><div class="ib"><svg class="ic"><use href="#i-pulse"/></svg></div><h3>Reads your ride data</h3><p>A GPX or FIT file from Strava, including heart rate, speed, distance, elevation and gradient.</p></div>
-        <div class="feat"><div class="ib"><svg class="ic"><use href="#i-clock"/></svg></div><h3>Syncs automatically</h3><p>Video and data line up without manual work. The browser version reads the recording time stored in each video file, so any camera or phone works; the desktop version reads the date the SJCAM camera prints in the corner.</p></div>
-        <div class="feat"><div class="ib"><svg class="ic"><use href="#i-layers"/></svg></div><h3>Draws the overlay</h3><p>Heart rate with a colour-coded zone, speed, distance, elevation, gradient, elapsed time, an elevation profile and a route map.</p></div>
-        <div class="feat"><div class="ib"><svg class="ic"><use href="#i-star"/></svg></div><h3>Makes two lengths</h3><p>The full ride, or an automatic highlight reel: top speed, max heart rate, climbs, sprints.</p></div>
-        <div class="feat"><div class="ib"><svg class="ic"><use href="#i-shape"/></svg></div><h3>Makes two shapes</h3><p>YouTube/MP4 at 16:9, or an Instagram Reel at 9:16.</p></div>
-        <div class="feat"><div class="ib"><svg class="ic"><use href="#i-music"/></svg></div><h3>Adds music</h3><p>Optional background music, with separate volume for the music and the camera sound.</p></div>
-        <div class="feat"><div class="ib"><svg class="ic"><use href="#i-desktop"/></svg></div><h3>Opens from the desktop</h3><p>A shortcut starts it in your browser, ready for every new ride.</p></div>
-      </div>
-    </div>
-    <div class="wrap" data-lang="tr" hidden lang="tr">
-      <div class="sec-head"><div><h2>Bitmiş uygulama ne yapıyor</h2></div></div>
-      <div class="features">
-        <div class="feat"><div class="ib"><svg class="ic"><use href="#i-pulse"/></svg></div><h3>Sürüş verilerinizi okur</h3><p>Strava’dan GPX veya FIT dosyası; nabız, hız, mesafe, yükseklik ve eğim dahil.</p></div>
-        <div class="feat"><div class="ib"><svg class="ic"><use href="#i-clock"/></svg></div><h3>Otomatik senkronize eder</h3><p>Video ile veri elle uğraşmadan eşleşir. Tarayıcı sürümü her video dosyasında kayıtlı çekim saatini okur, bu yüzden her kamera veya telefon olur; masaüstü sürümü SJCAM kameranın köşeye yazdığı tarihi okur.</p></div>
-        <div class="feat"><div class="ib"><svg class="ic"><use href="#i-layers"/></svg></div><h3>Veri katmanını çizer</h3><p>Renk kodlu bölgesiyle nabız, hız, mesafe, yükseklik, eğim, geçen süre, yükseklik profili ve rota haritası.</p></div>
-        <div class="feat"><div class="ib"><svg class="ic"><use href="#i-star"/></svg></div><h3>İki uzunluk</h3><p>Tüm sürüş ya da otomatik özet video: en yüksek hız, maksimum nabız, tırmanışlar, sprintler.</p></div>
-        <div class="feat"><div class="ib"><svg class="ic"><use href="#i-shape"/></svg></div><h3>İki format</h3><p>16:9 YouTube/MP4 veya 9:16 Instagram Reel.</p></div>
-        <div class="feat"><div class="ib"><svg class="ic"><use href="#i-music"/></svg></div><h3>Müzik ekler</h3><p>İsteğe bağlı fon müziği; müzik ve kamera sesi için ayrı ses seviyesi.</p></div>
-        <div class="feat"><div class="ib"><svg class="ic"><use href="#i-desktop"/></svg></div><h3>Masaüstünden açılır</h3><p>Bir kısayol onu tarayıcınızda başlatır; her yeni sürüş için hazır.</p></div>
-      </div>
-    </div>
-  </section>
-
-  <section class="block" id="how">
-    <div class="wrap" data-lang="en">
-      <div class="sec-head"><div><h2>How it works</h2><p>Two files go in, a finished video comes out. Each box is one of the Python files Claude wrote.</p></div></div>
-      <div class="pipe" aria-label="Reelmetry processing pipeline">
-        <div class="pcol">
-          <div class="pbox in"><b>Ride video</b><span>MP4 straight from the SJCAM memory card</span></div>
-          <div class="pbox in"><b>Strava file</b><span>GPX, or .fit via Export Original</span></div>
-        </div>
-        <div class="parrow"><svg class="ic"><use href="#i-arrow"/></svg></div>
-        <div class="pcol">
-          <div class="pbox"><b>Sync</b><code>sync.py</code><span>Reads the on-screen clock with OCR and works out the time zone</span></div>
-          <div class="pbox"><b>Telemetry</b><code>telemetry.py</code><span>One row per second: speed, gradient, heart rate, distance</span></div>
-        </div>
-        <div class="parrow"><svg class="ic"><use href="#i-arrow"/></svg></div>
-        <div class="pcol">
-          <div class="pbox"><b>Highlights</b><code>highlights.py</code><span>Scores every second and picks the clips</span></div>
-          <div class="pbox"><b>Overlay</b><code>overlay.py</code><span>Data panel, elevation profile, route map, title card</span></div>
-        </div>
-        <div class="parrow"><svg class="ic"><use href="#i-arrow"/></svg></div>
-        <div class="pcol">
-          <div class="pbox"><b>Render</b><code>render.py</code><span>FFmpeg crops, overlays, encodes, joins clips, mixes music</span></div>
-          <div class="pbox out"><b>Finished video</b><span>Full ride or highlights · 16:9 or 9:16</span></div>
-        </div>
-      </div>
-      <div class="pipe-ui"><svg class="ic" style="color:var(--ride-ink)"><use href="#i-desktop"/></svg>
-        <span>Around it all: <code>app.py</code>, a browser interface built with Streamlit where you pick a folder, preview, choose options and render. <code>Reelmetry.bat</code> starts it.</span></div>
-    </div>
-    <div class="wrap" data-lang="tr" hidden lang="tr">
-      <div class="sec-head"><div><h2>Nasıl çalışıyor</h2><p>İki dosya girer, bitmiş bir video çıkar. Her kutu, Claude’un yazdığı Python dosyalarından biri.</p></div></div>
-      <div class="pipe" aria-label="Reelmetry işleme akışı">
-        <div class="pcol">
-          <div class="pbox in"><b>Sürüş videosu</b><span>Doğrudan SJCAM hafıza kartından MP4</span></div>
-          <div class="pbox in"><b>Strava dosyası</b><span>GPX veya Export Original ile .fit</span></div>
-        </div>
-        <div class="parrow"><svg class="ic"><use href="#i-arrow"/></svg></div>
-        <div class="pcol">
-          <div class="pbox"><b>Senkronizasyon</b><code>sync.py</code><span>Ekrandaki saati OCR ile okur ve saat dilimini bulur</span></div>
-          <div class="pbox"><b>Telemetri</b><code>telemetry.py</code><span>Saniyede bir satır: hız, eğim, nabız, mesafe</span></div>
-        </div>
-        <div class="parrow"><svg class="ic"><use href="#i-arrow"/></svg></div>
-        <div class="pcol">
-          <div class="pbox"><b>Öne çıkanlar</b><code>highlights.py</code><span>Her saniyeyi puanlar ve klipleri seçer</span></div>
-          <div class="pbox"><b>Veri katmanı</b><code>overlay.py</code><span>Veri paneli, yükseklik profili, rota haritası, başlık kartı</span></div>
-        </div>
-        <div class="parrow"><svg class="ic"><use href="#i-arrow"/></svg></div>
-        <div class="pcol">
-          <div class="pbox"><b>Render</b><code>render.py</code><span>FFmpeg kırpar, katmanı ekler, kodlar, klipleri birleştirir, müziği miksler</span></div>
-          <div class="pbox out"><b>Bitmiş video</b><span>Tüm sürüş veya özet · 16:9 veya 9:16</span></div>
-        </div>
-      </div>
-      <div class="pipe-ui"><svg class="ic" style="color:var(--ride-ink)"><use href="#i-desktop"/></svg>
-        <span>Hepsinin etrafında: <code>app.py</code>, Streamlit ile yapılmış bir tarayıcı arayüzü; klasör seçer, ön izler, seçenekleri belirler ve render alırsınız. <code>Reelmetry.bat</code> onu başlatır.</span></div>
-    </div>
-  </section>
-
-  <section class="block soft" id="need">
-    <div class="wrap" data-lang="en">
-      <div class="sec-head"><div><h2>What you need before starting</h2>
-        <p>The Claude desktop app, a Windows PC and one sample ride (a video plus its GPX file). Claude installs everything else.</p></div></div>
-      <div class="need">
-        <div class="ncard"><div class="ib"><svg class="ic"><use href="#i-chat"/></svg></div><h3>Claude desktop app, Code tab</h3><p>Claude Code writes files, runs commands and tests the app on your PC.</p><span class="note">A paid Claude plan that includes Claude Code.</span></div>
-        <div class="ncard"><div class="ib"><svg class="ic"><use href="#i-folder"/></svg></div><h3>A project folder</h3><p>Where Claude creates the app.</p><span class="note">Example: Documents\Apps. Open it as the session's working folder.</span></div>
-        <div class="ncard"><div class="ib"><svg class="ic"><use href="#i-video"/></svg></div><h3>One sample ride video</h3><p>Claude tests every step on real footage.</p><span class="note">Copy straight from the camera's memory card if you can; editing apps strip the timestamp.</span></div>
-        <div class="ncard"><div class="ib"><svg class="ic"><use href="#i-route"/></svg></div><h3>The matching Strava file</h3><p>Supplies heart rate, speed and GPS.</p><span class="note">Strava activity → ⋯ → Export GPX, or Export Original for a .fit file.</span></div>
-        <div class="ncard"><div class="ib"><svg class="ic"><use href="#i-image"/></svg></div><h3>Screenshot of the camera's date/time<span class="opt">optional</span></h3><p>Shows Claude how the camera stamps time.</p><span class="note">Optional, but it saved a lot of work here.</span></div>
-        <div class="ncard"><div class="ib"><svg class="ic"><use href="#i-disk"/></svg></div><h3>About 60 GB free disk space</h3><p>Ride videos are 2–10 GB each.</p><span class="note">Keep videos outside OneDrive.</span></div>
-      </div>
-      <div class="tools-row">
-        <span>Claude checks for and installs the tools the app relies on, using Windows' own installer, winget:</span>
-        <span class="chip">Python 3</span><span class="chip">FFmpeg</span><span class="chip">Git</span><span class="chip">Tesseract OCR</span>
-        <span>You may see a Windows permission pop-up once.</span>
-      </div>
-    </div>
-    <div class="wrap" data-lang="tr" hidden lang="tr">
-      <div class="sec-head"><div><h2>Başlamadan önce gerekenler</h2>
-        <p>Claude masaüstü uygulaması, bir Windows bilgisayar ve bir örnek sürüş (bir video ve GPX dosyası). Geri kalan her şeyi Claude kurar.</p></div></div>
-      <div class="need">
-        <div class="ncard"><div class="ib"><svg class="ic"><use href="#i-chat"/></svg></div><h3>Claude masaüstü uygulaması, Code sekmesi</h3><p>Claude Code dosya yazar, komut çalıştırır ve uygulamayı bilgisayarınızda test eder.</p><span class="note">Claude Code’u içeren ücretli bir Claude planı.</span></div>
-        <div class="ncard"><div class="ib"><svg class="ic"><use href="#i-folder"/></svg></div><h3>Bir proje klasörü</h3><p>Claude’un uygulamayı oluşturacağı yer.</p><span class="note">Örnek: Documents\Apps. Oturumun çalışma klasörü olarak açın.</span></div>
-        <div class="ncard"><div class="ib"><svg class="ic"><use href="#i-video"/></svg></div><h3>Bir örnek sürüş videosu</h3><p>Claude her adımı gerçek görüntü üzerinde test eder.</p><span class="note">Mümkünse doğrudan kameranın hafıza kartından kopyalayın; düzenleme uygulamaları zaman damgasını siler.</span></div>
-        <div class="ncard"><div class="ib"><svg class="ic"><use href="#i-route"/></svg></div><h3>Eşleşen Strava dosyası</h3><p>Nabız, hız ve GPS verisini sağlar.</p><span class="note">Strava aktivitesi → ⋯ → Export GPX ya da .fit dosyası için Export Original.</span></div>
-        <div class="ncard"><div class="ib"><svg class="ic"><use href="#i-image"/></svg></div><h3>Kameranın tarih/saat ekran görüntüsü<span class="opt">isteğe bağlı</span></h3><p>Claude’a kameranın zamanı nasıl yazdığını gösterir.</p><span class="note">İsteğe bağlı, ama burada çok iş kazandırdı.</span></div>
-        <div class="ncard"><div class="ib"><svg class="ic"><use href="#i-disk"/></svg></div><h3>Yaklaşık 60 GB boş disk alanı</h3><p>Sürüş videoları 2–10 GB arası.</p><span class="note">Videoları OneDrive dışında tutun.</span></div>
-      </div>
-      <div class="tools-row">
-        <span>Claude, uygulamanın ihtiyaç duyduğu araçları Windows’un kendi yükleyicisi winget ile kontrol eder ve kurar:</span>
-        <span class="chip">Python 3</span><span class="chip">FFmpeg</span><span class="chip">Git</span><span class="chip">Tesseract OCR</span>
-        <span>Bir kez Windows izin penceresi görebilirsiniz.</span>
-      </div>
-    </div>
-  </section>
-
-  <section class="block" id="steps">
-    <div class="wrap" data-lang="en">
-      <div class="sec-head"><div><div class="sec-kick">Step by step</div><h2>The conversation</h2>
-        <p>The whole app came from five short messages. Claude did the planning, installing, coding and testing in between.
-          Send them in this order and answer Claude's questions as they come.</p></div></div>
-      <ol class="convo">
-        <li class="turn">
-          <span class="n">1</span>
-          <h3>Describe the idea and ask what's needed</h3>
-          <div class="bubble you"><div class="who">You</div>I want to create an app for myself. I will upload my videos from my cycling rides and GPX files from Strava. It will either create a short version of highlights or full video. What do we need?</div>
-          <div class="bubble claude"><div class="who"><i></i>Claude</div>Replies with a plan (inputs, time sync, highlight detection, overlays, rendering), a suggested tech stack and a few questions.</div>
-        </li>
-        <li class="turn">
-          <span class="n">2</span>
-          <h3>Answer the questions and ask it to set up your PC</h3>
-          <div class="bubble you"><div class="who">You</div>I use SJCAM. I need data overlays, I need heart rate. Output should have options: mp4 or Instagram. I may need background music, it is optional. This is not a one-time thing, I will do this multiple times. Check the required apps; if they are not installed, install them.</div>
-          <div class="bubble claude"><div class="who"><i></i>Claude</div>Checks for Python, FFmpeg, Git and your graphics card, tests hardware video encoding, and installs what's missing in a separate Python environment.</div>
-        </li>
-        <li class="turn">
-          <span class="n">3</span>
-          <h3>Give it a real sample ride</h3>
-          <p class="pre">Copy one video and its GPX into the project folder, then say:</p>
-          <div class="bubble you"><div class="who">You</div>I uploaded a video and GPX file inside the folder, as an example.</div>
-          <div class="bubble claude"><div class="who"><i></i>Claude</div>Reads the files' details (length, resolution, timestamps, heart rate) and reports anything odd. Here it found the video's file date was wrong because the clip had been through an editing app.</div>
-        </li>
-        <li class="turn">
-          <span class="n">4</span>
-          <h3>Show it the camera's timestamp</h3>
-          <p class="pre">Paste a screenshot of the date/time printed on the video and say:</p>
-          <div class="bubble you"><div class="who">You</div>I have a time stamp on the video.</div>
-          <div class="bubble claude"><div class="who"><i></i>Claude</div>Grabs frames from the start, middle and end, installs Tesseract OCR, and confirms it can read the stamp. From this it works out the camera's time zone and the exact offset to the GPX.</div>
-        </li>
-        <li class="turn">
-          <span class="n">5</span>
-          <h3>Ask it to build</h3>
-          <div class="bubble you"><div class="who">You</div>Yes, build it.</div>
-          <div class="bubble claude"><div class="who"><i></i>Claude</div>Writes the app module by module and tests each part on your sample as it goes: ride data, sync, overlay previews in each format, highlight picks, test renders, the browser app itself and a desktop shortcut. It shows you preview images along the way and fixes layout problems it spots.</div>
-        </li>
-      </ol>
-      <div class="callout after"><svg class="ic"><use href="#i-star"/></svg>
-        <div>When it finishes, Claude tells you how to use the app, what it tested and <b>what it did not test</b>. Read that last part; those are the first things to try yourself.</div></div>
-    </div>
-    <div class="wrap" data-lang="tr" hidden lang="tr">
-      <div class="sec-head"><div><div class="sec-kick">Adım adım</div><h2>Sohbet</h2>
-        <p>Uygulamanın tamamı beş kısa mesajdan çıktı. Aradaki planlamayı, kurulumu, kodlamayı ve testi Claude yaptı.
-          Mesajları bu sırayla gönderin ve Claude’un sorularını geldikçe yanıtlayın. Claude Türkçe de anlar; mesajları Türkçe yazabilirsiniz.</p></div></div>
-      <ol class="convo">
-        <li class="turn">
-          <span class="n">1</span>
-          <h3>Fikri anlatın ve neler gerektiğini sorun</h3>
-          <div class="bubble you"><div class="who">Siz</div>Kendim için bir uygulama yapmak istiyorum. Bisiklet sürüşlerimin videolarını ve Strava’dan GPX dosyalarını yükleyeceğim. Ya kısa bir özet video ya da tüm videoyu oluşturacak. Neye ihtiyacımız var?</div>
-          <div class="bubble claude"><div class="who"><i></i>Claude</div>Bir plan (girdiler, zaman senkronizasyonu, öne çıkan anların tespiti, veri katmanları, render), önerilen bir teknoloji yığını ve birkaç soruyla yanıt verir.</div>
-        </li>
-        <li class="turn">
-          <span class="n">2</span>
-          <h3>Soruları yanıtlayın ve bilgisayarınızı hazırlamasını isteyin</h3>
-          <div class="bubble you"><div class="who">Siz</div>SJCAM kullanıyorum. Veri katmanları ve nabız lazım. Çıktı seçenekli olmalı: mp4 veya Instagram. Fon müziği gerekebilir, isteğe bağlı. Bu tek seferlik değil, defalarca yapacağım. Gerekli uygulamaları kontrol et; kurulu değilse kur.</div>
-          <div class="bubble claude"><div class="who"><i></i>Claude</div>Python, FFmpeg, Git ve ekran kartınızı kontrol eder, donanımsal video kodlamayı test eder ve eksikleri ayrı bir Python ortamına kurar.</div>
-        </li>
-        <li class="turn">
-          <span class="n">3</span>
-          <h3>Gerçek bir örnek sürüş verin</h3>
-          <p class="pre">Bir videoyu ve GPX dosyasını proje klasörüne kopyalayın, sonra şunu yazın:</p>
-          <div class="bubble you"><div class="who">Siz</div>Örnek olarak klasöre bir video ve GPX dosyası yükledim.</div>
-          <div class="bubble claude"><div class="who"><i></i>Claude</div>Dosyaların ayrıntılarını (süre, çözünürlük, zaman damgaları, nabız) okur ve tuhaf bir şey varsa bildirir. Burada, klip bir düzenleme uygulamasından geçtiği için video dosyasının tarihinin yanlış olduğunu buldu.</div>
-        </li>
-        <li class="turn">
-          <span class="n">4</span>
-          <h3>Kameranın zaman damgasını gösterin</h3>
-          <p class="pre">Videoya basılan tarih/saatin ekran görüntüsünü yapıştırın ve şunu yazın:</p>
-          <div class="bubble you"><div class="who">Siz</div>Videoda bir zaman damgası var.</div>
-          <div class="bubble claude"><div class="who"><i></i>Claude</div>Başından, ortasından ve sonundan kareler alır, Tesseract OCR’ı kurar ve damgayı okuyabildiğini doğrular. Buradan kameranın saat dilimini ve GPX ile arasındaki tam farkı bulur.</div>
-        </li>
-        <li class="turn">
-          <span class="n">5</span>
-          <h3>Yapmasını isteyin</h3>
-          <div class="bubble you"><div class="who">Siz</div>Evet, yap.</div>
-          <div class="bubble claude"><div class="who"><i></i>Claude</div>Uygulamayı modül modül yazar ve her parçayı ilerledikçe örneğiniz üzerinde test eder: sürüş verisi, senkronizasyon, her formatta katman ön izlemeleri, öne çıkan seçimleri, test renderları, tarayıcı uygulamasının kendisi ve masaüstü kısayolu. Yol boyunca ön izleme görselleri gösterir ve fark ettiği düzen sorunlarını düzeltir.</div>
-        </li>
-      </ol>
-      <div class="callout after"><svg class="ic"><use href="#i-star"/></svg>
-        <div>Bittiğinde Claude uygulamanın nasıl kullanılacağını, neyi test ettiğini ve <b>neyi test etmediğini</b> söyler. Bu son kısmı okuyun; ilk denemeniz gerekenler onlardır.</div></div>
-    </div>
-  </section>
-
-  <section class="block soft" id="perms">
-    <div class="wrap" data-lang="en">
-      <div class="sec-head"><div><h2>Permissions and approvals</h2>
-        <p>Claude asks before it does anything outside reading and writing files in your project folder, unless your permission mode already allows it. Expect these prompts:</p></div></div>
-      <div class="tbl">
-        <table>
-          <thead><tr><th>Claude wants to</th><th>Example</th><th>What to check before allowing</th></tr></thead>
-          <tbody>
-            <tr><td>Run a command</td><td><code>ffprobe</code> on your video, <code>winget install</code>, <code>pip install</code></td><td>That it's the tool it said it would use</td></tr>
-            <tr><td>Install software</td><td>Tesseract OCR via winget</td><td>It comes from winget or PyPI, not a random download link</td></tr>
-            <tr><td>Open a site in its browser pane</td><td><code>localhost:8517</code>, the app on your own PC</td><td>It's localhost; nothing leaves your PC</td></tr>
-            <tr><td>Create a desktop shortcut</td><td><code>Reelmetry.lnk</code> on your Desktop</td><td>Optional; say no if you'd rather start it from the folder</td></tr>
-            <tr><td>Save a memory</td><td>Notes about your camera and folders</td><td>It's how Claude remembers the setup next time</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <div class="callout"><svg class="ic"><use href="#i-shield"/></svg>
-        <div>A Windows pop-up (User Account Control) may appear when an installer needs admin rights. That one is yours to approve; Claude can't click it for you.</div></div>
-    </div>
-    <div class="wrap" data-lang="tr" hidden lang="tr">
-      <div class="sec-head"><div><h2>İzinler ve onaylar</h2>
-        <p>İzin modunuz zaten izin vermiyorsa Claude, proje klasörünüzde dosya okuma ve yazma dışında bir şey yapmadan önce sorar. Şu soruları bekleyin:</p></div></div>
-      <div class="tbl">
-        <table>
-          <thead><tr><th>Claude’un yapmak istediği</th><th>Örnek</th><th>İzin vermeden önce kontrol edin</th></tr></thead>
-          <tbody>
-            <tr><td>Komut çalıştırmak</td><td>Videonuzda <code>ffprobe</code>, <code>winget install</code>, <code>pip install</code></td><td>Kullanacağını söylediği araç olduğunu</td></tr>
-            <tr><td>Yazılım kurmak</td><td>winget ile Tesseract OCR</td><td>Rastgele bir indirme bağlantısından değil, winget veya PyPI’dan geldiğini</td></tr>
-            <tr><td>Tarayıcı panelinde bir site açmak</td><td><code>localhost:8517</code>, kendi bilgisayarınızdaki uygulama</td><td>localhost olduğunu; hiçbir şey bilgisayarınızdan çıkmaz</td></tr>
-            <tr><td>Masaüstü kısayolu oluşturmak</td><td>Masaüstünüzde <code>Reelmetry.lnk</code></td><td>İsteğe bağlı; klasörden başlatmayı tercih ederseniz hayır deyin</td></tr>
-            <tr><td>Bir anı (memory) kaydetmek</td><td>Kameranız ve klasörlerinizle ilgili notlar</td><td>Claude’un kurulumu bir dahaki sefere böyle hatırladığını</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <div class="callout"><svg class="ic"><use href="#i-shield"/></svg>
-        <div>Bir yükleyici yönetici yetkisi istediğinde Windows açılır penceresi (Kullanıcı Hesabı Denetimi) çıkabilir. Onu siz onaylarsınız; Claude sizin yerinize tıklayamaz.</div></div>
-    </div>
-  </section>
-
-  <section class="block" id="tips">
-    <div class="wrap" data-lang="en">
-      <div class="sec-head"><div><h2>Tips for good results</h2></div></div>
-      <div class="tips">
-        <div class="tip hero-tip"><div class="ib"><svg class="ic"><use href="#i-bolt"/></svg></div>
-          <p><b>The biggest win is giving Claude real files early.</b> It tests against them and catches problems a description never reveals.</p></div>
-        <div class="tip"><h3>Start with the goal, not the code</h3><p>"What do we need?" gets you a plan and the right questions before anything is built.</p></div>
-        <div class="tip"><h3>Say how often you'll use it</h3><p>"Not a one-time thing" led to a reusable app with saved settings and a desktop shortcut, rather than a one-off script.</p></div>
-        <div class="tip"><h3>Hand over a sample</h3><p>One real video and GPX let Claude find the wrong file date, the 1–2 second GPS gaps and the 720p resolution before writing code.</p></div>
-        <div class="tip"><h3>Share screenshots</h3><p>One picture of the on-screen timestamp replaced a manual sync step with automatic sync.</p></div>
-        <div class="tip"><h3>Ask for previews</h3><p>Claude can render still frames of the overlay; ask to see them before a long render.</p></div>
-        <div class="tip"><h3>Ask what wasn't tested</h3><p>Claude lists it at the end; check those yourself first.</p></div>
-        <div class="tip"><h3>One change per request</h3><p>"Make the speed number bigger" works better than five changes in one message.</p></div>
-        <div class="tip"><h3>Interrupt if it's going wrong</h3><p>Type a correction while Claude is working; it adjusts without starting over.</p></div>
-      </div>
-    </div>
-    <div class="wrap" data-lang="tr" hidden lang="tr">
-      <div class="sec-head"><div><h2>İyi sonuç için ipuçları</h2></div></div>
-      <div class="tips">
-        <div class="tip hero-tip"><div class="ib"><svg class="ic"><use href="#i-bolt"/></svg></div>
-          <p><b>En büyük kazanç, Claude’a gerçek dosyaları erkenden vermek.</b> Onlar üzerinde test eder ve bir açıklamanın asla ortaya çıkarmayacağı sorunları yakalar.</p></div>
-        <div class="tip"><h3>Koddan değil, hedeften başlayın</h3><p>“Neye ihtiyacımız var?” sorusu, daha hiçbir şey yapılmadan bir plan ve doğru sorular getirir.</p></div>
-        <div class="tip"><h3>Ne sıklıkla kullanacağınızı söyleyin</h3><p>“Tek seferlik değil” demek, tek kullanımlık bir betik yerine kayıtlı ayarları ve masaüstü kısayolu olan, tekrar kullanılabilir bir uygulama getirdi.</p></div>
-        <div class="tip"><h3>Bir örnek verin</h3><p>Tek bir gerçek video ve GPX, Claude’un daha kod yazmadan yanlış dosya tarihini, 1–2 saniyelik GPS boşluklarını ve 720p çözünürlüğü bulmasını sağladı.</p></div>
-        <div class="tip"><h3>Ekran görüntüsü paylaşın</h3><p>Ekrandaki zaman damgasının tek bir görüntüsü, elle senkronizasyon adımını otomatik senkronizasyona çevirdi.</p></div>
-        <div class="tip"><h3>Ön izleme isteyin</h3><p>Claude katmanın durağan karelerini üretebilir; uzun bir render öncesinde görmek isteyin.</p></div>
-        <div class="tip"><h3>Neyin test edilmediğini sorun</h3><p>Claude sonunda listeler; önce onları kendiniz kontrol edin.</p></div>
-        <div class="tip"><h3>Her istekte tek değişiklik</h3><p>“Hız rakamını büyüt” demek, tek mesajda beş değişiklikten daha iyi çalışır.</p></div>
-        <div class="tip"><h3>Yanlış gidiyorsa araya girin</h3><p>Claude çalışırken bir düzeltme yazın; baştan başlamadan uyum sağlar.</p></div>
-      </div>
-    </div>
-  </section>
-
-  <section class="block soft" id="change">
-    <div class="wrap">
-      <div class="sec-head" data-lang="en"><div><h2>Changing the app later</h2>
-        <p>Open a new Code session in the same project folder and describe the change in plain words. Claude reads the existing code and its saved notes about your setup first.
-          For anything bigger than a tweak, ask for a preview frame or a short test render before it changes the full app.</p></div></div>
-      <div class="sec-head" data-lang="tr" hidden lang="tr"><div><h2>Uygulamayı sonradan değiştirmek</h2>
-        <p>Aynı proje klasöründe yeni bir Code oturumu açın ve değişikliği sade bir dille anlatın. Claude önce mevcut kodu ve kurulumunuzla ilgili kayıtlı notlarını okur.
-          Küçük bir ayardan büyük her şey için, tüm uygulamayı değiştirmeden önce bir ön izleme karesi veya kısa bir test render’ı isteyin.</p></div></div>
-      <div class="asks" id="asks"></div>
-    </div>
-  </section>
-
-  <section class="block" id="trouble">
-    <div class="wrap" data-lang="en">
-      <div class="sec-head"><div><h2>Troubleshooting</h2>
-        <p>Most problems come from the camera clock, the source file or a missing tool. Tell Claude the symptom and paste any error, and it can fix the code.</p></div></div>
-      <div class="faq">
-        <details><summary>Numbers lag or lead the picture</summary><div class="ans"><b>Cause</b><span>Camera clock a few seconds off</span><b>Fix</b><span>Move the Fine-tune sync slider in the app</span></div></details>
-        <details><summary>"Couldn't read the clock stamp"</summary><div class="ans"><b>Cause</b><span>Date stamp switched off, or a very bright scene behind it</span><b>Fix</b><span>Turn the stamp on in camera settings; type the start time in the box the app shows</span></div></details>
-        <details><summary>Video is a day or hours out</summary><div class="ans"><b>Cause</b><span>Wrong time zone guess</span><b>Fix</b><span>Set Camera time zone by hand (e.g. 3 for UTC+3)</span></div></details>
-        <details><summary>No heart rate shown</summary><div class="ans"><b>Cause</b><span>GPX exported without heart rate</span><b>Fix</b><span>Use Strava's Export Original (.fit)</span></div></details>
-        <details><summary>Instagram version looks soft</summary><div class="ans"><b>Cause</b><span>720p source, cropped and enlarged</span><b>Fix</b><span>Use the "full picture + data panel" format, or record at 1080p or higher</span></div></details>
-        <details><summary>Render fails straight away</summary><div class="ans"><b>Cause</b><span>Hardware encoder not available</span><b>Fix</b><span>Set Encoder to Software in the sidebar</span></div></details>
-        <details><summary>Browser page is blank</summary><div class="ans"><b>Cause</b><span>App still starting</span><b>Fix</b><span>Wait 10 seconds and refresh</span></div></details>
-        <details><summary>Anything else</summary><div class="ans"><b>Fix</b><span>Send Claude the file <code class="mono">last_render.log</code> from the output folder</span></div></details>
-      </div>
-    </div>
-    <div class="wrap" data-lang="tr" hidden lang="tr">
-      <div class="sec-head"><div><h2>Sorun giderme</h2>
-        <p>Sorunların çoğu kamera saatinden, kaynak dosyadan veya eksik bir araçtan kaynaklanır. Claude’a belirtiyi anlatın ve varsa hatayı yapıştırın; kodu düzeltebilir.</p></div></div>
-      <div class="faq">
-        <details><summary>Rakamlar görüntünün gerisinde veya önünde</summary><div class="ans"><b>Neden</b><span>Kamera saati birkaç saniye kaymış</span><b>Çözüm</b><span>Uygulamadaki Fine-tune sync kaydırıcısını oynatın</span></div></details>
-        <details><summary>“Couldn't read the clock stamp” (saat damgası okunamadı)</summary><div class="ans"><b>Neden</b><span>Tarih damgası kapalı veya arkasında çok parlak bir sahne var</span><b>Çözüm</b><span>Kamera ayarlarından damgayı açın; uygulamanın gösterdiği kutuya başlangıç saatini yazın</span></div></details>
-        <details><summary>Video bir gün veya birkaç saat kaymış</summary><div class="ans"><b>Neden</b><span>Saat dilimi yanlış tahmin edilmiş</span><b>Çözüm</b><span>Camera time zone’u elle ayarlayın (ör. UTC+3 için 3)</span></div></details>
-        <details><summary>Nabız görünmüyor</summary><div class="ans"><b>Neden</b><span>GPX nabız verisi olmadan dışa aktarılmış</span><b>Çözüm</b><span>Strava’da Export Original (.fit) kullanın</span></div></details>
-        <details><summary>Instagram sürümü bulanık görünüyor</summary><div class="ans"><b>Neden</b><span>720p kaynak kırpılıp büyütülmüş</span><b>Çözüm</b><span>“Tam görüntü + veri paneli” formatını kullanın veya 1080p ya da üzerinde kaydedin</span></div></details>
-        <details><summary>Render hemen başarısız oluyor</summary><div class="ans"><b>Neden</b><span>Donanımsal kodlayıcı kullanılamıyor</span><b>Çözüm</b><span>Kenar çubuğunda Encoder’ı Software yapın</span></div></details>
-        <details><summary>Tarayıcı sayfası boş</summary><div class="ans"><b>Neden</b><span>Uygulama hâlâ açılıyor</span><b>Çözüm</b><span>10 saniye bekleyip sayfayı yenileyin</span></div></details>
-        <details><summary>Başka bir şey</summary><div class="ans"><b>Çözüm</b><span>Çıktı klasöründeki <code class="mono">last_render.log</code> dosyasını Claude’a gönderin</span></div></details>
-      </div>
-    </div>
-  </section>
-
-  <section class="block soft" id="files">
-    <div class="wrap" data-lang="en">
-      <div class="sec-head"><div><h2>Reference: what Claude built</h2>
-        <p>About 1,600 lines of Python across eight files, plus a launcher. You never need to open them, but it helps to know the names when asking Claude for changes.</p></div></div>
-      <div class="ref">
-        <div class="tbl">
-          <table>
-            <thead><tr><th>File</th><th>What it does</th></tr></thead>
-            <tbody>
-              <tr><td><code>app.py</code></td><td>The browser interface (Streamlit): pick a folder, preview, choose options, render</td></tr>
-              <tr><td><code>ridevideo/telemetry.py</code></td><td>Reads GPX/FIT into one row per second: speed, gradient, heart rate, distance</td></tr>
-              <tr><td><code>ridevideo/sync.py</code></td><td>Reads the camera's on-screen clock with OCR and works out the time zone</td></tr>
-              <tr><td><code>ridevideo/overlay.py</code></td><td>Draws the data panel, elevation profile, route map and title card</td></tr>
-              <tr><td><code>ridevideo/highlights.py</code></td><td>Scores every second of the ride and picks the highlight clips</td></tr>
-              <tr><td><code>ridevideo/render.py</code></td><td>Drives FFmpeg: crops, overlays, encodes, joins clips, mixes music</td></tr>
-              <tr><td><code>Reelmetry.bat</code></td><td>Starts the app; sets it up on first run if needed</td></tr>
-              <tr><td><code>README.md</code></td><td>Short user guide and code map</td></tr>
-            </tbody>
-          </table>
-        </div>
-        <div>
-          <ul class="lives">
-            <li><b>Rendered videos</b><code>Videos\RideVideo</code> in your user folder, plus <code>last_render.log</code> for errors</li>
-            <li><b>Settings</b><code>%APPDATA%\RideVideo\settings.json</code> (max heart rate, output folder, encoder)</li>
-            <li><b>Python environment</b><code>%LOCALAPPDATA%\RideVideo\venv</code>, kept outside OneDrive so it doesn't sync thousands of files</li>
-          </ul>
-          <div class="built">
-            <span class="chip">Python 3.13</span><span class="chip">FFmpeg</span><span class="chip">Pillow</span><span class="chip">Streamlit</span>
-            <span class="chip">Tesseract OCR</span><span class="chip">gpxpy</span><span class="chip">fitdecode</span>
-          </div>
-        </div>
-      </div>
-    </div>
-    <div class="wrap" data-lang="tr" hidden lang="tr">
-      <div class="sec-head"><div><h2>Başvuru: Claude ne yaptı</h2>
-        <p>Sekiz dosyaya yayılmış yaklaşık 1.600 satır Python, artı bir başlatıcı. Hiçbirini açmanız gerekmez, ama Claude’dan değişiklik isterken adlarını bilmek işe yarar.</p></div></div>
-      <div class="ref">
-        <div class="tbl">
-          <table>
-            <thead><tr><th>Dosya</th><th>Ne yapar</th></tr></thead>
-            <tbody>
-              <tr><td><code>app.py</code></td><td>Tarayıcı arayüzü (Streamlit): klasör seçme, ön izleme, seçenekler, render</td></tr>
-              <tr><td><code>ridevideo/telemetry.py</code></td><td>GPX/FIT’i saniyede bir satıra çevirir: hız, eğim, nabız, mesafe</td></tr>
-              <tr><td><code>ridevideo/sync.py</code></td><td>Kameranın ekrandaki saatini OCR ile okur ve saat dilimini bulur</td></tr>
-              <tr><td><code>ridevideo/overlay.py</code></td><td>Veri panelini, yükseklik profilini, rota haritasını ve başlık kartını çizer</td></tr>
-              <tr><td><code>ridevideo/highlights.py</code></td><td>Sürüşün her saniyesini puanlar ve öne çıkan klipleri seçer</td></tr>
-              <tr><td><code>ridevideo/render.py</code></td><td>FFmpeg’i yönetir: kırpma, katman, kodlama, klip birleştirme, müzik miksajı</td></tr>
-              <tr><td><code>Reelmetry.bat</code></td><td>Uygulamayı başlatır; gerekirse ilk çalıştırmada kurar</td></tr>
-              <tr><td><code>README.md</code></td><td>Kısa kullanım kılavuzu ve kod haritası</td></tr>
-            </tbody>
-          </table>
-        </div>
-        <div>
-          <ul class="lives">
-            <li><b>Render edilen videolar</b>Kullanıcı klasörünüzde <code>Videos\RideVideo</code>, hatalar için <code>last_render.log</code></li>
-            <li><b>Ayarlar</b><code>%APPDATA%\RideVideo\settings.json</code> (maks. nabız, çıktı klasörü, kodlayıcı)</li>
-            <li><b>Python ortamı</b><code>%LOCALAPPDATA%\RideVideo\venv</code>; binlerce dosya senkronize edilmesin diye OneDrive dışında tutulur</li>
-          </ul>
-          <div class="built">
-            <span class="chip">Python 3.13</span><span class="chip">FFmpeg</span><span class="chip">Pillow</span><span class="chip">Streamlit</span>
-            <span class="chip">Tesseract OCR</span><span class="chip">gpxpy</span><span class="chip">fitdecode</span>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-  </div><!-- /guide-all -->
 </main>
 
-<div class="updated" data-i18n="updated">Last updated: 30 Nov 2026</div>
+<div class="updated" data-i18n="updated">Last updated: 11 Dec 2026</div>
 <style>.updated { position: fixed; right: 12px; bottom: 10px; z-index: 40; font: 600 12px/1.2 Inter, system-ui, sans-serif; color: #5b6b66; background: rgba(255,255,255,.88); border: 1px solid rgba(0,0,0,.08); border-radius: 999px; padding: 5px 10px; pointer-events: none; box-shadow: 0 1px 3px rgba(0,0,0,.08); }</style>
 <footer class="site-foot">
   <div class="wrap">
@@ -836,19 +362,16 @@
 
 <script>
 window.I18N_TR = {
-  __title: 'Bisiklet ve Reelmetry | Baris Celik',
-  updated: 'Son güncelleme: 30 Kasım 2026',
-  kicker: 'Bisiklet',
-  h1: 'Sürüşlerim, <em>ekranda rakamlarla</em>',
-  lede: 'Sürüşlerimi aksiyon kamerasıyla çekiyor ve Strava’ya kaydediyorum. Claude ile bir öğleden sonrada yaptığım Reelmetry uygulaması ikisini birleştiriyor: nabız, hız, tırmanışlar ve rota, videoyla otomatik olarak senkronize.',
-  b1: 'Sürüşleri izle', b2: 'Uygulamayı nasıl yaptım', b3: 'Tarayıcıda deneyin',
+  __title: 'Reelmetry ve Bisiklet | Baris Celik',
+  updated: 'Son güncelleme: 11 Aralık 2026',
+  kicker: 'Reelmetry',
+  h1: 'Sürüşünüz, <em>ekranda rakamlarla</em>',
+  lede: 'Reelmetry, aksiyon kamerası görüntülerinizi ve Strava sürüş dosyanızı canlı veri katmanlı bir videoya dönüştürür: nabız, hız, mesafe ve yükseklik, görüntüyle otomatik olarak senkronize. Tarayıcınızda ücretsiz; videolarınız bilgisayarınızdan hiç çıkmaz.',
+  b1: 'Sürüşlerimi izle', b2: 'Ne yapıyor', b3: 'Reelmetry’yi ücretsiz deneyin',
   shape: 'Video formatı', sh1: 'YouTube 16:9', sh2: 'Instagram Reel 9:16',
-  note: 'Uydurma sürüş verisiyle katmanın canlı bir taslağı. Gerçek uygulama bunu kamera görüntüsünün üzerine çizer.',
+  note: 'Uydurma sürüş verisiyle canlı bir taslak. Ücretsiz web uygulaması nabız, hız, mesafe ve yüksekliği gösterir; rota haritası, tırmanış profili ve eğim Android’de Reelmetry Pro ile gelir.',
   r_kick: 'Sürüş videoları', r_h: 'Bisikletin üstünde',
-  r_p: 'Reelmetry ile hazırlanmış tüm sürüşler ve özet videolar. Burada oynatmak için bir videoya tıklayın.',
-  j_aria: 'Rehber bölümleri',
-  j1: 'Ne yapıyor', j2: 'Nasıl çalışıyor', j3: 'Gerekenler', j4: 'Sohbet', j5: 'İzinler', j6: 'İpuçları',
-  j7: 'Sonradan değiştirmek', j8: 'Sorun giderme', j9: 'Başvuru'
+  r_p: 'Kendi sürüşlerim, Reelmetry ile hazırlandı. Burada oynatmak için bir videoya tıklayın.'
 };
 </script>
 <script src="../../assets/js/lang.js"></script>
@@ -942,67 +465,13 @@ var CHANNEL_URL = 'https://www.youtube.com/@bariscelik77';
     c.appendChild(chanLink);
   }
 
-  /* ---------- change requests with copy buttons ---------- */
-  var ASKS = [
-    ['A new output shape', 'Add an Instagram feed format, 4:5.',
-     'Yeni bir çıktı formatı', 'Instagram akışı için 4:5 formatı ekle.'],
-    ['Different colours', 'Change the orange accent to blue and make the heart-rate number bigger.',
-     'Farklı renkler', 'Turuncu vurgu rengini maviye çevir ve nabız rakamını büyüt.'],
-    ['Power or cadence', 'I now have a power meter. Show power and cadence when the FIT file has them.',
-     'Güç veya kadans', 'Artık güç ölçerim var. FIT dosyasında varsa gücü ve kadansı göster.'],
-    ['A different camera', "I bought a new camera; here's a sample clip. Make sync work with it.",
-     'Farklı bir kamera', 'Yeni bir kamera aldım; işte örnek bir klip. Senkronizasyonu bununla çalışır hale getir.'],
-    ['Better highlights', 'The highlight reel picks too many cruising clips. Favour climbs and descents.',
-     'Daha iyi özetler', 'Özet video çok fazla düz seyir klibi seçiyor. Tırmanış ve inişlere öncelik ver.'],
-    ['Faster full-ride renders', 'Full rides take 20 minutes. Can you make rendering faster?',
-     'Daha hızlı tam sürüş render’ı', 'Tam sürüşler 20 dakika sürüyor. Render’ı hızlandırabilir misin?'],
-    ['A bug fix', 'Rendering failed with this error: <paste it>. Please fix.',
-     'Hata düzeltme', 'Render şu hatayla başarısız oldu: <buraya yapıştırın>. Lütfen düzelt.'],
-    ['Batch processing', 'Process every ride folder in C:\\Rides overnight.',
-     'Toplu işleme', 'C:\\Rides içindeki her sürüş klasörünü gece boyunca işle.']
-  ];
-  var asks = document.getElementById('asks'), askEls = [];
-  ASKS.forEach(function (a) {
-    var el = document.createElement('div'); el.className = 'ask';
-    var w = document.createElement('span'); w.className = 'want';
-    var q = document.createElement('q');
-    var b = document.createElement('button'); b.type = 'button'; b.className = 'copy';
-    b.innerHTML = '<svg class="ic"><use href="#i-copy"/></svg><span></span>';
-    var label = function () { w.textContent = L(a[0], a[2]); q.textContent = L(a[1], a[3]); b.lastChild.textContent = L('Copy', 'Kopyala'); };
-    b.addEventListener('click', function () {
-      var done = function () { b.classList.add('done'); b.lastChild.textContent = L('Copied', 'Kopyalandı'); setTimeout(function () { b.classList.remove('done'); b.lastChild.textContent = L('Copy', 'Kopyala'); }, 1600); };
-      if (navigator.clipboard) navigator.clipboard.writeText(L(a[1], a[3])).then(done, function () {});
-    });
-    label(); askEls.push(label);
-    el.appendChild(w); el.appendChild(q); el.appendChild(b); asks.appendChild(el);
-  });
-
   function relabel() {
     cards.forEach(function (c) { c._label(); });
     if (chanLink) chanLink.textContent = L('More rides on YouTube', 'YouTube’da daha fazla sürüş');
     document.getElementById('reels-h').textContent = 'Reels';
-    askEls.forEach(function (fn) { fn(); });
   }
   relabel();
   I18N.on(relabel);
-
-  /* ---------- highlight the guide section being read ---------- */
-  var jumps = Array.prototype.slice.call(document.querySelectorAll('.jump a'));
-  if ('IntersectionObserver' in window) {
-    var secObs = new IntersectionObserver(function (es) {
-      es.forEach(function (en) {
-        if (!en.isIntersecting) return;
-        jumps.forEach(function (a) {
-          var on = a.getAttribute('href') === '#' + en.target.id;
-          a.classList.toggle('on', on);
-          if (on && a.scrollIntoView && a.parentNode.scrollWidth > a.parentNode.clientWidth) {
-            a.parentNode.scrollTo({ left: a.offsetLeft - 24, behavior: reduce ? 'auto' : 'smooth' });
-          }
-        });
-      });
-    }, { rootMargin: '-130px 0px -60% 0px' });
-    jumps.forEach(function (a) { var s = document.querySelector(a.getAttribute('href')); if (s) secObs.observe(s); });
-  }
 
   /* ---------- hero overlay mock-up (made-up ride) ---------- */
   var N = 5400, MAXHR = 185, START = new Date(2026, 10, 22, 7, 14, 32);
