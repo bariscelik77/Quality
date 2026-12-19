@@ -4,7 +4,7 @@ import { loadRideFile, ACTIVITY_EXT } from './telemetry.js';
 import { SPORTS, detectSport, presetStyle } from './fields.js';
 import { drawStamp } from './brand.js';
 import { probe, findCandidates, readStampCandidate, resolveSync, applySync, STAMP_BOX, fmtNaive, parseNaive } from './sync.js';
-import { Overlay, makeLayout, sourceCrop, drawCamera, loadFonts, fmtTime } from './overlay.js';
+import { Overlay, makeLayout, sourceCrop, drawCamera, loadFonts, fmtTime, camera } from './overlay.js';
 import { findHighlights, fullSegments, clipOrder } from './highlights.js';
 import { autoEdit, spreadMoments, swapMoment, assignFx, rng } from './edit.js';
 import { FxComposer, FX_NAMES } from './fx.js';
@@ -28,6 +28,7 @@ const DEF = { kind: 'landscape', mode: 'highlights', hlLen: 60, hlClip: 5, tz: -
 let S = { ...DEF };
 try { S = { ...DEF, ...JSON.parse(localStorage.getItem('reelmetry-pro') || '{}') }; } catch {}
 S.ov = { ...DEFAULT_PREFS, ...(S.ov || {}) };
+S.rot = [0, 90, 180, 270].includes(+S.rot) ? +S.rot : 0; camera.rot = S.rot;
 const save = () => { try { localStorage.setItem('reelmetry-pro', JSON.stringify(S)); } catch {} };
 
 // ---------- state ----------
@@ -528,6 +529,9 @@ function bind() {
   scrub.onchange = () => (scrubbing = false);
   $('#clipSel').onchange = e => selectClip(+e.target.value);
   $$('[data-kind]').forEach(b => (b.onclick = () => { S.kind = b.dataset.kind; save(); applyUI(); rebuildOverlay(); }));
+  const rotLbl = () => ($('#rotLbl').textContent = S.rot ? `${S.rot}°` : '');
+  $('#rotBtn').onclick = () => { S.rot = (S.rot + 90) % 360; camera.rot = S.rot; save(); rotLbl(); rebuildOverlay(); };
+  rotLbl();
   $$('[data-mode]').forEach(b => (b.onclick = () => { const was = S.mode; S.mode = b.dataset.mode; save(); applyUI(); if ((was === 'auto') !== (S.mode === 'auto')) refreshHighlights(); }));
   $('#tzIn').onchange = e => { st.tz = +e.target.value || 0; S.tz = st.tz; save(); resync(); };
   $('#offIn').oninput = e => { st.offset = Math.round(+$('#offMin').value || 0) * 60 + +e.target.value; showOffset(false); applySync(st.clips, st.tz, st.offset, st.ride); };

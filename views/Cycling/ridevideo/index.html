@@ -232,6 +232,19 @@
         <a class="btn btn-ride" id="downloadLink" download>Download</a>
       </div>
     </div>
+    <div class="card pro-card" id="proCard">
+      <h3><img src="img/mark.svg" alt="" width="24" height="24"> <span>Reelmetry</span> <b class="pro big">PRO</b></h3>
+      <p class="fine" data-i18n="pcLead">Everything in the free version, plus:</p>
+      <ul class="pro-list">
+        <li data-i18n="pc1">11 overlay looks: twin arcs, cockpit dial, glass cards, broadcast and more</li>
+        <li data-i18n="pc2">Route map, climb profile, power, cadence and heart-rate zones on the video</li>
+        <li data-i18n="pc3">Longer videos: 30, 60 or 90 s reels, or the full ride</li>
+        <li data-i18n="pc4">Auto edit with transitions, cuts to the beat of your music</li>
+        <li data-i18n="pc5">Pick, drop or swap the moments yourself</li>
+        <li data-i18n="pc6">Title card, your own watermark, rotate the video</li>
+      </ul>
+      <button class="btn big pro-get" type="button" disabled aria-disabled="true"><b class="pro">PRO</b> <span data-i18n="pcBtn">Get Reelmetry Pro · coming soon</span></button>
+    </div>
     <details class="card fold" id="joinCard" hidden>
       <summary><span data-i18n="jT">Tell us about you</span> <small data-i18n="jOpt">optional</small></summary>
       <p class="fine" data-i18n="jWhy">Reelmetry is free. A few words about you help me see who uses it and what to build next. You can skip this and still use everything.</p>
@@ -285,14 +298,22 @@
       <span id="playTxt" data-i18n="playSoon">Coming soon on Google Play</span></a>
   </div>
 </div>
-<div class="updated" data-i18n="updated">Last updated: 11 Dec 2026</div>
+<div class="updated" data-i18n="updated">Last updated: 19 Dec 2026</div>
 <style>.updated { position: fixed; right: 12px; bottom: 10px; z-index: 40; font: 600 12px/1.2 Inter, system-ui, sans-serif; color: #5b6b66; background: rgba(255,255,255,.88); border: 1px solid rgba(0,0,0,.08); border-radius: 999px; padding: 5px 10px; pointer-events: none; box-shadow: 0 1px 3px rgba(0,0,0,.08); }</style>
 <video id="srcVideo" playsinline preload="auto" hidden></video>
 
 <script>
 window.I18N_TR = {
   __title: 'Reelmetry | Baris Celik',
-  updated: 'Son güncelleme: 11 Aralık 2026', brand: 'Ücretsiz web sürümünde Reelmetry logosu her zaman köşede gösterilir.',
+  updated: 'Son güncelleme: 19 Aralık 2026',
+  pcLead: 'Ücretsiz sürümdeki her şey, artı:',
+  pc1: '11 veri katmanı görünümü: ikiz yaylar, kokpit kadranı, cam kartlar, yayın ve daha fazlası',
+  pc2: 'Videoda rota haritası, tırmanış profili, güç, kadans ve nabız bölgeleri',
+  pc3: 'Daha uzun videolar: 30, 60 veya 90 sn reel ya da sürüşün tamamı',
+  pc4: 'Geçişli otomatik kurgu, kesmeler müziğinizin ritmine göre',
+  pc5: 'Anları kendiniz seçin, çıkarın veya değiştirin',
+  pc6: 'Başlık kartı, kendi filigranınız, videoyu döndürme',
+  pcBtn: 'Reelmetry Pro edinin · yakında', brand: 'Ücretsiz web sürümünde Reelmetry logosu her zaman köşede gösterilir.',
   jT: 'Bize kendinizden bahsedin', jOpt: 'isteğe bağlı',
   jWhy: 'Reelmetry ücretsizdir. Kendinizle ilgili birkaç kelime, kimlerin kullandığını ve sırada ne yapılması gerektiğini görmeme yardımcı olur. Bu adımı atlayıp her şeyi yine kullanabilirsiniz.',
   jName: 'Ad', jHandle: 'Strava veya Instagram (isteğe bağlı)', jMail: 'E-posta',

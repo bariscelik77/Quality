@@ -167,3 +167,11 @@ input[type=text], input[type=number], select { border: 1px solid var(--line); bo
 .pro-box .btn { width: 100%; }
 .pro-box .btn.soon { background: var(--bg-soft); border-color: var(--line); color: var(--ink-3); cursor: default; }
 .pro-x { position: absolute; top: 8px; right: 10px; border: 0; background: none; font-size: 15px; color: var(--ink-3); cursor: pointer; padding: 4px; }
+
+/* free page: what Reelmetry Pro adds (the Pro button stays disabled) */
+.pro-card h3 { gap: 8px; }
+.pro-card h3 .pro { margin-left: 0; }
+.pro-list { margin: 6px 0 4px; padding-left: 18px; font-size: 13.5px; color: var(--ink-2); }
+.pro-list li { margin: 3px 0; }
+.btn.pro-get:disabled { opacity: 1; background: var(--bg-soft); border-color: var(--line); color: var(--ink-3); cursor: not-allowed; margin-top: 10px; }
+.btn.pro-get .pro { margin-left: 0; opacity: .6; }
