@@ -4,7 +4,7 @@
 // Setup: create an OAuth "Web application" client ID in Google Cloud Console with the authorised JavaScript origin
 // https://bariscelik77.github.io and paste it into CLIENT_ID below.
 (function () {
-  var CLIENT_ID = ''; // e.g. '1234567890-abc.apps.googleusercontent.com'
+  var CLIENT_ID = '537915877511-d2mtjqo6q5jll85j1isdc5m77gmju2jj.apps.googleusercontent.com';
   // SHA-256 of the allowed email (lower case), so the address itself is not published on the page
   var ALLOWED = ['59ef6d5beabb6ef6414be6a7ad55e5e06bfa9758c0fb16b97a001930a0cdf32b'];
   var KEY = 'reelmetry-pro-ok', DAYS = 30;
