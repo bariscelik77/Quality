@@ -1,6 +1,6 @@
 /* Reelmetry Pro page: overlay style panel (looks from the phone app) */
 .looks { display: grid; grid-template-columns: repeat(auto-fill, minmax(74px, 1fr)); gap: 8px; margin: 6px 0 4px; }
-.looks button { border: 1px solid var(--line, #dde3e1); background: #fff; border-radius: 10px; padding: 4px 4px 6px; cursor: pointer; font-size: 11.5px; font-weight: 600; color: var(--ink-3, #55635f); line-height: 1.2; }
+.looks button { border: 1px solid var(--line, #dde3e1); background: var(--bg, #fff); border-radius: 10px; padding: 4px 4px 6px; cursor: pointer; font-size: 11.5px; font-weight: 600; color: var(--ink-3, #55635f); line-height: 1.2; }
 .looks button canvas { display: block; width: 100%; aspect-ratio: 9 / 16; border-radius: 6px; margin-bottom: 4px; background: #5d7a99; }
 .looks button.on { border: 2px solid #ff7a3d; color: #c4511a; padding: 3px 3px 5px; }
 .nums { display: grid; grid-template-columns: 1fr; gap: 2px; margin: 4px 0 8px; }

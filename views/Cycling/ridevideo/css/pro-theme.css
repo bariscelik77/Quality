@@ -1,0 +1,67 @@
+/* Reelmetry Pro page: the phone app's look (reelmetry-mobile lib/src/ui/brand.dart):
+   dark Material 3 theme, ink background #0F1412, panels #1A201E, orange #FF7A3D as the main colour. */
+:root {
+  --ink: #f1f4f3; --ink-2: rgba(255,255,255,.78); --ink-3: rgba(255,255,255,.58);
+  --line: #2a3330; --bg: #0f1412; --bg-soft: #151b19;
+  --green: #ff7a3d; --ride: #ff7a3d; --ride-ink: #ffb08a; --ride-soft: rgba(255,122,61,.14);
+  --night: #0f1412; --night-2: #1a201e; --night-line: #2a3330;
+  --panel: #1a201e; --panel-2: #222a27;
+  color-scheme: dark;
+}
+body { background: var(--bg); color: var(--ink); }
+a { color: var(--ride); }
+
+/* app bar */
+.site-top { background: rgba(15,20,18,.94); border-bottom: 1px solid var(--line); }
+.site-brand { color: #fff; }
+.site-brand span, .site-nav a:hover, .site-nav a.active { color: var(--ride); }
+.site-nav a { color: var(--ink-2); }
+.notice { border-bottom-color: rgba(255,122,61,.3); }
+
+/* panel = the app's settings list: dark cards, rounded, no hard borders */
+.panel { background: var(--bg); border-left: 1px solid var(--line); }
+.card { background: var(--panel); border: 0; border-radius: 16px; }
+.card h3 .n { background: var(--ride); color: #0f1412; }
+.card h4 { color: #fff; }
+label, .lbl-inline { color: var(--ink-2); }
+.fine { color: var(--ink-3); }
+input[type=text], input[type=number], input[type=email], select, .clips td input {
+  background: var(--panel-2); border: 1px solid #36403c; color: #fff; border-radius: 10px;
+}
+.stats div { background: var(--panel-2); }
+.files li { border-bottom-color: var(--line); }
+.files .k { background: #3a4541; } .files .k.gpx { background: var(--ride); color: #0f1412; }
+.clips td { border-top-color: var(--line); }
+.hl .acts button { background: var(--panel-2); border-color: #36403c; color: var(--ink-2); }
+.progress { background: var(--panel-2); border-color: #36403c; }
+#autoOpts { border-color: #36403c; }
+
+/* buttons: Material 3 filled (orange) and outlined, pill shaped */
+.btn { border-radius: 999px; background: transparent; border-color: #4a5551; color: #fff; }
+.btn:hover { border-color: #8a9692; }
+.btn-ride, .btn-ride:hover { background: var(--ride); border-color: var(--ride); color: #1b0d05; }
+.btn-ride:hover { filter: brightness(1.08); }
+.link { color: var(--ride); }
+
+/* segmented buttons, as in the app (selected = tonal orange) */
+.seg, .panel .seg { background: transparent; border: 1px solid #4a5551; border-radius: 999px; padding: 2px; }
+.seg button, .panel .seg button { color: var(--ink-2); border-radius: 999px; }
+.seg button.on, .panel .seg button.on { background: rgba(255,122,61,.22); color: #ffd1bb; }
+
+/* switches and checkboxes in orange */
+.chk input, input[type=range], .transport input[type=range] { accent-color: var(--ride); }
+
+.toast { background: #2a3330; }
+.pro { background: var(--ride); color: #1b0d05; }
+.privacy p { color: var(--ink-2); }
+.updated { background: rgba(26,32,30,.92) !important; color: var(--ink-3) !important; border-color: var(--line) !important; }
+
+/* sign-in gate */
+.gate-box { background: var(--panel); color: #fff; }
+.gate-box .fine { color: var(--ink-3); }
+
+/* overlay style panel: look tiles like the app's look strip */
+.looks button { background: var(--panel-2); border-color: transparent; color: var(--ink-2); }
+.looks button.on { border-color: var(--ride); color: var(--ride); }
+.nums .num small { color: var(--ink-3); }
+.nums .num.off span { color: rgba(255,255,255,.4); }
