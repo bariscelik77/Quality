@@ -6,7 +6,10 @@
 (function () {
   var CLIENT_ID = '537915877511-d2mtjqo6q5jll85j1isdc5m77gmju2jj.apps.googleusercontent.com';
   // SHA-256 of the allowed email (lower case), so the address itself is not published on the page
-  var ALLOWED = ['59ef6d5beabb6ef6414be6a7ad55e5e06bfa9758c0fb16b97a001930a0cdf32b'];
+  var ALLOWED = [
+    '59ef6d5beabb6ef6414be6a7ad55e5e06bfa9758c0fb16b97a001930a0cdf32b', // Prof
+    '6c5d1431547863fafd969a6fa6c6f6c74f0f5e2e260f898a2312ec60e3caa423', // Olcay (added 19 Dec 2026)
+  ];
   var KEY = 'reelmetry-pro-ok', DAYS = 30;
 
   var L = function (en, tr) { return window.I18N ? window.I18N.L(en, tr) : en; };
