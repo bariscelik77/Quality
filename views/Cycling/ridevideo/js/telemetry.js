@@ -18,6 +18,18 @@ const rolling = (arr, w) => {
   }
   return out;
 };
+/** the last recorded value at or before each second (no blending): for cadence and power, where a 0 (coasting)
+ *  next to a pedalling value must not turn into a made-up value in between, e.g. 0 and 65 rpm giving 24 rpm */
+function hold(grid, xs, ys) {
+  const out = new Float64Array(grid.length);
+  let j = 0;
+  for (let i = 0; i < grid.length; i++) {
+    while (j < xs.length - 1 && xs[j + 1] <= grid[i]) j++;
+    out[i] = ys[j];
+  }
+  return out;
+}
+
 function interp(grid, xs, ys) {
   const out = new Float64Array(grid.length);
   let j = 0;
@@ -63,11 +75,11 @@ export function buildRide({ name, type = '', rows }) {
   for (const k of ['hr', 'cad', 'power', 'ele', 'temp']) has[k] = rows.some(r => Number.isFinite(r[k]));
   const t0 = Math.floor(rows[0].t), t1 = Math.ceil(rows[rows.length - 1].t), n = t1 - t0 + 1;
   const grid = Float64Array.from({ length: n }, (_, i) => t0 + i);
-  const col = k => {
+  const col = (k, step = false) => {
     const pts = rows.filter(r => Number.isFinite(r[k]));
-    return pts.length ? interp(grid, pts.map(r => r.t), pts.map(r => r[k])) : new Float64Array(n).fill(NaN);
+    return pts.length ? (step ? hold : interp)(grid, pts.map(r => r.t), pts.map(r => r[k])) : new Float64Array(n).fill(NaN);
   };
-  const d = { t: grid, lat: col('lat'), lon: col('lon'), ele: has.ele ? col('ele') : new Float64Array(n), hr: col('hr'), cad: col('cad'), power: col('power'), temp: col('temp') };
+  const d = { t: grid, lat: col('lat'), lon: col('lon'), ele: has.ele ? col('ele') : new Float64Array(n), hr: col('hr'), cad: col('cad', true), power: col('power', true), temp: col('temp') };
 
   // long gaps = paused
   const paused = new Uint8Array(n);
@@ -105,7 +117,7 @@ export class Ride {
     const v = { idx: i };
     for (const k of ['lat', 'lon', 'ele', 'hr', 'cad', 'power', 'temp', 'dist', 'speed', 'grade']) {
       const a = this.d[k][lo], b = this.d[k][hi];
-      v[k] = Number.isFinite(a) && Number.isFinite(b) ? a + (b - a) * f : NaN;
+      v[k] = !Number.isFinite(a) || !Number.isFinite(b) ? NaN : k === 'cad' || k === 'power' ? a : a + (b - a) * f;
     }
     v.t = t;
     return v;
