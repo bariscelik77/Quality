@@ -495,6 +495,7 @@ function drawStylePanel() {
   $('#ovMap').checked = p.map; $('#ovMapLook').hidden = !p.map;
   $('#ovMapLook').innerHTML = MAP_LOOKS.map(([k, en, tr]) => `<option value="${k}"${p.mapLook === k ? ' selected' : ''}>${esc(L(en, tr))}</option>`).join('');
   $('#ovProfRow').hidden = !(p.look === 'classic' || p.look === 'custom'); $('#ovProf').checked = p.profile;
+  $('#ovGraphRow').hidden = p.look !== 'broadcast'; $('#ovGraph').checked = !!p.graph;
 }
 
 // ---------- UI ----------
@@ -551,6 +552,7 @@ function bind() {
   $('#ovMap').onchange = e => setOv({ map: e.target.checked });
   $('#ovMapLook').onchange = e => setOv({ mapLook: e.target.value });
   $('#ovProf').onchange = e => setOv({ profile: e.target.checked });
+  $('#ovGraph').onchange = e => setOv({ graph: e.target.checked });
   $('#ovStyleReset').onclick = () => setOv({ ...DEFAULT_PREFS });
   $('#trimANow').onclick = () => ($('#trimA').value = fmt(joinedNow()));
   $('#trimBNow').onclick = () => ($('#trimB').value = fmt(joinedNow()));
