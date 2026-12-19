@@ -17,8 +17,23 @@ export async function loadFonts() {
   try { await Promise.all(['500', '600', '700'].map(w => document.fonts.load(`${w} 40px ${FONT}`))); } catch {}
 }
 
+/** turn the camera picture by 0, 90, 180 or 270 degrees clockwise (set by the Pro page; the free page keeps 0) */
+export const camera = { rot: 0 };
+let rotCanvas = null;
+function rotated(v) {
+  const w = v.videoWidth || v.width, h = v.videoHeight || v.height, side = camera.rot % 180 !== 0;
+  if (!rotCanvas) rotCanvas = document.createElement('canvas');
+  const W = side ? h : w, H = side ? w : h;
+  if (rotCanvas.width !== W || rotCanvas.height !== H) { rotCanvas.width = W; rotCanvas.height = H; }
+  const g = rotCanvas.getContext('2d');
+  g.setTransform(1, 0, 0, 1, 0, 0); g.translate(W / 2, H / 2); g.rotate((camera.rot * Math.PI) / 180);
+  g.drawImage(v, -w / 2, -h / 2, w, h);
+  return rotCanvas;
+}
+
 /** part of the camera picture to use; 'zoom' trims the stamp strip off the bottom (and the sides, keeping the shape) */
 export function sourceCrop(w, h, stampMode, box) {
+  if (camera.rot % 180 !== 0) [w, h] = [h, w];
   if (stampMode !== 'zoom') return [0, 0, w, h];
   const keep = Math.max(0.8, Math.min(1, box[1] - 0.005));
   const ch = Math.floor((h * keep) / 2) * 2, cw = Math.floor((w * keep) / 2) * 2;
@@ -85,8 +100,13 @@ function heart(g, cx, cy, s, fill) {
 // (A tiny canvas upscaled with imageSmoothingQuality 'high' cost ~20 ms a frame; this is ~3 ms.)
 let bgMid = null;
 export function drawCamera(g, v, L, crop) {
+  if (camera.rot) v = rotated(v);
   const [cx, cy, cw, ch] = crop, { W, H } = L;
-  if (L.kind === 'landscape') { g.drawImage(v, cx, cy, cw, ch, 0, 0, W, H); return; }
+  if (L.kind === 'landscape') {
+    // a turned picture fills the 16:9 frame without stretching (cut top and bottom)
+    if (camera.rot && ch * W > cw * H) { const h2 = (cw * H) / W; g.drawImage(v, cx, cy + (ch - h2) / 2, cw, h2, 0, 0, W, H); return; }
+    g.drawImage(v, cx, cy, cw, ch, 0, 0, W, H); return;
+  }
   if (L.kind === 'vertical-crop') {
     const w = (ch * W) / H, x = cx + (cw - w) / 2;
     g.drawImage(v, x, cy, w, ch, 0, 0, W, H); return;
