@@ -77,7 +77,7 @@ export function proPreset(sport, has) {
 }
 
 /** Pro default (the phone app's): Twin arcs at the bottom, sport's usual numbers, map and climb profile on */
-export const DEFAULT_PREFS = { look: 'arcs', place: 'bottom', show: {}, gauges: {}, map: true, mapLook: 'auto', profile: true };
+export const DEFAULT_PREFS = { look: 'arcs', place: 'bottom', show: {}, gauges: {}, map: true, mapLook: 'auto', profile: true, graph: false };
 export const shows = (p, f, preset) => p.show[f] ?? (preset.big.includes(f) || preset.small.includes(f));
 
 /** the ride's style with these choices applied: at most 2 big and 4 small numbers, only numbers the ride has */
@@ -87,7 +87,7 @@ export function applyPrefs(p, preset, has) {
   for (const [f] of FIELDS) if (p.show[f] === true && on(f) && !big.includes(f) && !small.includes(f)) small.push(f);
   if (!big.length && small.length) big.push(small.shift());
   return { ...preset, big: big.slice(0, 2), small: [...big.slice(2), ...small].slice(0, 4), map: p.map, profile: p.profile,
-    gauge: p.look, place: p.place, gauges: p.gauges, mapLook: p.mapLook, riderKg: 76 };
+    gauge: p.look, place: p.place, graph: !!p.graph, gauges: p.gauges, mapLook: p.mapLook, riderKg: 76 };
 }
 
 export const gaugeFor = (style, f, big) => style.gauge === 'custom' ? (style.gauges[f] || (big ? 'dial' : 'pill'))
@@ -390,9 +390,9 @@ export class ProOverlay {
 
   // ---------- Glass cards ----------
   paintCards(v) {
-    const { w, h } = this, d = this.dd, fields = this.fields;
-    this.shade(0.35);
-    const m = 4.5 * d, gap = 2.2 * d, panelW = h > w ? w - 2 * m : Math.min(w * 0.55, 100 * d);
+    const { w, h } = this, d = this.dd * 0.7, fields = this.fields; // smaller than the phone app's (Prof, 19 Dec 2026)
+    this.shade(0.3);
+    const m = 4.5 * d, gap = 2.2 * d, panelW = h > w ? Math.min(w - 2 * m, 92 * d) : Math.min(w * 0.42, 100 * d);
     const card = (x, y, cw, ch) => { this.rrect(x, y, cw, ch, 2.6 * d, 'rgba(32,32,32,.63)'); this.rrect(x, y, cw, ch, 2.6 * d, 'rgba(255,255,255,.13)', 0.15 * d); };
     let bottom = h - 3 * d;
     const small = fields.slice(2, 6);
@@ -435,7 +435,7 @@ export class ProOverlay {
 
   // ---------- Bold sport ----------
   paintBold(v) {
-    const { w, h, g } = this, d = this.dd, fields = this.fields;
+    const { w, h, g } = this, d = this.dd * 0.75, fields = this.fields; // smaller than the phone app's (Prof, 19 Dec 2026)
     this.shade(0.35);
     const bandH = 30 * d, bandTop = h - 9 * d - bandH;
     const gr = g.createLinearGradient(0, 0, w, 0);
@@ -568,7 +568,7 @@ export class ProOverlay {
     const up = this.lay(un || F[f].short, radius * 0.17, WHITE, 600); up.paint(cx - up.width / 2, cy + radius * 0.3);
   }
   paintCockpit(v) {
-    const { w, h } = this, d = this.dd, fields = this.fields;
+    const { w, h } = this, d = this.dd * 0.75, fields = this.fields; // smaller than the phone app's (Prof, 19 Dec 2026)
     this.shade(0.4);
     const big = h > w ? 30 * d : 27 * d, cx = w / 2, cy = h - 7 * d - big;
     this.circle(cx, cy, big, 'rgba(26,26,26,.67)');
@@ -608,7 +608,7 @@ export class ProOverlay {
     const m = 4.5 * d, has = f => fields.includes(f);
     const gf = has('power') ? 'power' : has('hr') ? 'hr' : has('speed') || has('pace') ? 'speed' : null;
     let topEnd = h * 0.04;
-    if (gf) {
+    if (gf && this.style.graph) { // the live graph is an optional extra, off by default (Prof, 19 Dec 2026)
       const gw = Math.min(80 * d, w - 2 * m - (h > w ? 0 : 50 * d)), gx = (w - gw) / 2, gy = h * (h > w ? 0.1 : 0.05), gh = 15 * d;
       this.rrect(gx, gy, gw, gh, 2 * d, 'rgba(32,32,32,.4)');
       this.lay(`${this.first(gf)} · LAST 2 MIN`, 1.8 * d, WHITE, 600, { spacing: 0.25 * d }).paint(gx + 2.2 * d, gy + 2 * d);
@@ -661,9 +661,10 @@ export class ProOverlay {
     if (this.style.map && gap > 8 * u) { const m = Math.min(gap, 22 * u, d * 0.8); this.map((w - m) / 2, h - margin - m, m, m, v.index, u); }
     let y = h * (h > w ? 0.1 : 0.13);
     const k = h > w ? 1 : 0.7;
-    g.save(); g.translate(w / 2, y); g.scale(k, k); g.translate(-w / 2, -y);
+    // the top block sits on the left (Prof, 19 Dec 2026)
+    g.save(); g.translate(margin, y); g.scale(k, k); g.translate(-margin, -y);
     if (bar) {
-      const bw = Math.min(w - 2 * margin, 70 * u), x0 = (w - bw) / 2;
+      const bw = Math.min(w - 2 * margin, 70 * u), x0 = margin;
       let hi = 0; for (const p of this.d.power) if (fin(p)) hi = Math.max(hi, p);
       hi = Math.max(100, Math.ceil(hi / 50) * 50);
       const small = 2.2 * u;
@@ -729,7 +730,10 @@ export class ProOverlay {
 
   // ---------- tiled looks: Classic on a side, Dial, Minimal, Your gauges ----------
   paintTiles(v) {
-    const { w, h, g } = this, u = this.unit, s = this.style;
+    const { w, h, g } = this, s = this.style;
+    // Dial and Minimal on a 9:16 frame: bigger numbers, wrapped into rows (Prof, 19 Dec 2026)
+    const rows = h > w && s.place === 'bottom' && (s.gauge === 'dial' || s.gauge === 'minimal');
+    const u = this.unit * (rows ? 1.7 : 1);
     const fields = [...s.big, ...s.small.slice(0, 4)], side = s.place !== 'bottom';
     const nums = fields.map((f, i) => this.fieldTile(f, v, u, i < s.big.length));
     if (side && w > h) {
@@ -745,6 +749,7 @@ export class ProOverlay {
     if (s.map) tiles.push({ w: 15 * u, h: 15 * u, draw: (x, y) => this.map(x, y, 15 * u, 15 * u, v.index, u) });
     if (!tiles.length) return;
     const gap = 1.5 * u, margin = 2.5 * u;
+    if (rows) return this.tileRows(tiles, gap, this.unit * 2.5);
     const along = tiles.reduce((t, x) => t + (side ? x.h : x.w), 0) + gap * (tiles.length - 1);
     const across = tiles.reduce((t, x) => Math.max(t, side ? x.w : x.h), 0);
     const room = side ? h - 2 * margin - h * 0.1 : w - 2 * margin, k = Math.min(1, room / along);
@@ -760,6 +765,29 @@ export class ProOverlay {
       else { t.draw(s.place === 'left' ? 0 : -t.w, -pos - t.h); pos += t.h + gap; }
     }
     g.restore();
+  }
+
+  /** tiles in rows along the bottom, as many per row as fit, the last row at the bottom */
+  tileRows(tiles, gap, margin) {
+    const { w, h, g } = this, room = w - 2 * margin, list = [];
+    let row = [], rw = 0;
+    for (const t of tiles) {
+      if (row.length && rw + gap + t.w > room) { list.push(row); row = []; rw = 0; }
+      rw += (row.length ? gap : 0) + t.w; row.push(t);
+    }
+    if (row.length) list.push(row);
+    const heights = list.map(r => Math.max(...r.map(t => t.h))), total = heights.reduce((a, b) => a + b, 0) + gap * (list.length - 1);
+    const sz = (total + 2 * margin) * 1.4, gr = g.createLinearGradient(0, h - sz, 0, h);
+    gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,.53)'); g.fillStyle = gr; g.fillRect(0, h - sz, w, sz);
+    let y = h - margin - total;
+    list.forEach((r, i) => {
+      const k = Math.min(1, room / r.reduce((a, t, j) => a + t.w + (j ? gap : 0), 0));
+      g.save(); g.translate(margin, y); g.scale(k, k);
+      let x = 0;
+      for (const t of r) { t.draw(x, heights[i] - t.h); x += t.w + gap; }
+      g.restore();
+      y += heights[i] + gap;
+    });
   }
 
   fieldTile(f, v, u, big) {
