@@ -11,19 +11,65 @@
   </script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Reelmetry | Baris Celik</title>
-<meta name="description" content="Turn action-camera footage and a GPX, TCX or FIT activity file (cycling, running, walking, skiing) into a video with a live data overlay: heart rate, speed or pace, distance and elevation. Runs in your browser; videos never leave your device.">
+<title>Reelmetry: ride video with GPS, heart rate and speed overlay | Free web app</title>
+<meta name="description" content="Reelmetry turns your bike ride video and a GPX, TCX or FIT file (Strava, Garmin, Wahoo) into a highlight reel with live stats on top: speed, heart rate, distance and elevation. Free in your browser; Android app coming soon on Google Play.">
   <link rel="icon" href="img/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="img/icon-180.png">
   <link rel="canonical" href="https://bariscelik77.github.io/Quality/views/Cycling/ridevideo/index.html">
+  <meta name="robots" content="index, follow, max-image-preview:large">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Reelmetry | Baris Celik">
-  <meta property="og:description" content="Turn action-camera footage and a GPX, TCX or FIT activity file (cycling, running, walking, skiing) into a video with a live data overlay: heart rate, speed or pace, distance and elevation. Runs in your browser; videos never leave your device.">
+  <meta property="og:site_name" content="Reelmetry">
+  <meta property="og:title" content="Reelmetry: ride video with GPS, heart rate and speed overlay | Free web app">
+  <meta property="og:description" content="Reelmetry turns your bike ride video and a GPX, TCX or FIT file (Strava, Garmin, Wahoo) into a highlight reel with live stats on top: speed, heart rate, distance and elevation. Free in your browser; Android app coming soon on Google Play.">
   <meta property="og:url" content="https://bariscelik77.github.io/Quality/views/Cycling/ridevideo/index.html">
   <meta property="og:image" content="https://bariscelik77.github.io/Quality/assets/images/og-preview.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
+  <meta property="og:image:alt" content="Reelmetry: ride video with a live data overlay">
+  <!-- Structured data for Google. When the app is live on Google Play, add "installUrl" and "sameAs" with the Play link to the MobileApplication entry. -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "@id": "https://bariscelik77.github.io/Quality/views/Cycling/ridevideo/#webapp",
+        "name": "Reelmetry",
+        "alternateName": "Reelmetry web app",
+        "url": "https://bariscelik77.github.io/Quality/views/Cycling/ridevideo/index.html",
+        "description": "Free browser app that syncs a ride video with a GPX, TCX or FIT activity file and makes a short highlight reel with speed, heart rate, distance and elevation on top. Videos stay on your device.",
+        "applicationCategory": "MultimediaApplication",
+        "applicationSubCategory": "Sports video editor",
+        "operatingSystem": "Windows, macOS, Linux (Chrome or Edge)",
+        "browserRequirements": "Requires Chrome or Edge on a laptop or desktop",
+        "image": "https://bariscelik77.github.io/Quality/views/Cycling/ridevideo/img/icon-512.png",
+        "featureList": ["GPX, TCX and FIT activity files", "Automatic video and data sync", "Speed or pace, heart rate, distance and elevation overlay", "16:9 and 9:16 highlight reels", "Video-only mode without an activity file"],
+        "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
+        "author": {"@id": "https://bariscelik77.github.io/Quality/#person"}
+      },
+      {
+        "@type": "MobileApplication",
+        "@id": "https://bariscelik77.github.io/Quality/views/Cycling/ridevideo/#android",
+        "name": "Reelmetry",
+        "identifier": "com.reelmetry.app",
+        "url": "https://bariscelik77.github.io/Quality/views/Cycling/ridevideo/index.html",
+        "description": "Android app that turns ride video plus GPS and telemetry data into short highlight reels with stats on top. Free, with an optional Pro upgrade for longer reels, route map, climb profile, music and more. Coming soon on Google Play.",
+        "applicationCategory": "MultimediaApplication",
+        "operatingSystem": "Android",
+        "image": "https://bariscelik77.github.io/Quality/views/Cycling/ridevideo/img/icon-512.png",
+        "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD", "description": "Free, with optional Reelmetry Pro"},
+        "author": {"@id": "https://bariscelik77.github.io/Quality/#person"}
+      },
+      {
+        "@type": "Person",
+        "@id": "https://bariscelik77.github.io/Quality/#person",
+        "name": "Baris Celik",
+        "url": "https://bariscelik77.github.io/Quality/"
+      }
+    ]
+  }
+  </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Barlow:wght@500;600;700&display=swap" rel="stylesheet">
@@ -298,14 +344,14 @@
       <span id="playTxt" data-i18n="playSoon">Coming soon on Google Play</span></a>
   </div>
 </div>
-<div class="updated" data-i18n="updated">Last updated: 19 Dec 2026</div>
+<div class="updated" data-i18n="updated">Last updated: 20 Dec 2026</div>
 <style>.updated { position: fixed; right: 12px; bottom: 10px; z-index: 40; font: 600 12px/1.2 Inter, system-ui, sans-serif; color: #5b6b66; background: rgba(255,255,255,.88); border: 1px solid rgba(0,0,0,.08); border-radius: 999px; padding: 5px 10px; pointer-events: none; box-shadow: 0 1px 3px rgba(0,0,0,.08); }</style>
 <video id="srcVideo" playsinline preload="auto" hidden></video>
 
 <script>
 window.I18N_TR = {
-  __title: 'Reelmetry | Baris Celik',
-  updated: 'Son güncelleme: 19 Aralık 2026',
+  __title: 'Reelmetry: GPS, nabız ve hız verili sürüş videosu | Ücretsiz web uygulaması',
+  updated: 'Son güncelleme: 20 Aralık 2026',
   pcLead: 'Ücretsiz sürümdeki her şey, artı:',
   pc1: '11 veri katmanı görünümü: ikiz yaylar, kokpit kadranı, cam kartlar, yayın ve daha fazlası',
   pc2: 'Videoda rota haritası, tırmanış profili, güç, kadans ve nabız bölgeleri',
