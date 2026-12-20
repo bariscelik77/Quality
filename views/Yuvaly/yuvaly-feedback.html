@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-6EPTBF73PJ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-6EPTBF73PJ');
+</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yuvaly feedback</title>
+<meta name="description" content="Send an idea or a problem about the Yuvaly family calendar app.">
+<link rel="icon" href="img/icon.png" type="image/png">
+<link rel="canonical" href="https://bariscelik77.github.io/Quality/views/Yuvaly/yuvaly-feedback.html">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+  :root { --blue:#3B82F6; --orange:#F97316; --ink:#1F2937; --cream:#FFF8F1; --sky:#DCEBFF; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family:Nunito, system-ui, sans-serif; color:var(--ink);
+         background:linear-gradient(var(--sky), var(--cream) 260px) no-repeat, var(--cream); }
+  main { max-width:560px; margin:0 auto; padding:24px 16px 64px; }
+  .top { display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; gap:12px; }
+  .top a { font-weight:700; text-decoration:none; }
+  .lang-sw { display:inline-flex; border:1px solid rgba(0,0,0,.15); border-radius:10px; overflow:hidden; }
+  .lang-sw button { font:inherit; font-size:13px; font-weight:800; border:0; background:#fff; color:#6B7280; padding:5px 10px; cursor:pointer; }
+  .lang-sw button[aria-pressed="true"] { background:var(--ink); color:#fff; }
+  h1 { color:var(--blue); font-weight:800; font-size:2.2rem; margin:0 0 4px; display:flex; align-items:center; gap:10px; }
+  h1 img { width:44px; height:44px; border-radius:12px; }
+  p.lead { margin:0 0 24px; font-size:1.05rem; }
+  .card { background:#fff; border-radius:20px; padding:24px; border:1px solid rgba(0,0,0,.06); }
+  label { display:block; font-weight:700; margin:16px 0 6px; }
+  label:first-child { margin-top:0; }
+  select, textarea, input { width:100%; font:inherit; padding:12px 14px; border-radius:14px;
+         border:1px solid rgba(0,0,0,.15); background:#fff; color:inherit; }
+  textarea { min-height:140px; resize:vertical; }
+  .stars { display:flex; gap:6px; }
+  .stars button { font-size:1.8rem; background:none; border:0; cursor:pointer; color:#D1D5DB; padding:0; }
+  .stars button.on { color:var(--orange); }
+  button.send { margin-top:22px; width:100%; padding:14px; border:0; border-radius:999px;
+         background:var(--orange); color:#fff; font:inherit; font-weight:800; font-size:1.05rem; cursor:pointer; }
+  .small { font-size:.9rem; color:#6B7280; margin-top:16px; }
+  a { color:#1D4ED8; }
+  a:focus-visible, button:focus-visible, select:focus-visible, textarea:focus-visible, input:focus-visible { outline:3px solid var(--blue); outline-offset:2px; }
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <a href="yuvaly.html" data-t="back">← Yuvaly</a>
+    <div class="lang-sw" role="group" aria-label="Language">
+      <button type="button" data-l="en" aria-pressed="true">EN</button>
+      <button type="button" data-l="tr" aria-pressed="false">TR</button>
+    </div>
+  </div>
+  <h1><img src="img/icon.png" alt="" width="44" height="44">Yuvaly</h1>
+  <p class="lead" data-t="lead">Tell us your idea or a problem. We read every message.</p>
+  <form class="card" id="f">
+    <label for="type" data-t="typeL">Type</label>
+    <select id="type">
+      <option value="Idea" data-t="o1">Idea</option><option value="Problem" data-t="o2">Problem</option><option value="Other" data-t="o3">Other</option>
+    </select>
+    <label data-t="rateL">Rating</label>
+    <div class="stars" id="stars"></div>
+    <label for="msg" data-t="msgL">Message</label>
+    <textarea id="msg" required placeholder="Write here…" data-tp="msgP"></textarea>
+    <label for="phone" data-t="phoneL">Phone model (optional, helps with problems)</label>
+    <input id="phone" placeholder="e.g. Samsung Galaxy A54" data-tp="phoneP">
+    <button class="send" type="submit" data-t="send">Send feedback</button>
+    <p class="small"><span data-t="note">This opens your email app with the message ready to send to</span>
+      <a href="mailto:bariscelik.apps@gmail.com">bariscelik.apps@gmail.com</a>.</p>
+  </form>
+</main>
+<script>
+  var T = {
+    en: { back: '← Yuvaly', lead: 'Tell us your idea or a problem. We read every message.', typeL: 'Type', o1: 'Idea', o2: 'Problem', o3: 'Other',
+          rateL: 'Rating', msgL: 'Message', msgP: 'Write here…', phoneL: 'Phone model (optional, helps with problems)', phoneP: 'e.g. Samsung Galaxy A54',
+          send: 'Send feedback', note: 'This opens your email app with the message ready to send to', stars: ' stars', title: 'Yuvaly feedback' },
+    tr: { back: '← Yuvaly', lead: 'Fikrinizi veya sorununuzu bize yazın. Her mesajı okuyoruz.', typeL: 'Tür', o1: 'Fikir', o2: 'Sorun', o3: 'Diğer',
+          rateL: 'Puan', msgL: 'Mesaj', msgP: 'Buraya yazın…', phoneL: 'Telefon modeli (isteğe bağlı, sorunlarda yardımcı olur)', phoneP: 'örn. Samsung Galaxy A54',
+          send: 'Geri bildirim gönder', note: 'Bu, mesajı gönderilmeye hazır şekilde e-posta uygulamanızda açar. Alıcı:', stars: ' yıldız', title: 'Yuvaly geri bildirim' }
+  };
+  var lang = '';
+  try { lang = localStorage.getItem('lang') || ''; } catch (e) {}
+  if (lang !== 'en' && lang !== 'tr') lang = /^tr\b/i.test(navigator.language || '') ? 'tr' : 'en';
+
+  var rating = 0;
+  var stars = document.getElementById('stars');
+  for (var i = 1; i <= 5; i++) (function (i) {
+    var b = document.createElement('button');
+    b.type = 'button'; b.textContent = '★';
+    b.onclick = function () { rating = i; [].forEach.call(stars.children, function (s, j) { s.classList.toggle('on', j < i); }); };
+    stars.appendChild(b);
+  })(i);
+
+  function apply(l) {
+    lang = l; var t = T[l];
+    document.documentElement.lang = l; document.title = t.title;
+    [].forEach.call(document.querySelectorAll('[data-t]'), function (n) { n.textContent = t[n.getAttribute('data-t')]; });
+    [].forEach.call(document.querySelectorAll('[data-tp]'), function (n) { n.placeholder = t[n.getAttribute('data-tp')]; });
+    [].forEach.call(stars.children, function (b, j) { b.setAttribute('aria-label', (j + 1) + t.stars); });
+    [].forEach.call(document.querySelectorAll('.lang-sw button'), function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-l') === l ? 'true' : 'false'); });
+    try { localStorage.setItem('lang', l); } catch (e) {}
+  }
+  [].forEach.call(document.querySelectorAll('.lang-sw button'), function (b) { b.onclick = function () { apply(b.getAttribute('data-l')); }; });
+  apply(lang);
+
+  document.getElementById('f').onsubmit = function (e) {
+    e.preventDefault();
+    var type = document.getElementById('type').value;
+    var phone = document.getElementById('phone').value;
+    var body = document.getElementById('msg').value + '\n\n---\nType: ' + type +
+      (rating ? '\nRating: ' + rating + '/5' : '') +
+      (phone ? '\nPhone: ' + phone : '') +
+      '\nLanguage: ' + lang + '\nSent from: website';
+    if (window.gtag) gtag('event', 'yuvaly_feedback', { feedback_type: type });
+    location.href = 'mailto:bariscelik.apps@gmail.com?subject=' +
+      encodeURIComponent('Yuvaly feedback (website) – ' + type) + '&body=' + encodeURIComponent(body);
+  };
+</script>
+</body>
+</html>
