@@ -113,6 +113,8 @@
         <label><span data-i18n="tz">Camera time zone (UTC ±h)</span> <input type="number" id="tzIn" step="0.5" min="-12" max="14" style="width:80px"></label>
       </div>
       <p class="fine" data-i18n="syncHow">Start times come from each video file. If a clip is off, type its start time, or shift everything below until the numbers match the picture.</p>
+      <details class="sync-more">
+      <summary data-i18n="syncMore">Numbers don't match the picture? Adjust the sync</summary>
       <div class="row">
         <label><span data-i18n="shiftMin">Shift (minutes)</span> <input type="number" id="offMin" step="1" value="0" style="width:80px"></label>
         <b id="offLbl">+0.0 s</b>
@@ -123,6 +125,7 @@
         <button class="btn small" id="stampBtn" type="button" data-i18n="stampBtn">Read the date printed on the video</button>
         <span class="fine" data-i18n="stampNote">For cameras that print the date and time in the corner</span>
       </div>
+      </details>
     </div>
 
     <div class="card" id="outCard" hidden>
@@ -141,10 +144,16 @@
               <select id="paceSel">
                 <option value="snappy" data-i18n="pS">Fast mix: 0.5 / 0.75 / 1 s</option>
                 <option value="calm" data-i18n="pC">Calmer mix: 1 / 1.5 / 2 s</option>
+                <option value="f05" data-i18n="pF05">All 0.5 s</option>
+                <option value="f075" data-i18n="pF075">All 0.75 s</option>
+                <option value="f1" data-i18n="pF1">All 1 s</option>
+                <option value="f15" data-i18n="pF15">All 1.5 s</option>
+                <option value="f2" data-i18n="pF2">All 2 s</option>
               </select></label>
             <label><span data-i18n="trans">Transitions</span>
               <select id="transSel">
-                <option value="mixed" data-i18n="trM">Mixed</option>
+                <option value="none" data-i18n="trN">No transitions</option>
+                <option value="mixed" data-i18n="trM">A few, only where they fit</option>
                 <option value="fade" data-i18n="trF">Quick fade</option>
                 <option value="flash" data-i18n="trL">Flash</option>
                 <option value="zoom" data-i18n="trZ">Zoom punch</option>
@@ -304,7 +313,9 @@ window.I18N_TR = {
   mA: 'Otomatik kurgu', noData: 'Etkinlik dosyası yok, bu yüzden videoda rakam görünmez. Verileri eklemek için istediğiniz zaman GPX, TCX veya FIT dosyası ekleyin.',
   autoHow: 'Uygulama anları seçer, kısa keser ve geçiş, zoom ve sarsıntı ekler: hızlı, Instagram tarzı bir reel. Ses bölümünden müzik ekleyin, kesmeler müziğin ritmine oturur.',
   pace: 'Klip uzunlukları', pS: 'Hızlı karışım: 0,5 / 0,75 / 1 sn', pC: 'Daha sakin: 1 / 1,5 / 2 sn',
-  trans: 'Geçişler', trM: 'Karışık', trF: 'Hızlı geçiş', trL: 'Flaş', trZ: 'Zoom vuruşu', trW: 'Hızlı kaydırma', trC: 'Düz kesme',
+  trans: 'Geçişler', trN: 'Geçiş yok', trM: 'Az, yalnızca yerinde',
+  pF05: 'Hepsi 0,5 sn', pF075: 'Hepsi 0,75 sn', pF1: 'Hepsi 1 sn', pF15: 'Hepsi 1,5 sn', pF2: 'Hepsi 2 sn',
+  syncMore: 'Rakamlar görüntüyle uyuşmuyor mu? Senkronizasyonu ayarlayın', trF: 'Hızlı geçiş', trL: 'Flaş', trZ: 'Zoom vuruşu', trW: 'Hızlı kaydırma', trC: 'Düz kesme',
   fxZ: 'Yakınlaş ve uzaklaş', fxS: 'Hareketli anlarda sarsıntı', ord: 'Zaman sırasını koru', labs: 'An etiketleri (ör. “En yüksek hız”)',
   reroll: 'Kurguyu karıştır', addM: '+ oynatma noktasındaki anı ekle', hlTip: 'Görmek için bir klibe tıklayın. ✕ çıkarır, ↻ başka bir anla değiştirir.',
   ovH: 'Veri katmanı', showD: 'Etkinlik verilerini videoda göster', ovSize: 'Boyut',
