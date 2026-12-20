@@ -16,7 +16,7 @@
   var TR = window.I18N_TR || {};
   var NAV = {
     'Home': 'Ana Sayfa', 'Timeline': 'Zaman Çizelgesi', 'Dashboards': 'Gösterge Panelleri', 'Tools': 'Araçlar',
-    'Knowledge': 'Bilgi Bankası', 'Cycling': 'Bisiklet', 'All guides': 'Tüm rehberler'
+    'Knowledge': 'Bilgi Bankası', 'Cycling': 'Bisiklet', 'My Apps': 'Uygulamalarım', 'All guides': 'Tüm rehberler'
   };
   var lang = '';
   try { lang = localStorage.getItem(KEY) || ''; } catch (e) {}
