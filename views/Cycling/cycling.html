@@ -85,6 +85,16 @@
     .btn-ride:hover { background: #ff7a3c; }
     .btn-line { border-color: #3a4c47; color: #e9f0ee; }
     .btn-line:hover { border-color: #e9f0ee; }
+    .btn[aria-disabled="true"] { opacity: .55; cursor: default; pointer-events: none; }
+
+    /* closed testing box */
+    .beta { background: var(--night); color: #e9f0ee; border-radius: 22px; padding: 40px; display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 32px; align-items: center; }
+    .beta h2 { color: #fff; font-size: clamp(26px, 3.4vw, 34px); line-height: 1.2; margin: 0 0 12px; font-weight: 800; }
+    .beta p { color: #b7c6c1; margin: 0 0 12px; }
+    .beta ol { margin: 0; padding-left: 20px; color: #b7c6c1; }
+    .beta ol li { margin: 4px 0; }
+    .beta .note { font-size: 14px; color: #8fa39d; margin: 14px 0 0; }
+    @media (max-width: 800px) { .beta { grid-template-columns: minmax(0, 1fr); padding: 28px 22px; } }
     @media (max-width: 900px) { .hero .wrap { grid-template-columns: minmax(0, 1fr); gap: 40px; } .hero { padding: 44px 0 52px; } }
 
     /* mock video frame */
@@ -221,7 +231,7 @@
       <a href="../Dashboards/dashboards.html" class="hide-sm">Dashboards</a>
       <a href="../Tools/tools.html" class="hide-sm">Tools</a>
       <a href="../Knowledge/knowledge.html">Knowledge</a>
-      <a href="cycling.html" class="active" aria-current="page">Cycling</a>
+      <a href="../../index.html#apps" data-apps-menu class="active">My Apps</a>
     </nav>
   </div>
 </header>
@@ -239,6 +249,7 @@
           <a class="btn btn-ride" href="ridevideo/"><svg class="ic" style="width:18px;height:18px"><use href="#i-video"/></svg><span data-i18n="b3">Try Reelmetry free</span></a>
           <a class="btn btn-line" href="#reelmetry" data-i18n="b2">What it does</a>
           <a class="btn btn-line" href="#rides" data-i18n="b1">Watch my rides</a>
+          <a class="btn btn-line" id="playBtn" href="#beta" aria-disabled="true" data-i18n="b4">Google Play: coming soon</a>
         </div>
       </div>
 
@@ -353,6 +364,35 @@
     </div>
   </section>
 
+  <!-- ================= CLOSED TESTING ================= -->
+  <section class="block" id="beta" style="padding-top:0">
+    <div class="wrap">
+      <div class="beta">
+        <div>
+          <h2 data-i18n="bt_h">Help us test Reelmetry on Android</h2>
+          <p data-i18n="bt_p">The Reelmetry Android app is in closed testing on Google Play. Testers are welcome: send us an email and we'll add you.</p>
+          <ol data-lang="en">
+            <li>Email us from the Google account you use on Google Play.</li>
+            <li>We add you to the testers list and send you the Play link.</li>
+            <li>Install Reelmetry, make a video from your next ride and tell us what you think.</li>
+          </ol>
+          <ol data-lang="tr" hidden lang="tr">
+            <li>Google Play'de kullandığınız Google hesabından bize e-posta gönderin.</li>
+            <li>Sizi test kullanıcıları listesine ekleyip Play bağlantısını gönderelim.</li>
+            <li>Reelmetry'yi kurun, bir sonraki sürüşünüzden video yapın ve ne düşündüğünüzü bize yazın.</li>
+          </ol>
+        </div>
+        <div>
+          <div class="btns">
+            <a class="btn btn-ride" id="testerBtn" href="mailto:bariscelik.apps@gmail.com?subject=Reelmetry%20tester" data-i18n="bt_b">Email to join the test</a>
+            <a class="btn btn-line" href="#beta" aria-disabled="true" data-i18n="b4">Google Play: coming soon</a>
+          </div>
+          <p class="note" data-i18n="bt_n">bariscelik.apps@gmail.com · Android only for now. The Google Play link goes here when the app is public.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- ================= VIDEOS ================= -->
   <section class="block" id="rides">
     <div class="wrap">
@@ -385,6 +425,9 @@ window.I18N_TR = {
   kicker: 'Reelmetry',
   h1: 'Sürüşünüz, <em>ekranda rakamlarla</em>',
   lede: 'Reelmetry, aksiyon kamerası görüntülerinizi ve Strava sürüş dosyanızı canlı veri katmanlı bir videoya dönüştürür: nabız, hız, mesafe ve yükseklik, görüntüyle otomatik olarak senkronize. Tarayıcınızda ücretsiz; videolarınız bilgisayarınızdan hiç çıkmaz.',
+  b4: 'Google Play: yakında',
+  bt_h: 'Reelmetry’yi Android’de test etmemize yardım edin', bt_p: 'Reelmetry Android uygulaması Google Play’de kapalı testte. Test kullanıcılarına kapımız açık: bize e-posta gönderin, sizi ekleyelim.',
+  bt_b: 'Teste katılmak için e-posta gönderin', bt_n: 'bariscelik.apps@gmail.com · Şimdilik yalnızca Android. Uygulama herkese açıldığında Google Play bağlantısı buraya eklenecek.',
   b1: 'Sürüşlerimi izle', b2: 'Ne yapıyor', b3: 'Reelmetry’yi ücretsiz deneyin',
   shape: 'Video formatı', sh1: 'YouTube 16:9', sh2: 'Instagram Reel 9:16',
   note: 'Uydurma sürüş verisiyle canlı bir taslak. Ücretsiz web uygulaması nabız, hız, mesafe ve yüksekliği gösterir; rota haritası, tırmanış profili ve eğim Android’de Reelmetry Pro ile gelir.',
@@ -393,6 +436,7 @@ window.I18N_TR = {
 };
 </script>
 <script src="../../assets/js/lang.js"></script>
+<script src="../../assets/js/apps-menu.js"></script>
 <script>
 /* =====================================================================
    YOUR VIDEOS: paste YouTube links here, newest first.
@@ -414,6 +458,9 @@ var CHANNEL_URL = 'https://www.youtube.com/@bariscelik77';
 (function () {
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var L = I18N.L;
+  var tester = document.getElementById('testerBtn');
+  function testerHref() { tester.href = 'mailto:bariscelik.apps@gmail.com?subject=' + encodeURIComponent(L('Reelmetry tester', 'Reelmetry test kullanıcısı')); }
+  testerHref(); I18N.on(testerHref);
   var TYPE_TR = { 'Full ride': 'Tüm sürüş', 'Highlights': 'Özet' };
 
   /* ---------- video grid ---------- */
