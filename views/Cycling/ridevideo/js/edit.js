@@ -11,7 +11,8 @@ export function rng(seed) {
 }
 const pickW = (r, items) => { const tot = items.reduce((a, [, w]) => a + w, 0); let x = r() * tot; for (const [v, w] of items) if ((x -= w) <= 0) return v; return items[items.length - 1][0]; };
 
-export const PACES = { snappy: [0.5, 0.75, 1], calm: [1, 1.5, 2] };
+export const PACES = { snappy: [0.5, 0.75, 1], calm: [1, 1.5, 2], f05: [0.5], f075: [0.75], f1: [1], f15: [1.5], f2: [2] };
+const FIXED = p => /^f\d+$/.test(p); // every clip the same length (Olcay's ask, 20 Dec 2026)
 
 /**
  * Clip lengths adding up to at most `total` seconds.
@@ -20,7 +21,7 @@ export const PACES = { snappy: [0.5, 0.75, 1], calm: [1, 1.5, 2] };
  */
 export function cutLengths(total, pace, r, beats = null) {
   const out = [];
-  if (beats?.period > 0) {
+  if (beats?.period > 0 && !FIXED(pace)) {
     const [lo, hi] = pace === 'calm' ? [0.9, 2.2] : [0.4, 1.1], half = beats.period / 2;
     const unit = half >= 0.3 ? half : beats.period; // half beats, unless the music is very fast
     let ks = [];
@@ -78,10 +79,12 @@ export function spreadMoments(clips, durs, r) {
 /** gives each segment its transition in, zoom and shake */
 export function assignFx(seg, k, o, r, bar = false) {
   let tin;
-  if (o.transition && o.transition !== 'mixed') tin = o.transition;
-  else if (k === 0) tin = 'fade';
-  else if (bar) tin = pickW(r, [['flash', 2], ['zoom', 2], ['whip', 1.5], ['cut', 1]]);
-  else tin = pickW(r, [['cut', 4], ['fade', 1.5], ['flash', 1.2], ['zoom', 2], ['whip', 1.5]]);
+  if (o.transition === 'none') tin = 'cut';
+  else if (o.transition && o.transition !== 'mixed') tin = o.transition;
+  // "mixed": few transitions, only where they fit: on a strong beat or a big moment; plain cuts everywhere else
+  else if (bar && r() < 0.5) tin = pickW(r, [['flash', 2], ['zoom', 2], ['whip', 1.5]]);
+  else if (seg.hot && r() < 0.35) tin = pickW(r, [['zoom', 2], ['fade', 1]]);
+  else tin = 'cut';
   if (!TRANSITIONS.includes(tin)) tin = 'cut';
   const zoom = o.zoom && r() < 0.65 ? (r() < 0.55 ? 'in' : 'out') : null;
   const shake = !!o.shake && (seg.hot || bar || r() < 0.18);
