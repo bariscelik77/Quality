@@ -3,7 +3,7 @@
 import { loadRideFile, ACTIVITY_EXT } from './telemetry.js';
 import { SPORTS, detectSport, presetStyle } from './fields.js';
 import { drawStamp } from './brand.js';
-import { probe, findCandidates, readStampCandidate, resolveSync, applySync, STAMP_BOX, fmtNaive, parseNaive } from './sync.js';
+import { probe, findCandidates, readStampCandidate, resolveSync, applySync, fixEndTimes, STAMP_BOX, fmtNaive, parseNaive } from './sync.js';
 import { Overlay, makeLayout, sourceCrop, drawCamera, loadFonts, fmtTime, camera } from './overlay.js';
 import { findHighlights, fullSegments, clipOrder } from './highlights.js';
 import { autoEdit, spreadMoments, swapMoment, assignFx, rng } from './edit.js';
@@ -54,6 +54,7 @@ async function addFiles(files) {
     try { st.clips.push(await probe(f)); } catch (e) { toast(`${f.name}: ${e.message}`, 6000); }
   }
   for (const c of st.clips) if (!c.cands) await findCandidates(c);
+  fixEndTimes(st.clips); // phones that store when recording stopped (Samsung and most Android phones)
   autoSync();
   st.clips.sort((a, b) => (a.startUtc ?? 9e12) - (b.startUtc ?? 9e12));
   refreshFiles();

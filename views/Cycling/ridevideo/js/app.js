@@ -2,7 +2,7 @@
 import { loadRideFile, ACTIVITY_EXT } from './telemetry.js';
 import { SPORTS, detectSport, presetStyle } from './fields.js';
 import { drawStamp } from './brand.js';
-import { probe, findCandidates, readStampCandidate, resolveSync, applySync, STAMP_BOX, fmtNaive, parseNaive } from './sync.js';
+import { probe, findCandidates, readStampCandidate, resolveSync, applySync, fixEndTimes, STAMP_BOX, fmtNaive, parseNaive } from './sync.js';
 import { Overlay, makeLayout, sourceCrop, drawCamera, loadFonts, fmtTime } from './overlay.js';
 import { findHighlights, fullSegments, clipOrder } from './highlights.js';
 import { autoEdit, spreadMoments, swapMoment, assignFx, rng } from './edit.js';
@@ -10,6 +10,8 @@ import { FxComposer, FX_NAMES } from './fx.js';
 import { analyseBeats } from './beats.js';
 import { renderVideo, pickMime } from './render.js';
 import { encodeVideo, prepareTracks, canEncode } from './encode.js';
+import { scanClip, brightnessAt, isDarkFrame } from './picture.js';
+import { summaryData } from './summary.js';
 
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -48,7 +50,8 @@ const save = () => { try { localStorage.setItem('ridevideo', JSON.stringify(S));
 
 // ---------- state ----------
 const st = { clips: [], ride: null, rideFile: '', sport: 'cycling', tz: S.tz, offset: 0, cur: 0, overlay: null, layout: null, segs: [], music: null, rendering: null, busy: false,
-  seed: (Math.random() * 2 ** 31) | 0, beats: null, banned: [], fx: null, drag: null, hover: false };
+  seed: (Math.random() * 2 ** 31) | 0, beats: null, banned: [], fx: null, drag: null, hover: false,
+  picture: null, scan: null, darkSpots: new Map() }; // picture: Map clip → per-second liveliness (picture.js)
 /** activity data drawn on the video? (needs an activity file, and the user can turn it off) */
 const dataOn = () => !!st.ride && S.showData;
 const v = $('#srcVideo'), canvas = $('#preview'), ctx = canvas.getContext('2d');
@@ -72,10 +75,68 @@ async function addFiles(files) {
     try { st.clips.push(await probe(f)); } catch (e) { oops('One video could not be opened by this browser. Try an MP4 file.', 'Bir video bu tarayıcıda açılamadı. MP4 dosyası deneyin.', 'RM-201', e); }
   }
   for (const c of st.clips) if (!c.cands) await findCandidates(c);
+  fixEndTimes(st.clips); // phones that store when recording stopped (Samsung and most Android phones)
   autoSync();
   st.clips.sort((a, b) => (a.startUtc ?? 9e12) - (b.startUtc ?? 9e12));
   refreshFiles();
   showViewer();
+  if (vids.length) scanVideos();
+}
+
+// ---------- looking at the picture (movement, camera turns, zooms, dark parts) ----------
+/** looks at every video once (key frames), then picks the clips again with the picture mixed in */
+function scanVideos() {
+  st.scan?.abort();
+  const ac = new AbortController(), clips = [...st.clips], prog = $('#scanProg'), bar = prog.querySelector('.bar'), lbl = prog.querySelector('.lbl');
+  st.scan = ac; st.picture = null; st.darkSpots = new Map(); // clip numbers change when videos are added
+  const job = (async () => {
+    const out = new Map(), tot = clips.reduce((a, c) => a + c.duration, 0) || 1;
+    let done = 0;
+    prog.hidden = false; bar.style.width = '0';
+    for (const c of clips) {
+      if (ac.signal.aborted) return;
+      const show = f => { const p = Math.round(((done + f * c.duration) / tot) * 100); bar.style.width = `${p}%`;
+        lbl.textContent = L(`Looking at your videos… ${p}%`, `Videolarınıza bakılıyor… %${p}`); };
+      show(0);
+      const sc = await scanClip(c, { onStep: show, signal: ac.signal }).catch(e => { console.warn('[RM-302]', e); return null; });
+      if (sc) out.set(st.clips.indexOf(c), sc);
+      done += c.duration;
+    }
+    if (ac.signal.aborted) return;
+    prog.hidden = true;
+    st.picture = out.size ? out : null;
+    if (st.picture) refreshHighlights();
+  })();
+  job.finally(() => { if (st.scan === ac) { st.scan = null; prog.hidden = true; } });
+  ac.job = job;
+}
+
+/** the picture scores, plus any dark spots found by checking the picks (when the scan could not run) */
+function pictureMap() {
+  if (!st.darkSpots.size) return st.picture;
+  const m = new Map(st.picture || []);
+  for (const [ci, times] of st.darkSpots) {
+    const c = st.clips[ci], a = Float64Array.from(m.get(ci) || new Float64Array(Math.ceil(c.duration)).fill(NaN));
+    for (const t of times) for (let k = Math.max(0, Math.floor(t - 1.5)); k <= Math.min(a.length - 1, Math.ceil(t + 1.5)); k++) a[k] = -1;
+    m.set(ci, a);
+  }
+  return m;
+}
+
+/** without a picture scan: look at each picked clip and swap dark ones for another moment (Android app 0.9.19) */
+async function skipDark() {
+  let swapped = 0;
+  for (let round = 0; round < 3; round++) {
+    let found = 0;
+    for (const s of st.segs.filter(x => !x.off)) {
+      const mid = s.start + s.dur / 2, times = s.dur <= 1.5 ? [mid] : [s.start + 0.2, mid, s.start + s.dur - 0.2];
+      const b = await brightnessAt(st.clips[s.clip], times).catch(() => []);
+      b.forEach((x, k) => { if (x && isDarkFrame(x[0], x[1])) { found++; st.darkSpots.set(s.clip, [...(st.darkSpots.get(s.clip) || []), times[k]]); } });
+    }
+    if (!found) break;
+    swapped += found; refreshHighlights();
+  }
+  if (swapped) toast(L('Dark parts (covered lens, camera at the ground) were left out of the reel.', 'Karanlık kısımlar (kapalı lens, yere bakan kamera) reelden çıkarıldı.'), 5000);
 }
 
 // optional: read the date/time some cameras print in the corner of the picture
@@ -238,11 +299,11 @@ function refreshHighlights() {
   try {
     if (S.mode === 'auto') {
       st.segs = autoEdit({ ride: st.ride, clips: st.clips, sport: st.sport, total: len, pace: S.pace, transition: S.trans, zoom: S.fxZoom, shake: S.fxShake,
-        keepOrder: S.keepOrder, seed: st.seed, beats: st.music ? st.beats : null });
-    } else if (st.ride) st.segs = findHighlights(st.ride, st.clips, len, +S.hlClip, st.sport);
+        keepOrder: S.keepOrder, seed: st.seed, beats: st.music ? st.beats : null, picture: pictureMap() });
+    } else if (st.ride) st.segs = findHighlights(st.ride, st.clips, len, +S.hlClip, st.sport, { picture: pictureMap() });
     else {
       const n = Math.max(1, Math.floor(len / +S.hlClip + 1e-6));
-      st.segs = spreadMoments(st.clips, Array(n).fill(+S.hlClip), rng(st.seed));
+      st.segs = spreadMoments(st.clips, Array(n).fill(+S.hlClip), rng(st.seed), pictureMap());
     }
     if (!st.segs.length) throw new Error('too short');
     drawList();
@@ -329,6 +390,12 @@ function joinedNow() {
 async function doRender() {
   if (st.rendering) return;
   if (!window.MediaRecorder) return toast(L('This browser cannot record video. Use Chrome or Edge on a computer.', 'Bu tarayıcı video kaydedemiyor. Bilgisayarda Chrome veya Edge kullanın.'), 6000);
+  // the picture is still being looked at: wait for it, then check the picks for dark parts if it couldn't run
+  $('#renderBtn').disabled = true;
+  try {
+    if (st.scan) { toast(L('Finishing the look at your videos first…', 'Önce videolarınıza bakma işlemi bitiriliyor…')); await st.scan.job; }
+    if (!st.picture && st.segs.length) await skipDark();
+  } finally { $('#renderBtn').disabled = false; }
   let segs;
   segs = st.segs.filter(x => !x.off).map(x => ({ ...x, label: null })); // full-video output is Reelmetry Pro
   if (!segs?.length) return oops('Nothing to render: check the sync.', 'Oluşturulacak bir şey yok: senkronizasyonu kontrol edin.', 'RM-402');
@@ -356,6 +423,7 @@ async function doRender() {
       clips: st.clips, segments: segs, overlay: st.overlay, summary: s, stampMode: S.stamp, stampBox: STAMP_BOX,
       highlights: true, showTitle: false, brand: true, // title card and music are Reelmetry Pro; the logo is always on
       musicUrl: null, musicVol: 0, camVol: +S.camVol, writable, signal: ac.signal,
+      card: dataOn() ? summaryData(st.ride, L, st.tz) : null, // ride summary card at the end: always on in the free version
       layout: st.layout, title: $('#titleIn').value, date: titleDate(startSec),
       musicOffset: S.mode === 'auto' && st.beats?.offset ? st.beats.offset : 0,
     };

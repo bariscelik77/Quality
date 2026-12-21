@@ -40,8 +40,14 @@ function label(ride, a, b, p, cmax, sp) {
   return `${sp.pace ? 'Steady' : 'Cruising'} ${sp(mean(d.speed, a, b))}`;
 }
 
-/** durs (optional): a length for each clip, in time order (auto edit); otherwise every clip is clipLen long */
-export function findHighlights(ride, clips, total = 60, clipLen = 6, sport = null, { durs = null } = {}) {
+/**
+ * durs (optional): a length for each clip, in time order (auto edit); otherwise every clip is clipLen long.
+ * picture (optional): Map clip index → per-second liveliness of that video (picture.js); mixed half and half
+ * with the ride score, and dark seconds are never picked (Android app 0.9.20).
+ * Every video gets a fair share of the reel (by its usable length, softened with a square root), and its
+ * clips are spread over the whole video; inside that, the best moments win (Android app 0.9.19, Olcay).
+ */
+export function findHighlights(ride, clips, total = 60, clipLen = 6, sport = null, { durs = null, picture = null, rideWeight = 0.5 } = {}) {
   sport = sport || detectSport(ride.type);
   const sp = ['running', 'walking'].includes(sport) ? Object.assign(x => `${fmtPace(x)} /km`, { pace: true }) : x => `${x.toFixed(0)} km/h`;
   // clips can be shorter than a second: scoring works on whole-second windows (L), the cut itself is clipLen long
@@ -57,37 +63,81 @@ export function findHighlights(ride, clips, total = 60, clipLen = 6, sport = nul
   let covered = 0; for (let i = 0; i < n; i++) if (cover[i] >= 0) covered++;
   if (covered < L) throw new Error('The videos do not overlap the ride data. Check the sync.');
 
+  // score of each second: ride data, mixed with the picture when the videos were looked at (-1 = dark)
+  const sec = new Float64Array(n);
+  for (let i = 0; i < n; i++) {
+    sec[i] = s[i];
+    const ci = cover[i], pic = ci >= 0 ? picture?.get(ci) : null;
+    if (!pic) continue;
+    const k = Math.floor(ride.t0 + i - clips[ci].startUtc), v = k >= 0 && k < pic.length ? pic[k] : NaN;
+    if (v < 0) sec[i] = -1;
+    else if (!Number.isNaN(v)) sec[i] = rideWeight * s[i] + (1 - rideWeight) * v;
+  }
   const valid = new Uint8Array(n), win = new Float64Array(n).fill(-1);
-  let acc = 0; for (let i = 0; i < Math.min(L, n); i++) acc += s[i];
   for (let i = 0; i + L <= n; i++) {
-    if (i) acc += s[i + L - 1] - s[i - 1];
-    if (cover[i] >= 0 && cover[i] === cover[i + L - 1]) { valid[i] = 1; win[i] = acc; }
+    if (cover[i] < 0 || cover[i] !== cover[i + L - 1]) continue;
+    let acc = 0, dark = false;
+    for (let k = i; k < i + L; k++) { if (sec[k] < 0) { dark = true; break; } acc += sec[k]; }
+    if (!dark) { valid[i] = 1; win[i] = acc; }
   }
   const cmax = { speed: 0, hr: 0 };
   for (let i = 0; i < n; i++) if (cover[i] >= 0) { cmax.speed = Math.max(cmax.speed, ride.d.speed[i]); if (Number.isFinite(ride.d.hr[i])) cmax.hr = Math.max(cmax.hr, ride.d.hr[i]); }
 
   // never go over the chosen length: as many whole clips as fit
   const nClips = durs?.length || Math.max(1, Math.floor(total / clipLen + 1e-6)), sep = Math.max(covered >= nClips * L * 3 ? L : 0, Math.floor(covered / (nClips * 2.5))); // short footage: let clips sit closer
-  const picks = [], taken = new Uint8Array(n);
-  const take = (i, lab, hot = false) => { picks.push([i, lab, hot]); for (let k = Math.max(0, i - sep); k < Math.min(n, i + L + sep); k++) taken[k] = 1; };
+
+  // each video's fair share of the clips, and how far apart its own clips should sit
+  const span = new Map();
+  for (let i = 0; i < n; i++) if (valid[i]) span.set(cover[i], (span.get(cover[i]) || 0) + 1);
+  const weight = new Map([...span].map(([c, v]) => [c, Math.sqrt(Math.max(1, v))]));
+  const wsum = [...weight.values()].reduce((a, b) => a + b, 0) || 1;
+  const share = new Map([...weight].map(([c, w]) => [c, (nClips * w) / wsum]));
+  const spacing = new Map([...span].map(([c, v]) => [c, Math.max(sep, Math.floor((0.4 * v) / Math.max(1, share.get(c))))]));
+  const used = new Map([...span.keys()].map(c => [c, 0]));
+  const byClip = new Map([...span.keys()].map(c => [c, []]));
+  for (let i = 0; i < n; i++) if (valid[i]) byClip.get(cover[i]).push(i);
+  const best = new Map();
+  for (const [c, list] of byClip) { list.sort((a, b) => win[b] - win[a]); best.set(c, win[list[0]]); }
+
+  const picks = [];
+  const clash = (i, gap) => picks.some(([j]) => Math.abs(i - j) < L + gap);
+  const take = (i, lab, hot = false) => { picks.push([i, lab, hot]); used.set(cover[i], used.get(cover[i]) + 1); };
+  const roomIn = c => used.get(c) < share.get(c) - 0.25 || used.get(c) === 0;
   const peak = key => {
     let pi = -1, pv = -Infinity;
     for (let i = 0; i < n; i++) if (cover[i] >= 0 && Number.isFinite(ride.d[key][i]) && ride.d[key][i] > pv) { pv = ride.d[key][i]; pi = i; }
-    let best = -1, bi = null;
-    for (let i = Math.max(0, pi - L + 1); i <= pi; i++) if (valid[i] && !taken[i] && win[i] > best) { best = win[i]; bi = i; }
+    let bv = -1, bi = null;
+    for (let i = Math.max(0, pi - L + 1); i <= pi; i++) if (valid[i] && !clash(i, sep) && win[i] > bv) { bv = win[i]; bi = i; }
     return bi;
   };
 
+  // the named moments first (roll-out, top speed, max heart rate), as long as their video has room
   for (let i = 0; i < n; i++) if (cover[i] >= 0 && ride.d.moving[i] && valid[i]) { take(i, 'Rolling out'); break; }
   const must = cmax.speed >= 4 ? [['speed', () => `${sp.pace ? 'Fastest pace' : 'Top speed'} ${sp(cmax.speed)}`]] : [];
   if (ride.has.hr) must.push(['hr', () => `Max heart rate ${cmax.hr.toFixed(0)} bpm`]);
-  for (const [k, lab] of must) if (picks.length < nClips) { const i = peak(k); if (i != null) take(i, lab(), true); }
-  while (picks.length < nClips) {
-    let bi = -1, bv = 0;
-    for (let i = 0; i < n; i++) if (!taken[i] && win[i] > bv) { bv = win[i]; bi = i; }
-    if (bi < 0) break;
-    const lab = label(ride, bi, bi + L, p, cmax, sp);
-    take(bi, lab, /^(Sprint|Descent)/.test(lab));
+  for (const [k, lab] of must) if (picks.length < nClips) { const i = peak(k); if (i != null && roomIn(cover[i])) take(i, lab(), true); }
+
+  // then rounds, each filling the video furthest behind its share first:
+  // 1) good moments, well spaced; 2) good moments, closer; 3) any moment, still within each video's share;
+  // 4) videos with too few moments leave clips over: the others share them; 5) anything left
+  const rounds = [[true, 0.55, true], [false, 0.55, true], [false, 0, true], [false, 0, false], [false, -1, false]];
+  for (const [spaced, floorPart, capped] of rounds) {
+    const next = new Map([...byClip.keys()].map(c => [c, 0])), open = new Set(byClip.keys());
+    while (picks.length < nClips && open.size) {
+      const c = [...open].reduce((a, b) => (share.get(a) - used.get(a) >= share.get(b) - used.get(b) ? a : b));
+      if (capped && used.get(c) >= share.get(c) - 0.25) break; // every open video has its share
+      const floor = floorPart < 0 ? -Infinity : Math.max(1e-6, floorPart * best.get(c)), list = byClip.get(c);
+      let got = null;
+      for (let k = next.get(c); k < list.length; k++) {
+        const i = list[k];
+        if (win[i] < floor) break; // best first, so the rest are lower
+        if (clash(i, spaced ? spacing.get(c) : sep)) continue;
+        next.set(c, k + 1); got = i; break;
+      }
+      if (got == null) { open.delete(c); continue; }
+      const lab = label(ride, got, got + L, p, cmax, sp);
+      take(got, lab, /^(Sprint|Descent)/.test(lab));
+    }
   }
   return picks.sort((a, b) => a[0] - b[0]).map(([i, lab, hot], k) => {
     const ci = cover[i], utc = ride.t0 + i, dur = durs?.[k] ?? clipLen;

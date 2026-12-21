@@ -219,6 +219,8 @@
               <option value="5" data-i18n="cLong">Longer clips (5 s)</option>
             </select></label>
         </div>
+        <p class="fine" data-i18n="hlHow">Every video gets a fair share of the reel. Clips are picked by speed, heart rate and climbs, plus movement, camera turns and zooms in the picture; dark parts are left out.</p>
+        <div class="progress" id="scanProg" hidden><div class="bar"></div><span class="lbl"></span></div>
         <p class="fine" id="hlMax"></p>
         <ol class="hl" id="hlList"></ol>
         <div class="row hl-tools">
@@ -240,6 +242,7 @@
       </div>
       <input type="hidden" id="titleIn">
       <p class="fine" data-i18n="brand">The free web version always shows the Reelmetry logo in the corner.</p>
+      <p class="fine" data-i18n="cardNote">With an activity file, the reel ends with a 4-second animated card of your ride: the route draws itself and the distance, moving time, average speed and climb count up.</p>
       <div class="pro-row">
         <button type="button" class="pro-item" data-pro><span data-i18n="showT">Title card at the start</span> <b class="pro">PRO</b></button>
         <button type="button" class="pro-item" data-pro><span data-i18n="pMark">Your own watermark (name, @handle, logo)</span> <b class="pro">PRO</b></button>
@@ -344,14 +347,14 @@
       <span id="playTxt" data-i18n="playSoon">Coming soon on Google Play</span></a>
   </div>
 </div>
-<div class="updated" data-i18n="updated">Last updated: 20 Dec 2026</div>
+<div class="updated" data-i18n="updated">Last updated: 21 Dec 2026</div>
 <style>.updated { position: fixed; right: 12px; bottom: 10px; z-index: 40; font: 600 12px/1.2 Inter, system-ui, sans-serif; color: #5b6b66; background: rgba(255,255,255,.88); border: 1px solid rgba(0,0,0,.08); border-radius: 999px; padding: 5px 10px; pointer-events: none; box-shadow: 0 1px 3px rgba(0,0,0,.08); }</style>
 <video id="srcVideo" playsinline preload="auto" hidden></video>
 
 <script>
 window.I18N_TR = {
   __title: 'Reelmetry: GPS, nabız ve hız verili sürüş videosu | Ücretsiz web uygulaması',
-  updated: 'Son güncelleme: 20 Aralık 2026',
+  updated: 'Son güncelleme: 21 Aralık 2026',
   pcLead: 'Ücretsiz sürümdeki her şey, artı:',
   pc1: '11 veri katmanı görünümü: ikiz yaylar, kokpit kadranı, cam kartlar, yayın ve daha fazlası',
   pc2: 'Videoda rota haritası, tırmanış profili, güç, kadans ve nabız bölgeleri',
@@ -398,6 +401,8 @@ window.I18N_TR = {
   cShort: 'Kısa klipler (3 sn)', cLong: 'Daha uzun klipler (5 sn)', pKeep: 'Klipleri tut, çıkar veya değiştir', pAdd: '+ an ekle',
   pMark: 'Kendi filigranınız (ad, @kullanıcı adı, logo)', ovFree: 'Hız veya tempo, nabız, mesafe ve rakım.',
   pMap: 'Rota haritası', pProf: 'Tırmanış profili', pPow: 'Güç', pMove: 'Veri katmanını taşı ve boyutlandır', pGauge: 'Gösterge stilleri ve düzenleri',
+  hlHow: 'Her video reelden adil bir pay alır. Klipler hız, nabız ve tırmanışa ek olarak görüntüdeki hareket, kamera dönüşleri ve zoom’a göre seçilir; karanlık kısımlar çıkarılır.',
+  cardNote: 'Etkinlik dosyası varsa reel, sürüşünüzün 4 saniyelik hareketli kartıyla biter: rota kendini çizer, mesafe, hareket süresi, ortalama hız ve tırmanış sayarak artar.',
   proMsg: 'Bu bir Reelmetry Pro özelliğidir.', proGet: 'Pro’yu Android’de edinin', playSoon: 'Yakında Google Play’de', playGo: 'Google Play’den edinin'
 };
 </script>
