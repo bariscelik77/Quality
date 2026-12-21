@@ -53,26 +53,49 @@ export function cutLengths(total, pace, r, beats = null) {
   return out;
 }
 
-/** no activity file: moments spread over all the footage, one per equal slot, at a random point inside it */
-export function spreadMoments(clips, durs, r) {
+/**
+ * No activity file: every video gets a fair share of the clips (by its length, softened with a square root,
+ * so short videos still get a part; Android app 0.9.19), spread over that video, one per equal slot.
+ * picture (optional, Map clip index → per-second liveliness): inside each slot the liveliest moment wins
+ * (85% picture, 15% chance), and dark seconds are never used. Without it, a random point in the slot.
+ */
+export function spreadMoments(clips, durs, r, picture = null) {
   const parts = clipOrder(clips, true).map(i => ({ i, a: 0.3, b: clips[i].duration - 0.3 })).filter(p => p.b - p.a > 0.6);
-  const F = parts.reduce((s, p) => s + p.b - p.a, 0), n = durs.length;
-  if (!F || !n) return [];
-  const slot = F / n, out = [];
-  for (let k = 0; k < n; k++) {
-    const dur = durs[k];
-    let pos = (k + 0.15 + 0.7 * r()) * slot;
-    for (const p of parts) {
-      const len = p.b - p.a;
-      if (pos <= len) {
-        if (len < dur) break;
-        const start = Math.min(p.a + pos, p.b - dur), c = clips[p.i];
-        out.push({ clip: p.i, start, dur, utc: c.startUtc == null ? null : c.startUtc + start, label: null, hot: false });
-        break;
+  const n = durs.length;
+  if (!parts.length || !n) return [];
+  const maxDur = Math.max(...durs);
+  let fit = parts.filter(p => p.b - p.a >= maxDur);
+  if (!fit.length) fit = parts;
+  // whole clips per video: largest remainder of n × √length / Σ√length
+  const w = fit.map(p => Math.sqrt(Math.max(1, p.b - p.a))), ws = w.reduce((x, y) => x + y, 0);
+  const raw = w.map(x => (n * x) / ws), cnt = raw.map(Math.floor);
+  raw.map((x, k) => [x - cnt[k], k]).sort((x, y) => y[0] - x[0]).slice(0, n - cnt.reduce((x, y) => x + y, 0)).forEach(([, k]) => cnt[k]++);
+  const out = [];
+  let k = 0;
+  fit.forEach((p, pi) => {
+    const len = p.b - p.a, m = cnt[pi], c = clips[p.i], pic = picture?.get(p.i);
+    for (let j = 0; j < m; j++, k++) {
+      const dur = durs[k], slot = len / m, lo = p.a + j * slot, hi = Math.min(p.b - dur, lo + slot - dur * 0.5);
+      let start = Math.min(lo + (0.15 + 0.7 * r()) * slot, p.b - dur);
+      if (pic && hi > lo) {
+        let bestV = -Infinity, bestT = null;
+        for (let t = lo; t <= hi + 1e-6; t += 0.5) {
+          let sum = 0, cntS = 0, dark = false;
+          for (let x = Math.floor(t); x < Math.ceil(t + dur); x++) {
+            const v = pic[x];
+            if (v < 0) { dark = true; break; }
+            if (!Number.isNaN(v) && v !== undefined) { sum += v; cntS++; }
+          }
+          if (dark) continue;
+          const v = 0.85 * (cntS ? sum / cntS : 0.3) + 0.15 * r();
+          if (v > bestV) { bestV = v; bestT = t; }
+        }
+        if (bestT != null) start = bestT;
       }
-      pos -= len;
+      start = Math.max(0, start);
+      out.push({ clip: p.i, start, dur, utc: c.startUtc == null ? null : c.startUtc + start, label: null, hot: false });
     }
-  }
+  });
   return out;
 }
 
@@ -97,7 +120,7 @@ const shuffle = (a, r) => { for (let i = a.length - 1; i > 0; i--) { const j = M
 function setDur(s, dur) { const c = s.start + s.dur / 2; s.start = Math.max(0, c - dur / 2); if (s.utc != null) s.utc += s.start - (c - s.dur / 2); s.dur = dur; return s; }
 
 /**
- * o = { ride, clips, sport, total, pace, transition, zoom, shake, keepOrder, seed, beats }
+ * o = { ride, clips, sport, total, pace, transition, zoom, shake, keepOrder, seed, beats, picture? }
  * → segments in playing order, each with .fx
  */
 export function autoEdit(o) {
@@ -105,7 +128,7 @@ export function autoEdit(o) {
   const cuts = cutLengths(o.total, o.pace, r, o.beats);
   if (!cuts.length) return [];
   const durs = cuts.map(c => c.dur);
-  let segs = o.ride ? findHighlights(o.ride, o.clips, o.total, durs[0], o.sport, { durs }) : spreadMoments(o.clips, durs, r);
+  let segs = o.ride ? findHighlights(o.ride, o.clips, o.total, durs[0], o.sport, { durs, picture: o.picture }) : spreadMoments(o.clips, durs, r, o.picture);
   if (!o.keepOrder && segs.length > 2) { const [first, ...rest] = segs; segs = [first, ...shuffle(rest, r)]; }
   // lengths follow the playing order, so beat-synced cuts stay on the beat whatever the order
   segs.forEach((s, k) => { setDur(s, durs[k] ?? s.dur); assignFx(s, k, o, r, cuts[k]?.bar); });

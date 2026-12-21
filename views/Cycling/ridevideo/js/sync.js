@@ -199,3 +199,45 @@ export function applySync(clips, tz, offset = 0, ride = null) {
     c.startLocal = c.base == null ? null : c.base + tz * 3600; // shown in the table as camera-clock time
   }
 }
+
+// ---------- recording times that are really the END of the recording (port of the Android app 0.9.19) ----------
+// Samsung and most Android phones write the moment recording STOPPED into the video file, where other
+// cameras write when it started. Read as a start, every video looks one video-length too late: the numbers
+// are off and, with several videos, their clips overlap and the reel plays out of order (Olcay, 21 Dec 2026).
+
+/** distance of `sec` from the nearest whole half hour (time zones), within 14.5 hours */
+const zoneStep = sec => (Math.abs(sec) > 14.5 * 3600 ? Infinity : Math.abs(sec - 1800 * Math.round(sec / 1800)));
+const metaOf = c => c.cands?.find(x => x.source === 'video file');
+function pairOverlap(starts, clips) {
+  let sum = 0;
+  for (let i = 0; i < clips.length; i++) for (let j = i + 1; j < clips.length; j++)
+    sum += Math.max(0, Math.min(starts[i] + clips[i].duration, starts[j] + clips[j].duration) - Math.max(starts[i], starts[j]));
+  return sum;
+}
+/** keep only the "stored time minus the length" reading of the video file's time, and try it first */
+function useEndReading(c) {
+  const m = metaOf(c);
+  c.cands = [{ t: m.t - c.duration, kind: 'either', source: 'video file' }, ...c.cands.filter(x => x.source !== 'video file')];
+  c.endFixed = true;
+}
+
+/** finds videos whose stored time is the end of the recording, by the file name or by how the videos overlap; safe to call again */
+export function fixEndTimes(clips) {
+  const undecided = [];
+  for (const c of clips) {
+    const m = metaOf(c);
+    if (c.endFixed || !m || c.duration < 5) continue;
+    const n = c.name.match(NAME_RE);
+    if (!n) { undecided.push(c); continue; }
+    // the file name is the start in local time; the stored time may be UTC, so ignore whole time zones
+    const diff = m.t - naive(...n.slice(1));
+    if (zoneStep(diff) > 3 && zoneStep(diff - c.duration) <= 3) useEndReading(c);
+  }
+  // no file name to compare with: if the videos overlap each other when the times are read as starts,
+  // but line up when read as ends, they are ends
+  if (undecided.length >= 2) {
+    const asStart = pairOverlap(undecided.map(c => metaOf(c).t), undecided);
+    const asEnd = pairOverlap(undecided.map(c => metaOf(c).t - c.duration), undecided);
+    if (asStart > 2 && asEnd < asStart * 0.25) undecided.forEach(useEndReading);
+  }
+}

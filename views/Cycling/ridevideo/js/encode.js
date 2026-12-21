@@ -6,6 +6,7 @@
 import { drawCamera, sourceCrop, loadFonts, drawPlainTitle } from './overlay.js';
 import { FxComposer } from './fx.js';
 import { drawStamp } from './brand.js';
+import { drawSummary, CARD_LEN } from './summary.js';
 
 const MUXER_URL = 'https://cdn.jsdelivr.net/npm/mp4-muxer@5.1.3/build/mp4-muxer.mjs';
 const MP4BOX_URL = 'https://cdn.jsdelivr.net/npm/mp4box@0.5.2/dist/mp4box.all.min.js';
@@ -237,11 +238,11 @@ export async function prepareTracks(clips, segments) {
 
 /**
  * job = { clips, segments, tracks (from prepareTracks), overlay, summary, stampMode, stampBox, highlights,
- *         showTitle, musicUrl, musicVol, camVol, writable?, signal, onProgress(p, note) }
+ *         showTitle, musicUrl, musicVol, camVol, card? (summaryData: ride summary card at the end), writable?, signal, onProgress(p, note) }
  */
 export async function encodeVideo(job) {
   const L = job.layout || job.overlay.L, { W, H } = L, { signal } = job;
-  const segs = job.segments, total = segs.reduce((a, s) => a + s.dur, 0);
+  const segs = job.segments, clipsLen = segs.reduce((a, s) => a + s.dur, 0), total = clipsLen + (job.card ? CARD_LEN : 0);
   const bitrate = Math.max(W, H) >= 1900 ? 12_000_000 : 8_000_000;
   const report = (p, note) => job.onProgress?.(Math.max(0, Math.min(1, p)), note);
 
@@ -352,6 +353,16 @@ export async function encodeVideo(job) {
         if (seg.fx) fx.endSegment(seg);
       } finally { fs.close(); }
       off += seg.dur;
+    }
+    // the ride summary card after the last clip (Android app 0.9.15)
+    if (job.card) {
+      const n = Math.round(CARD_LEN * FPS);
+      for (let k = 0; k < n; k++) {
+        if (signal?.aborted) throw abortErr();
+        if (encErr) throw encErr;
+        drawSummary(ctx, job.card, k / FPS, W, H);
+        await emit(off + k / FPS);
+      }
     }
     report(1, 'Finishing…');
     await venc.flush();

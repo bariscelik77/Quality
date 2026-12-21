@@ -5,6 +5,7 @@ import { drawCamera, sourceCrop, loadFonts } from './overlay.js';
 import { FxComposer } from './fx.js';
 import { titleCard } from './encode.js';
 import { drawStamp } from './brand.js';
+import { drawSummary, CARD_LEN } from './summary.js';
 
 const TITLE_LEN = 3.5, TITLE_FADE = 0.8, FADE = 0.25;
 
@@ -62,12 +63,16 @@ export async function renderVideo(job) {
   };
   const stopped = new Promise(r => (rec.onstop = r));
 
-  const segs = job.segments, total = segs.reduce((a, s) => a + s.dur, 0);
-  let done = 0, seg = null, clip = null, crop = null, alive = true, srcIdx = -1, musicFading = false;
+  const segs = job.segments, total = segs.reduce((a, s) => a + s.dur, 0) + (job.card ? CARD_LEN : 0);
+  let done = 0, seg = null, clip = null, crop = null, alive = true, srcIdx = -1, musicFading = false, cardAt = null;
 
   const draw = () => {
     if (!alive) return;
-    if (seg && v.readyState >= 2) {
+    if (cardAt != null) { // the ride summary card after the last clip
+      const t = (performance.now() - cardAt) / 1000;
+      drawSummary(ctx, job.card, Math.min(t, CARD_LEN), W, H);
+      job.onProgress?.(Math.min(1, (done + t) / total));
+    } else if (seg && v.readyState >= 2) {
       const t = v.currentTime, local = Math.max(0, t - seg.start), outT = done + local;
       seg.fx ? fx.frame(ctx, v, L, crop, seg, local) : drawCamera(ctx, v, L, crop);
       job.overlay?.draw(ctx, clip.startUtc + t, seg.label);
@@ -138,6 +143,12 @@ export async function renderVideo(job) {
       v.pause();
       if (s.fx) fx.endSegment(s);
       done += s.dur;
+    }
+    if (job.card) {
+      gCam.gain.cancelScheduledValues(ac.currentTime); gCam.gain.setValueAtTime(0, ac.currentTime);
+      seg = null; cardAt = performance.now();
+      if (rec.state === 'paused') rec.resume();
+      await new Promise(r => setTimeout(r, CARD_LEN * 1000));
     }
     if (gM) { gM.gain.setTargetAtTime(0, ac.currentTime, 0.2); await new Promise(r => setTimeout(r, 400)); }
     rec.stop();
