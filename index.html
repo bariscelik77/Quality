@@ -229,7 +229,7 @@
     .tool-card h3 { margin: 0 0 4px; font-size: 16.5px; }
     .tool-card p { margin: 0; font-size: 14px; color: var(--ink-3); }
     @media (max-width: 760px) { .tools3 { grid-template-columns: 1fr; } }
-    .tools3.apps2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .tools3.apps2 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     @media (max-width: 760px) { .tools3.apps2 { grid-template-columns: 1fr; } }
 
     /* language switch */
@@ -644,6 +644,10 @@ section.block.dark .sec-head p{color:#b8c9c4}
           <div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="M16 10l6-3v10l-6-3"/></svg></div>
           <h3 data-i18n="app2_h">Reelmetry: ride videos with live data</h3><p data-i18n="app2_p">Turns action-camera footage and a ride file into a video with heart rate, speed and elevation on screen. Free in your browser.</p>
         </a>
+        <a class="tool-card" href="./views/HerdTrack/index.html">
+          <div class="ic" style="background:#FBEBD2"><img src="./views/HerdTrack/img/icon.png" alt="" width="28" height="28" style="border-radius:7px"></div>
+          <h3 data-i18n="app3_h">HerdTrack: herd book for cattle farms</h3><p data-i18n="app3_p">Animals, AI and natural matings, due dates, births and calves in one herd book. Early version, with a demo to try.</p>
+        </a>
       </div>
     </div>
   </section>
@@ -667,7 +671,7 @@ section.block.dark .sec-head p{color:#b8c9c4}
 <footer>
   <div class="wrap">
     <span>© 2026 Baris Celik</span>
-    <span><a href="./views/Tools/tools.html" data-i18n="nav_tools">Tools</a> · <a href="./views/Dashboards/dashboards.html" data-i18n="nav_dash">Dashboards</a> · <a href="./views/Knowledge/knowledge.html" data-i18n="nav_know">Knowledge</a> · <a href="./views/Cycling/cycling.html" data-i18n="nav_cycle">Cycling</a> · <a href="./views/Yuvaly/yuvaly.html">Yuvaly</a> · <a href="./assets/Baris_Celik_CV.pdf" download>CV</a></span>
+    <span><a href="./views/Tools/tools.html" data-i18n="nav_tools">Tools</a> · <a href="./views/Dashboards/dashboards.html" data-i18n="nav_dash">Dashboards</a> · <a href="./views/Knowledge/knowledge.html" data-i18n="nav_know">Knowledge</a> · <a href="./views/Cycling/cycling.html" data-i18n="nav_cycle">Cycling</a> · <a href="./views/Yuvaly/yuvaly.html">Yuvaly</a> · <a href="./views/HerdTrack/index.html">HerdTrack</a> · <a href="./assets/Baris_Celik_CV.pdf" download>CV</a></span>
   </div>
 </footer>
 
@@ -761,6 +765,7 @@ section.block.dark .sec-head p{color:#b8c9c4}
     apps_k: 'Uygulamalar', apps_h: 'Geliştirdiğim uygulamalar', apps_p: 'İş dışındaki yan projelerim: günlük hayat için basit uygulamalar.',
     app1_h: 'Yuvaly: aile takvimi ve alışveriş listesi', app1_p: 'Her kişiye bir renk ve saat dilimi veren ortak aile takvimi, ürün bağlantılarını okuyan bir alışveriş listesiyle. Android, kapalı testte.',
     app2_h: 'Reelmetry: canlı verili sürüş videoları', app2_p: 'Aksiyon kamerası görüntülerini ve sürüş dosyasını, ekranda nabız, hız ve yükseklik gösteren bir videoya dönüştürür. Tarayıcınızda ücretsiz.',
+    app3_h: 'HerdTrack: sığır çiftlikleri için sürü defteri', app3_p: 'Hayvanlar, suni ve doğal tohumlama, beklenen doğum tarihleri, doğumlar ve buzağılar tek bir sürü defterinde. İlk sürüm, denenebilir demosuyla.',
     dash_l1: 'Mekanik tamamlamadan devreye almaya alt sistem takibi (CCC → STCC → STSC)',
     dash_l2: 'ITR ilerlemesi, disipline göre A/B punch ve kritik yol listesi tek ekranda',
     dash_l3: 'Her raporun aynı sonucu vermesi için haftalık Cuma kesim tarihi',
