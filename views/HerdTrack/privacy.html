@@ -11,13 +11,15 @@
 <h2>What is saved</h2>
 <p>The app saves only what is typed into it:</p>
 <ul>
-<li><b>Animals and calves:</b> tag, name, sex, breed, birth date, parents, weights, status, sale or death date, buyer and notes.</li>
+<li><b>Animals and calves:</b> tag, name, sex, breed, birth date, parents, weights, status, purchase date and price, weaning, sale or death date, buyer and notes.</li>
 <li><b>AI sires:</b> name, breed, registration number, breeder and lineage notes.</li>
 <li><b>Matings:</b> cow, date, method, sire, technician, cleanup bull, due date and pregnancy check.</li>
 <li><b>Births:</b> mother, date, calving ease, sire and calves.</li>
-<li><b>Settings:</b> farm name and gestation length.</li>
+<li><b>Costs:</b> type, date, amount, supplier, details and the animals it was for.</li>
+<li><b>Daily feed:</b> feed name, daily amount, price, dates and the animals that ate it.</li>
+<li><b>Settings:</b> farm name, gestation length, weaning age and currency.</li>
 </ul>
-<p>Each record also keeps the time it was created or last changed. Buyer, breeder, technician and notes fields can hold details about other people, so enter only what you need.</p>
+<p>Each record also keeps the time it was created or last changed. Buyer, supplier, breeder, technician, details and notes fields can hold details about other people, so enter only what you need.</p>
 <p>The app has no advertising and no analytics of its own. This website, with its demo pages and sample data, saves nothing you enter. Only your language choice is kept in your browser. It is hosted on GitHub Pages, so GitHub receives your internet address when you open it.</p>
 <h2>Where it is kept</h2>
 <p>The app is a page hosted on claude.ai, a service of Anthropic. The records are kept in that page's own online storage, under the Claude account of the person who owns the page. They are not kept in this website or in its code. Your browser may also hold a copy on your device so the page opens faster.</p>
@@ -32,13 +34,14 @@
 <tr><td>Public link, person outside the owner's organization</td><td>Yes, when signed in to Claude</td><td>No</td><td>No</td></tr>
 <tr><td>Public link, member of the owner's organization</td><td>Yes</td><td>Yes</td><td>No</td></tr>
 </tbody></table></div>
-<p>Everyone who can open the records sees all of them, including buyers and notes. There is no way to share only one animal or to hide a field. A person who is not signed in to Claude sees no records.</p>
+<p>Everyone who can open the records sees all of them, including buyers, prices, costs and notes. There is no way to share only one animal or to hide a field. A person who is not signed in to Claude sees no records.</p>
 <p>The owner can also ask Claude to read or change the records in their own chats.</p>
 <h2>How to delete records</h2>
 <ul>
-<li><b>One animal:</b> open it and choose Delete this animal. An animal with matings or calves can be deleted only after those records are removed.</li>
+<li><b>One animal:</b> open it and choose Delete this animal. An animal with matings, calves, costs or daily feed can be deleted only after those records are removed.</li>
+<li><b>One cost or daily feed:</b> open Costs, choose Edit, then Delete cost or Delete daily feed.</li>
 <li><b>One mating:</b> open its Details and choose Delete mating. This is not offered once the birth is recorded.</li>
-<li><b>One birth and its calves:</b> open a calf and choose Undo this birth record. This is not possible once a calf was sold or moved to the herd.</li>
+<li><b>One birth and its calves:</b> open a calf and choose Undo this birth record. This is not possible once a calf was sold, moved to the herd or given its own costs or feed.</li>
 <li><b>Everything:</b> the owner deletes the HerdTrack page in Claude. Its storage is erased with it, and this cannot be undone. To keep a copy of the animal list, first use Settings, Download all animals.</li>
 </ul>
 <p>The app has no delete button for AI sires. For that, or any record the app won't let you delete, write to us. Files you downloaded stay on your device until you delete them.</p>
@@ -48,44 +51,50 @@
 <div data-lang="tr" lang="tr" hidden>
 <h1>Gizlilik</h1><p class="lead">HerdTrack uygulamasının neyi kaydettiği, nerede sakladığı, kimin görebildiği ve nasıl silineceği. Son güncelleme: 22 Aralık 2026.</p>
 <h2>Neler kaydedilir</h2><p>Uygulama yalnızca yazılan bilgileri kaydeder:</p><ul>
-<li><b>Hayvanlar ve buzağılar:</b> küpe numarası, ad, cinsiyet, ırk, doğum tarihi, ana ve baba, ağırlıklar, durum, satış veya ölüm tarihi, alıcı ve notlar.</li>
+<li><b>Hayvanlar ve buzağılar:</b> küpe numarası, ad, cinsiyet, ırk, doğum tarihi, ana ve baba, ağırlıklar, durum, alış tarihi ve fiyatı, sütten kesim, satış veya ölüm tarihi, alıcı ve notlar.</li>
 <li><b>Suni tohumlama boğaları:</b> ad, ırk, kayıt numarası, yetiştirici ve soy notları.</li>
 <li><b>Çiftleşmeler:</b> inek, tarih, yöntem, boğa, teknisyen, sonradan katılan boğa, beklenen doğum tarihi ve gebelik kontrolü.</li>
 <li><b>Doğumlar:</b> ana, tarih, doğumun kolaylığı, baba ve buzağılar.</li>
-<li><b>Ayarlar:</b> çiftlik adı ve gebelik süresi.</li></ul>
-<p>Her kayıtta oluşturulma veya son değişiklik zamanı da tutulur. Alıcı, yetiştirici, teknisyen ve not alanları başka kişilerin bilgilerini içerebilir; bu yüzden yalnızca gerekeni yazın.</p>
+<li><b>Maliyetler:</b> tür, tarih, tutar, tedarikçi, ayrıntı ve hangi hayvanlar için olduğu.</li>
+<li><b>Günlük yem:</b> yemin adı, günlük miktarı, fiyatı, tarihleri ve onu yiyen hayvanlar.</li>
+<li><b>Ayarlar:</b> çiftlik adı, gebelik süresi, sütten kesim yaşı ve para birimi.</li></ul>
+<p>Her kayıtta oluşturulma veya son değişiklik zamanı da tutulur. Alıcı, tedarikçi, yetiştirici, teknisyen, ayrıntı ve not alanları başka kişilerin bilgilerini içerebilir; bu yüzden yalnızca gerekeni yazın.</p>
 <p>Uygulamada reklam ve kendine ait bir kullanım analizi yoktur. Demo sayfaları ve örnek verilerle birlikte bu web sitesi yazdıklarınızı kaydetmez. Yalnızca dil seçiminiz tarayıcınızda tutulur. Site GitHub Pages üzerinde barınır; siteyi açtığınızda GitHub internet adresinizi görür.</p>
 <h2>Nerede saklanır</h2><p>Uygulama, Anthropic'in hizmeti olan claude.ai üzerinde barınan bir sayfadır. Kayıtlar, sayfanın sahibinin Claude hesabı altında, o sayfanın kendi çevrimiçi deposunda tutulur. Bu web sitesinde veya kodunda tutulmaz. Sayfa daha hızlı açılsın diye tarayıcınız cihazınızda bir kopya saklayabilir.</p>
 <p>Barındırma, giriş ve depolamayı Anthropic yürütür ve verileri <a href="https://www.anthropic.com/legal/privacy">kendi gizlilik politikasına</a> göre işler. Uygulama ve bu web sitesi yazı tiplerini Google Fonts'tan yükler; açtığınızda Google internet adresinizi görür.</p>
 <h2>Kimler görebilir</h2><p>Yeni bir sayfa özeldir, yalnızca sahibi açabilir. Sahibi sayfayı paylaşırsa, diğer kişilerin ne yapabileceğini seçtiği erişim düzeyi belirler.</p>
 <div class="scroll"><table><thead><tr><th>Erişim</th><th>Tüm kayıtları görme</th><th>Kayıt ekleme, değiştirme, silme</th><th>Uygulamayı değiştirme</th></tr></thead><tbody><tr><td>Paylaşılmamış (başlangıç ayarı)</td><td>Yalnızca sahibi</td><td>Yalnızca sahibi</td><td>Yalnızca sahibi</td></tr><tr><td>Viewer veya Commenter</td><td>Evet</td><td>Hayır</td><td>Hayır</td></tr><tr><td>Contributor</td><td>Evet</td><td>Evet</td><td>Hayır</td></tr><tr><td>Editor</td><td>Evet</td><td>Evet</td><td>Evet</td></tr><tr><td>Herkese açık bağlantı, sahibin kuruluşu dışından biri</td><td>Evet, Claude hesabıyla giriş yaptıysa</td><td>Hayır</td><td>Hayır</td></tr><tr><td>Herkese açık bağlantı, sahibin kuruluşundan biri</td><td>Evet</td><td>Evet</td><td>Hayır</td></tr></tbody></table></div>
-<p>Kayıtları açabilen herkes, alıcılar ve notlar dahil hepsini görür. Tek bir hayvanı paylaşmanın veya bir alanı gizlemenin yolu yoktur. Claude hesabıyla giriş yapmamış biri hiçbir kaydı göremez.</p><p>Sayfanın sahibi, kendi sohbetlerinde Claude'dan kayıtları okumasını veya değiştirmesini de isteyebilir.</p>
+<p>Kayıtları açabilen herkes, alıcılar, fiyatlar, maliyetler ve notlar dahil hepsini görür. Tek bir hayvanı paylaşmanın veya bir alanı gizlemenin yolu yoktur. Claude hesabıyla giriş yapmamış biri hiçbir kaydı göremez.</p><p>Sayfanın sahibi, kendi sohbetlerinde Claude'dan kayıtları okumasını veya değiştirmesini de isteyebilir.</p>
 <h2>Kayıtlar nasıl silinir</h2><p>Uygulamanın düğmeleri şimdilik İngilizcedir.</p><ul>
-<li><b>Tek hayvan:</b> hayvanı açın ve “Delete this animal” düğmesine basın. Çiftleşmesi veya yavrusu olan bir hayvan, ancak o kayıtlar kaldırıldıktan sonra silinebilir.</li>
+<li><b>Tek hayvan:</b> hayvanı açın ve “Delete this animal” düğmesine basın. Çiftleşmesi, yavrusu, maliyeti veya günlük yemi olan bir hayvan, ancak o kayıtlar kaldırıldıktan sonra silinebilir.</li>
+<li><b>Tek maliyet veya günlük yem:</b> “Costs” bölümünde “Edit”, sonra “Delete cost” veya “Delete daily feed” düğmesine basın.</li>
 <li><b>Tek çiftleşme:</b> “Details” bölümünü açın ve “Delete mating” düğmesine basın. Doğum kaydedildikten sonra bu seçenek çıkmaz.</li>
-<li><b>Tek doğum ve buzağıları:</b> bir buzağıyı açın ve “Undo this birth record” düğmesine basın. Buzağı satıldıysa veya sürüye alındıysa bu yapılamaz.</li>
+<li><b>Tek doğum ve buzağıları:</b> bir buzağıyı açın ve “Undo this birth record” düğmesine basın. Buzağı satıldıysa, sürüye alındıysa veya kendine ait maliyet ya da yem kaydı varsa bu yapılamaz.</li>
 <li><b>Her şey:</b> sayfanın sahibi HerdTrack sayfasını Claude'da siler. Deposu da onunla birlikte silinir ve geri alınamaz. Hayvan listesinin bir kopyası için önce “Settings” altında “Download all animals” düğmesini kullanın.</li></ul>
 <p>Suni tohumlama boğaları için silme düğmesi yoktur. Bunun için veya uygulamanın silmenize izin vermediği herhangi bir kayıt için bize yazın. İndirdiğiniz dosyalar, siz silene kadar cihazınızda kalır.</p>
 <h2>İletişim</h2><p>Sorularınız veya silme talebiniz için <a href="mailto:bariscelik.apps@gmail.com">bariscelik.apps@gmail.com</a> adresine yazın. Mesajınızı ve adresinizi yalnızca size yanıt vermek için kullanırız.</p>
 </div><div data-lang="af" lang="af" hidden>
 <h1>Privaatheid</h1><p class="lead">Wat die HerdTrack-app stoor, waar dit gehou word, wie dit kan sien en hoe om dit uit te vee. Laas bygewerk op 22 Desember 2026.</p>
 <h2>Wat gestoor word</h2><p>Die app stoor net wat daarin getik word:</p><ul>
-<li><b>Diere en kalwers:</b> nommer, naam, geslag, ras, geboortedatum, ouers, gewigte, status, datum van verkoop of vrekte, koper en notas.</li>
+<li><b>Diere en kalwers:</b> nommer, naam, geslag, ras, geboortedatum, ouers, gewigte, status, koopdatum en koopprys, speen, datum van verkoop of vrekte, koper en notas.</li>
 <li><b>KI-vaars:</b> naam, ras, registrasienommer, teler en notas oor afstamming.</li>
 <li><b>Dekkings:</b> koei, datum, metode, vaar, tegnikus, opvolgbul, kalfdatum en dragtigheidstoets.</li>
 <li><b>Geboortes:</b> moer, datum, kalfgemak, vaar en kalwers.</li>
-<li><b>Instellings:</b> plaasnaam en dratyd.</li></ul>
-<p>Elke rekord hou ook die tyd waarop dit geskep of laas verander is. Die velde vir koper, teler, tegnikus en notas kan besonderhede oor ander mense bevat, so tik net in wat jy nodig het.</p>
+<li><b>Koste:</b> soort, datum, bedrag, verskaffer, besonderhede en die diere waarvoor dit was.</li>
+<li><b>Daaglikse voer:</b> naam van die voer, daaglikse hoeveelheid, prys, datums en die diere wat dit gevreet het.</li>
+<li><b>Instellings:</b> plaasnaam, dratyd, speenouderdom en geldeenheid.</li></ul>
+<p>Elke rekord hou ook die tyd waarop dit geskep of laas verander is. Die velde vir koper, verskaffer, teler, tegnikus, besonderhede en notas kan besonderhede oor ander mense bevat, so tik net in wat jy nodig het.</p>
 <p>Die app het geen advertensies en geen eie gebruiksontleding nie. Hierdie webwerf, met sy demobladsye en voorbeelddata, stoor niks wat jy intik nie. Net jou taalkeuse word in jou blaaier gehou. Die webwerf word op GitHub Pages aangebied, so GitHub ontvang jou internetadres wanneer jy dit oopmaak.</p>
 <h2>Waar dit gehou word</h2><p>Die app is ’n bladsy op claude.ai, ’n diens van Anthropic. Die rekords word in daardie bladsy se eie aanlyn berging gehou, onder die Claude-rekening van die persoon aan wie die bladsy behoort. Hulle word nie in hierdie webwerf of sy kode gehou nie. Jou blaaier kan ook ’n kopie op jou toestel hou sodat die bladsy vinniger oopmaak.</p>
 <p>Anthropic bedryf die aanbieding, aanmelding en berging, en hanteer data volgens <a href="https://www.anthropic.com/legal/privacy">sy eie privaatheidsbeleid</a>. Die app en hierdie webwerf laai hul lettertipes van Google Fonts, so Google ontvang jou internetadres wanneer jy hulle oopmaak.</p>
 <h2>Wie dit kan sien</h2><p>’n Nuwe bladsy is privaat: net die eienaar kan dit oopmaak. As die eienaar dit deel, bepaal die gekose toegangsvlak wat ander mense kan doen.</p>
 <div class="scroll"><table><thead><tr><th>Toegang</th><th>Sien alle rekords</th><th>Voeg rekords by, verander of vee uit</th><th>Verander die app self</th></tr></thead><tbody><tr><td>Nie gedeel nie (die beginstelling)</td><td>Net eienaar</td><td>Net eienaar</td><td>Net eienaar</td></tr><tr><td>Viewer of Commenter</td><td>Ja</td><td>Nee</td><td>Nee</td></tr><tr><td>Contributor</td><td>Ja</td><td>Ja</td><td>Nee</td></tr><tr><td>Editor</td><td>Ja</td><td>Ja</td><td>Ja</td></tr><tr><td>Openbare skakel, iemand buite die eienaar se organisasie</td><td>Ja, wanneer by Claude aangemeld</td><td>Nee</td><td>Nee</td></tr><tr><td>Openbare skakel, lid van die eienaar se organisasie</td><td>Ja</td><td>Ja</td><td>Nee</td></tr></tbody></table></div>
-<p>Almal wat die rekords kan oopmaak, sien alles, ook kopers en notas. Dit is nie moontlik om net een dier te deel of ’n veld weg te steek nie. Iemand wat nie by Claude aangemeld is nie, sien geen rekords nie.</p><p>Die eienaar kan ook in sy of haar eie gesprekke vir Claude vra om die rekords te lees of te verander.</p>
+<p>Almal wat die rekords kan oopmaak, sien alles, ook kopers, pryse, koste en notas. Dit is nie moontlik om net een dier te deel of ’n veld weg te steek nie. Iemand wat nie by Claude aangemeld is nie, sien geen rekords nie.</p><p>Die eienaar kan ook in sy of haar eie gesprekke vir Claude vra om die rekords te lees of te verander.</p>
 <h2>Hoe om rekords uit te vee</h2><p>Die app se knoppies is nog in Engels.</p><ul>
-<li><b>Een dier:</b> maak dit oop en kies “Delete this animal”. ’n Dier met dekkings of kalwers kan eers uitgevee word nadat daardie rekords verwyder is.</li>
+<li><b>Een dier:</b> maak dit oop en kies “Delete this animal”. ’n Dier met dekkings, kalwers, koste of daaglikse voer kan eers uitgevee word nadat daardie rekords verwyder is.</li>
+<li><b>Een koste of daaglikse voer:</b> maak “Costs” oop, kies “Edit” en dan “Delete cost” of “Delete daily feed”.</li>
 <li><b>Een dekking:</b> maak “Details” oop en kies “Delete mating”. Dit is nie meer beskikbaar nadat die geboorte aangeteken is nie.</li>
-<li><b>Een geboorte en sy kalwers:</b> maak ’n kalf oop en kies “Undo this birth record”. Dit is nie moontlik nadat ’n kalf verkoop of na die kudde geskuif is nie.</li>
+<li><b>Een geboorte en sy kalwers:</b> maak ’n kalf oop en kies “Undo this birth record”. Dit is nie moontlik nadat ’n kalf verkoop is, na die kudde geskuif is of sy eie koste of voer gekry het nie.</li>
 <li><b>Alles:</b> die eienaar vee die HerdTrack-bladsy in Claude uit. Die berging word saam uitgevee, en dit kan nie ongedaan gemaak word nie. Om ’n kopie van die dierelys te hou, gebruik eers “Download all animals” onder “Settings”.</li></ul>
 <p>Die app het geen knoppie om KI-vaars uit te vee nie. Skryf vir ons daaroor, of oor enige ander rekord wat die app jou nie laat uitvee nie. Lêers wat jy afgelaai het, bly op jou toestel totdat jy hulle uitvee.</p>
 <h2>Kontak</h2><p>Vir vrae of ’n versoek om iets uit te vee, skryf aan <a href="mailto:bariscelik.apps@gmail.com">bariscelik.apps@gmail.com</a>. Ons gebruik jou boodskap en adres net om jou te antwoord.</p>
