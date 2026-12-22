@@ -12,13 +12,13 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Yuvaly: shared family calendar and shopping list | Baris Celik</title>
-  <meta name="description" content="Yuvaly is a simple shared family calendar and shopping list for Android. A colour per family member, home time zones for families across countries, and a shopping list that reads product links. No ads. English and Turkish.">
+  <meta name="description" content="Yuvaly is a simple shared family calendar and shopping list for Android and iPhone. A colour per family member, home time zones for families across countries, and a shopping list that reads product links. No ads. English and Turkish.">
   <link rel="icon" href="img/icon.png" type="image/png">
   <link rel="apple-touch-icon" href="img/icon.png">
   <link rel="canonical" href="https://bariscelik77.github.io/Quality/views/Yuvaly/yuvaly.html">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Yuvaly: shared family calendar and shopping list">
-  <meta property="og:description" content="A simple shared family calendar and shopping list for Android. A colour per family member, home time zones, a shopping list that reads product links. No ads.">
+  <meta property="og:description" content="A simple shared family calendar and shopping list for Android and iPhone. A colour per family member, home time zones, a shopping list that reads product links. No ads.">
   <meta property="og:url" content="https://bariscelik77.github.io/Quality/views/Yuvaly/yuvaly.html">
   <meta property="og:image" content="https://bariscelik77.github.io/Quality/views/Yuvaly/img/feature.png">
   <meta property="og:image:width" content="1024">
@@ -29,7 +29,7 @@
     "@context": "https://schema.org",
     "@type": "MobileApplication",
     "name": "Yuvaly",
-    "operatingSystem": "Android",
+    "operatingSystem": "Android, iOS",
     "applicationCategory": "LifestyleApplication",
     "description": "Simple shared family calendar and shopping list. A colour per family member, home time zones per member, a shared shopping list that reads product links. No ads. English and Turkish.",
     "inLanguage": ["en", "tr"],
@@ -74,7 +74,7 @@
     .app-id { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; }
     .app-id img { width: 64px; height: 64px; border-radius: 16px; box-shadow: 0 6px 16px rgba(31,41,55,.15); }
     .app-id b { font-size: 28px; font-weight: 800; color: var(--blue); letter-spacing: -.01em; }
-    .badge { display: inline-block; font-size: 13px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: var(--orange-ink); background: #FFEDD5; border-radius: 999px; padding: 4px 12px; margin-bottom: 14px; }
+    .badge { display: inline-block; font-size: 13px; font-weight: 800; color: var(--orange-ink); background: #FFEDD5; border-radius: 999px; padding: 4px 12px; margin-bottom: 14px; }
     .hero h1 { font-size: clamp(34px, 5vw, 54px); line-height: 1.08; letter-spacing: -.02em; margin: 0 0 16px; font-weight: 800; }
     .hero h1 em { font-style: normal; color: var(--orange); }
     .lede { color: var(--ink-2); font-size: 19px; margin: 0 0 26px; max-width: 540px; }
@@ -90,20 +90,10 @@
     .facts li::before { content: "✓ "; color: var(--green); font-weight: 800; }
     @media (max-width: 900px) { .hero .wrap { grid-template-columns: minmax(0, 1fr); gap: 40px; } .hero { padding: 40px 0 44px; } }
 
-    /* phone mock-up (made-up demo family, no real data) */
+    /* phone frame around an app screenshot (demo family, no real data) */
     .phone { width: 300px; max-width: 100%; margin: 0 auto; background: #111827; border-radius: 40px; padding: 10px; box-shadow: 0 30px 60px rgba(31,41,55,.25); }
-    .screen { background: var(--cream); border-radius: 31px; overflow: hidden; padding: 18px 14px 16px; min-height: 520px; display: flex; flex-direction: column; gap: 10px; }
-    .screen .bar { display: flex; justify-content: space-between; align-items: center; font-weight: 800; }
-    .screen .bar b { font-size: 20px; }
-    .screen .bar span { font-size: 13px; color: var(--ink-3); }
-    .who { display: flex; gap: 6px; flex-wrap: wrap; }
-    .who span { font-size: 12px; font-weight: 800; color: #fff; border-radius: 999px; padding: 3px 9px; }
-    .day { font-size: 12px; font-weight: 800; color: var(--ink-3); text-transform: uppercase; letter-spacing: .05em; margin-top: 4px; }
-    .ev { background: #fff; border-radius: 14px; padding: 9px 11px; border-left: 6px solid var(--c); display: flex; justify-content: space-between; gap: 8px; align-items: center; box-shadow: 0 1px 2px rgba(0,0,0,.04); }
-    .ev b { font-size: 14px; display: block; line-height: 1.25; }
-    .ev small { font-size: 12px; color: var(--ink-3); }
-    .ev i { font-style: normal; font-size: 11px; font-weight: 800; color: var(--c); background: color-mix(in srgb, var(--c) 12%, #fff); border-radius: 999px; padding: 2px 8px; white-space: nowrap; }
-    .fab { margin-top: auto; align-self: flex-end; width: 48px; height: 48px; border-radius: 16px; background: var(--orange); color: #fff; display: grid; place-items: center; font-size: 28px; font-weight: 800; box-shadow: 0 6px 14px rgba(249,115,22,.35); }
+    .phone img { display: block; width: 100%; height: auto; border-radius: 31px; }
+    .phone img[hidden] { display: none; }
 
     /* sections */
     section.block { padding: 72px 0; }
@@ -197,38 +187,26 @@
     <div class="wrap">
       <div>
         <div class="app-id"><img src="img/icon.png" alt="" width="64" height="64"><b>Yuvaly</b></div>
-        <div class="badge" data-i18n="badge">Android · closed testing</div>
+        <div class="badge" data-i18n="badge">Android in testing · iPhone soon</div>
         <h1 data-i18n="h1">Your family's calendar and shopping list, <em>together</em></h1>
         <p class="lede" data-i18n="lede">Yuvaly is a simple shared family calendar and shopping list, easier than Google Calendar. Everyone in the family has a colour, adding an event takes a few taps, and the whole family sees the same calendar and list live.</p>
         <div class="btns">
           <a class="btn btn-main" href="#beta" data-i18n="b1">Become a tester</a>
           <a class="btn btn-line" href="#features" data-i18n="b2">What it does</a>
           <a class="btn btn-line" id="playBtn" href="#" aria-disabled="true" data-i18n="b3">Google Play: coming soon</a>
+          <a class="btn btn-line" id="iosBtn" href="#" aria-disabled="true" data-i18n="b4">App Store: coming soon</a>
         </div>
         <ul class="facts">
           <li data-i18n="f1">No ads</li>
           <li data-i18n="f2">English and Turkish</li>
-          <li data-i18n="f3">Android now, iPhone later</li>
+          <li data-i18n="f3">Android and iPhone</li>
         </ul>
       </div>
 
-      <!-- made-up demo family, no real data -->
-      <div class="phone" role="img" aria-label="Preview of the Yuvaly calendar with a demo family" data-i18n-attr="aria-label:mock_alt">
-        <div class="screen">
-          <div class="bar"><b data-i18n="m_today">This week</b><span>👥</span></div>
-          <div class="who">
-            <span style="background:#3B82F6">Can</span><span style="background:#EC4899">Elif</span><span style="background:#22C55E">Deniz</span><span style="background:#A855F7">Ada</span><span style="background:#F59E0B" data-i18n="m_gm">Grandma</span>
-          </div>
-          <div class="day" data-i18n="m_d1">Monday</div>
-          <div class="ev" style="--c:#22C55E"><div><b data-i18n="m_e1">Swimming lesson</b><small>Deniz · 16:30</small></div><i data-i18n="m_c1">Course</i></div>
-          <div class="ev" style="--c:#EC4899"><div><b data-i18n="m_e2">Flight to Dubai</b><small>Elif · 09:15 <span data-i18n="m_tz">(her time)</span></small></div><i data-i18n="m_c2">Travel</i></div>
-          <div class="day" data-i18n="m_d2">Wednesday</div>
-          <div class="ev" style="--c:#A855F7"><div><b data-i18n="m_e3">School trip</b><small>Ada · 08:00</small></div><i data-i18n="m_c3">School</i></div>
-          <div class="ev" style="--c:#F59E0B"><div><b data-i18n="m_e4">Grandma's birthday 🎂</b><small data-i18n="m_all">All day</small></div><i data-i18n="m_c4">Birthday</i></div>
-          <div class="day" data-i18n="m_d3">Fri – Sun</div>
-          <div class="ev" style="--c:#3B82F6"><div><b data-i18n="m_e5">Days off</b><small>Can · 3 <span data-i18n="m_days">days</span></small></div><i data-i18n="m_c5">Leave</i></div>
-          <div class="fab" aria-hidden="true">+</div>
-        </div>
+      <!-- app screenshot with a made-up demo family, no real data -->
+      <div class="phone">
+        <img data-lang="en" src="img/1-calendar.png" alt="Yuvaly calendar with a demo family" width="720" height="1565">
+        <img data-lang="tr" hidden lang="tr" src="img/4-calendar-tr.png" alt="Örnek bir aileyle Yuvaly takvimi" width="720" height="1565">
       </div>
     </div>
   </section>
@@ -255,7 +233,7 @@
         <div class="fcard" style="--bg:#FFEDD5">
           <div class="ico" aria-hidden="true">🛒</div>
           <h3 data-i18n="c3h">A shared shopping list</h3>
-          <p data-i18n="c3p">Share a product link from any shop app and Yuvaly fetches the name and photo. The price is editable, and items sort into Must buy, Optional and Groceries.</p>
+          <p data-i18n="c3p">Share a product link from a shop app on Android, or paste the link on iPhone, and Yuvaly fetches the name and photo. The price is editable, and items sort into Must buy, Optional and Groceries.</p>
         </div>
         <div class="fcard" style="--bg:#DCFCE7">
           <div class="ico" aria-hidden="true">👨‍👩‍👧</div>
@@ -265,12 +243,12 @@
         <div class="fcard" style="--bg:#EDE9FE">
           <div class="ico" aria-hidden="true">🔒</div>
           <h3 data-i18n="c5h">Simple and private</h3>
-          <p data-i18n="c5p">Sign in with Google. No ads. You can delete your account inside the app at any time.</p>
+          <p data-i18n="c5p">Sign in with Google, or with Apple on iPhone. No ads. You can delete your account inside the app at any time.</p>
         </div>
         <div class="fcard" style="--bg:#FEF9C3">
           <div class="ico" aria-hidden="true">💬</div>
           <h3 data-i18n="c6h">English and Turkish</h3>
-          <p data-i18n="c6p">Switch the language inside the app. Android now; an iPhone version is planned for later.</p>
+          <p data-i18n="c6p">Switch the language inside the app, on Android and on iPhone.</p>
         </div>
       </div>
     </div>
@@ -283,10 +261,10 @@
       <h2 data-i18n="sh">A look inside</h2>
       <p class="sec-p" data-i18n="sp">Screens from the app with a made-up demo family.</p>
       <div class="shots">
-        <figure><button type="button" class="zoom" aria-label="Enlarge" data-i18n-attr="aria-label:zoom"><img src="img/1-calendar.png" alt="Family calendar with a colour per member" data-i18n-attr="alt:s1a" width="720" height="1280"></button><figcaption data-i18n="s1">Family calendar</figcaption></figure>
-        <figure><button type="button" class="zoom" aria-label="Enlarge" data-i18n-attr="aria-label:zoom"><img src="img/2-quick-event.png" alt="Adding an event in a few taps" data-i18n-attr="alt:s2a" width="720" height="1280"></button><figcaption data-i18n="s2">Quick event entry</figcaption></figure>
-        <figure><button type="button" class="zoom" aria-label="Enlarge" data-i18n-attr="aria-label:zoom"><img src="img/3-shopping.png" alt="Shared shopping list with product photos" data-i18n-attr="alt:s3a" width="720" height="1280"></button><figcaption data-i18n="s3">Shared shopping list</figcaption></figure>
-        <figure><button type="button" class="zoom" aria-label="Enlarge" data-i18n-attr="aria-label:zoom"><img src="img/4-calendar-tr.png" alt="The calendar in Turkish" data-i18n-attr="alt:s4a" width="720" height="1280"></button><figcaption data-i18n="s4">In Turkish too</figcaption></figure>
+        <figure><button type="button" class="zoom" aria-label="Enlarge" data-i18n-attr="aria-label:zoom"><img src="img/1-calendar.png" alt="Family calendar with a colour per member" data-i18n-attr="alt:s1a" width="720" height="1565"></button><figcaption data-i18n="s1">Family calendar</figcaption></figure>
+        <figure><button type="button" class="zoom" aria-label="Enlarge" data-i18n-attr="aria-label:zoom"><img src="img/2-quick-event.png" alt="Adding an event in a few taps" data-i18n-attr="alt:s2a" width="720" height="1565"></button><figcaption data-i18n="s2">Quick event entry</figcaption></figure>
+        <figure><button type="button" class="zoom" aria-label="Enlarge" data-i18n-attr="aria-label:zoom"><img src="img/3-shopping.png" alt="Shared shopping list with product photos" data-i18n-attr="alt:s3a" width="720" height="1565"></button><figcaption data-i18n="s3">Shared shopping list</figcaption></figure>
+        <figure><button type="button" class="zoom" aria-label="Enlarge" data-i18n-attr="aria-label:zoom"><img src="img/4-calendar-tr.png" alt="The calendar in Turkish" data-i18n-attr="alt:s4a" width="720" height="1565"></button><figcaption data-i18n="s4">In Turkish too</figcaption></figure>
       </div>
     </div>
   </section>
@@ -298,7 +276,7 @@
       <h2 data-i18n="hh">Ready in three steps</h2>
       <p class="sec-p" data-i18n="hp">No setup, no invite needed to start: a new family is created for you.</p>
       <ol class="steps">
-        <li data-i18n="st1"><b>Sign in with Google</b>Your family calendar and list are created straight away.</li>
+        <li data-i18n="st1"><b>Sign in with Google or Apple</b>Google works on Android and iPhone, Apple on iPhone. Your family calendar and list are created straight away.</li>
         <li data-i18n="st2"><b>Add your family</b>Give each person a colour and a home time zone. Children don't need their own account.</li>
         <li data-i18n="st3"><b>Invite your partner</b>Share the invite code. From then on you both see the same calendar and list, live.</li>
       </ol>
@@ -311,7 +289,7 @@
       <div class="beta">
         <div>
           <h2 data-i18n="bh">Help us test Yuvaly</h2>
-          <p data-i18n="bp">Yuvaly is in closed testing on Google Play. Testers are welcome: send us an email and we'll add you.</p>
+          <p data-i18n="bp">Yuvaly is in closed testing on Google Play, and the iPhone version is coming soon. Android testers are welcome: send us an email and we'll add you.</p>
           <ol data-lang="en">
             <li>Email us from the Google account you use on Google Play.</li>
             <li>We add you to the testers list and send you the Play link.</li>
@@ -328,7 +306,7 @@
             <a class="btn btn-main" id="testerBtn" href="mailto:bariscelik.apps@gmail.com?subject=Yuvaly%20tester" data-i18n="bb">Email to join the test</a>
             <a class="btn btn-line" href="yuvaly-feedback.html" data-i18n="bf">Send feedback</a>
           </div>
-          <p class="note" data-i18n="bn">bariscelik.apps@gmail.com · Android only for now. The Google Play link goes here when the app is public.</p>
+          <p class="note" data-i18n="bn">bariscelik.apps@gmail.com · Testing is on Android for now. The Google Play and App Store links go on this page when the app is public.</p>
         </div>
       </div>
     </div>
@@ -338,10 +316,11 @@
   <section class="block white" id="links">
     <div class="wrap">
       <div class="kicker" data-i18n="lk">Links</div>
-      <h2 data-i18n="lh">Privacy, feedback and contact</h2>
-      <p class="sec-p" data-i18n="lp">Your family's data is visible only to your family. Read the full privacy policy for what the app stores and how to delete it.</p>
+      <h2 data-i18n="lh">Privacy, support and contact</h2>
+      <p class="sec-p" data-i18n="lp">Your family's data is visible only to your family. Read the full privacy policy for what the app stores and how to delete it. The support page explains how to join a family and delete your account.</p>
       <div class="links">
-        <a href="https://docs.google.com/document/d/1aqFemhm0sbuFxb0axPGPcXY_90PC2RwcDdPe4Dc1z80/view" target="_blank" rel="noopener" data-i18n="l1">Privacy policy ↗</a>
+        <a href="https://sites.google.com/view/yuvaly-privacy-policy" target="_blank" rel="noopener" data-i18n="l1">Privacy policy ↗</a>
+        <a href="https://sites.google.com/view/yuvaly-privacy-policy/support" target="_blank" rel="noopener" data-i18n="l4">Help and support ↗</a>
         <a href="yuvaly-feedback.html" data-i18n="l2">Feedback</a>
         <a href="mailto:bariscelik.apps@gmail.com?subject=Yuvaly" data-i18n="l3">Contact: bariscelik.apps@gmail.com</a>
       </div>
@@ -357,77 +336,72 @@
   <button type="button" class="next" aria-label="Next" data-i18n-attr="aria-label:lb_next">›</button>
 </div>
 
-<div class="updated" data-i18n="updated">Last updated: 20 Dec 2026</div>
+<div class="updated" data-i18n="updated">Last updated: 22 Dec 2026</div>
 <style>.updated { position: fixed; right: 12px; bottom: 10px; z-index: 40; font: 600 12px/1.2 Inter, system-ui, sans-serif; color: #5b6b66; background: rgba(255,255,255,.88); border: 1px solid rgba(0,0,0,.08); border-radius: 999px; padding: 5px 10px; pointer-events: none; box-shadow: 0 1px 3px rgba(0,0,0,.08); }</style>
 <footer class="site-foot">
   <div class="wrap">
     <span>© 2026 Yuvaly · Baris Celik</span>
-    <span><a href="../../index.html">Home</a> · <a href="https://docs.google.com/document/d/1aqFemhm0sbuFxb0axPGPcXY_90PC2RwcDdPe4Dc1z80/view" target="_blank" rel="noopener" data-i18n="l1f">Privacy policy</a> · <a href="yuvaly-feedback.html" data-i18n="l2">Feedback</a></span>
+    <span><a href="../../index.html">Home</a> · <a href="https://sites.google.com/view/yuvaly-privacy-policy" target="_blank" rel="noopener" data-i18n="l1f">Privacy policy</a> · <a href="https://sites.google.com/view/yuvaly-privacy-policy/support" target="_blank" rel="noopener" data-i18n="l4f">Support</a> · <a href="yuvaly-feedback.html" data-i18n="l2">Feedback</a></span>
   </div>
 </footer>
 
 <script>
 window.I18N_TR = {
   __title: 'Yuvaly: ortak aile takvimi ve alışveriş listesi | Baris Celik',
-  updated: 'Son güncelleme: 20 Aralık 2026',
-  badge: 'Android · kapalı test',
+  updated: 'Son güncelleme: 22 Aralık 2026',
+  badge: 'Android testte · iPhone yakında',
   h1: 'Ailenizin takvimi ve alışveriş listesi, <em>bir arada</em>',
   lede: 'Yuvaly, Google Takvim’den daha kolay, basit bir ortak aile takvimi ve alışveriş listesidir. Ailede herkesin bir rengi var, etkinlik eklemek birkaç dokunuş sürer ve tüm aile aynı takvimi ve listeyi canlı görür.',
-  b1: 'Test kullanıcısı olun', b2: 'Ne yapıyor', b3: 'Google Play: yakında',
-  f1: 'Reklam yok', f2: 'Türkçe ve İngilizce', f3: 'Şimdi Android, iPhone daha sonra',
-  mock_alt: 'Örnek bir aileyle Yuvaly takviminin önizlemesi',
-  m_today: 'Bu hafta', m_gm: 'Babaanne', m_d1: 'Pazartesi', m_d2: 'Çarşamba', m_d3: 'Cuma – Pazar',
-  m_e1: 'Yüzme dersi', m_e2: 'Dubai uçuşu', m_tz: '(onun saati)', m_e3: 'Okul gezisi', m_e4: 'Babaannenin doğum günü 🎂', m_all: 'Tüm gün', m_e5: 'İzin günleri', m_days: 'gün',
-  m_c1: 'Kurs', m_c2: 'Seyahat', m_c3: 'Okul', m_c4: 'Doğum günü', m_c5: 'İzin',
+  b1: 'Test kullanıcısı olun', b2: 'Ne yapıyor', b3: 'Google Play: yakında', b4: 'App Store: yakında',
+  f1: 'Reklam yok', f2: 'Türkçe ve İngilizce', f3: 'Android ve iPhone',
   fk: 'Özellikler', fh: 'Yoğun aileler için', fp: 'Yalnızca bir ailenin gerçekten kullandıkları: kim, ne zaman, nerede ve ne alınacak.',
   c1h: 'Her aile üyesine bir renk', c1p: 'Etkinliğin kime ait olduğunu bir bakışta görün. Hazır türlerle hızlı giriş; etkinlikler birden fazla güne yayılabilir.',
   c2h: 'Herkese kendi saat dilimi', c2p: 'Farklı ülkelerde yaşayan aileler için. Her etkinlik, ait olduğu kişinin saatine göre doğru görünür.',
-  c3h: 'Ortak alışveriş listesi', c3p: 'Herhangi bir mağaza uygulamasından ürün bağlantısını paylaşın, Yuvaly ürünün adını ve fotoğrafını getirsin. Fiyat düzenlenebilir; ürünler Mutlaka alınacak, İsteğe bağlı ve Market olarak ayrılır.',
+  c3h: 'Ortak alışveriş listesi', c3p: 'Android’de ürün bağlantısını mağaza uygulamasından paylaşın, iPhone’da ise bağlantıyı yapıştırın; Yuvaly ürünün adını ve fotoğrafını getirsin. Fiyat düzenlenebilir; ürünler Mutlaka alınacak, İsteğe bağlı ve Market olarak ayrılır.',
   c4h: 'Ailenizi bir kodla davet edin', c4p: 'Eşinize kısa bir kod gönderin. Katıldığında herkes aynı takvimi ve listeyi canlı olarak görür.',
-  c5h: 'Basit ve gizli', c5p: 'Google ile giriş. Reklam yok. Hesabınızı istediğiniz zaman uygulamanın içinden silebilirsiniz.',
-  c6h: 'Türkçe ve İngilizce', c6p: 'Dili uygulamanın içinden değiştirin. Şimdilik Android; iPhone sürümü daha sonra planlanıyor.',
+  c5h: 'Basit ve gizli', c5p: 'Google ile, iPhone’da Apple ile de giriş yapın. Reklam yok. Hesabınızı istediğiniz zaman uygulamanın içinden silebilirsiniz.',
+  c6h: 'Türkçe ve İngilizce', c6p: 'Android’de ve iPhone’da dili uygulamanın içinden değiştirin.',
   sk: 'Ekran görüntüleri', sh: 'İçeriden bir bakış', sp: 'Örnek bir aileyle uygulamadan ekranlar.',
   s1: 'Aile takvimi', s2: 'Hızlı etkinlik girişi', s3: 'Ortak alışveriş listesi', s4: 'Türkçe de var',
   s1a: 'Her üyenin rengiyle aile takvimi', s2a: 'Birkaç dokunuşla etkinlik ekleme', s3a: 'Ürün fotoğraflarıyla ortak alışveriş listesi', s4a: 'Türkçe takvim',
   hk: 'Nasıl çalışır', hh: 'Üç adımda hazır', hp: 'Kurulum yok, başlamak için davet gerekmez: sizin için yeni bir aile oluşturulur.',
-  st1: '<b>Google ile giriş yapın</b>Aile takviminiz ve listeniz hemen oluşturulur.',
+  st1: '<b>Google veya Apple ile giriş yapın</b>Google, Android ve iPhone’da; Apple ise iPhone’da çalışır. Aile takviminiz ve listeniz hemen oluşturulur.',
   st2: '<b>Ailenizi ekleyin</b>Her kişiye bir renk ve saat dilimi verin. Çocukların kendi hesabı gerekmez.',
   st3: '<b>Eşinizi davet edin</b>Davet kodunu paylaşın. Artık ikiniz de aynı takvimi ve listeyi canlı görürsünüz.',
-  bh: 'Yuvaly’yi test etmemize yardım edin', bp: 'Yuvaly, Google Play’de kapalı testte. Test kullanıcılarına kapımız açık: bize e-posta gönderin, sizi ekleyelim.',
+  bh: 'Yuvaly’yi test etmemize yardım edin', bp: 'Yuvaly, Google Play’de kapalı testte; iPhone sürümü de yakında geliyor. Android test kullanıcılarına kapımız açık: bize e-posta gönderin, sizi ekleyelim.',
   bb: 'Teste katılmak için e-posta gönderin', bf: 'Geri bildirim gönderin',
-  bn: 'bariscelik.apps@gmail.com · Şimdilik yalnızca Android. Uygulama herkese açıldığında Google Play bağlantısı buraya eklenecek.',
-  lk: 'Bağlantılar', lh: 'Gizlilik, geri bildirim ve iletişim', lp: 'Ailenizin verilerini yalnızca aileniz görür. Uygulamanın neleri sakladığını ve nasıl silineceğini gizlilik politikasında okuyun.',
+  bn: 'bariscelik.apps@gmail.com · Test şimdilik yalnızca Android’de. Uygulama herkese açıldığında Google Play ve App Store bağlantıları bu sayfaya eklenecek.',
+  lk: 'Bağlantılar', lh: 'Gizlilik, destek ve iletişim', lp: 'Ailenizin verilerini yalnızca aileniz görür. Uygulamanın neleri sakladığını ve nasıl silineceğini gizlilik politikasında okuyun. Destek sayfası, bir aileye nasıl katılacağınızı ve hesabınızı nasıl sileceğinizi anlatır.',
   zoom: 'Büyüt', lb_close: 'Kapat', lb_prev: 'Önceki', lb_next: 'Sonraki',
-  l1: 'Gizlilik politikası ↗', l1f: 'Gizlilik politikası', l2: 'Geri bildirim', l3: 'İletişim: bariscelik.apps@gmail.com'
+  l1: 'Gizlilik politikası ↗', l1f: 'Gizlilik politikası', l4: 'Yardım ve destek ↗', l4f: 'Destek', l2: 'Geri bildirim', l3: 'İletişim: bariscelik.apps@gmail.com'
 };
 </script>
 <script src="../../assets/js/lang.js"></script>
 <script src="../../assets/js/apps-menu.js"></script>
 <script>
 /* =====================================================================
-   GOOGLE PLAY: when Yuvaly is public, paste the Play link here.
-   The "coming soon" button then becomes a real "Get it on Google Play" button.
+   STORE LINKS: when Yuvaly is public in a store, paste that store's link here.
+   The "coming soon" button then becomes a real download button.
    Example: var PLAY_URL = 'https://play.google.com/store/apps/details?id=com.famplanner.app';
    ===================================================================== */
 var PLAY_URL = '';
+var APPSTORE_URL = '';
 
 (function () {
   var L = I18N.L;
-  var play = document.getElementById('playBtn');
-  function playLabel() {
-    if (!PLAY_URL) return;
-    play.textContent = L('Get it on Google Play', 'Google Play’den indirin');
+  function storeButton(id, url, en, tr) {
+    var btn = document.getElementById(id);
+    if (!url) { btn.addEventListener('click', function (e) { e.preventDefault(); }); return; }
+    function label() { btn.textContent = L(en, tr); }
+    btn.removeAttribute('aria-disabled');
+    btn.removeAttribute('data-i18n');
+    btn.href = url; btn.target = '_blank'; btn.rel = 'noopener';
+    btn.className = 'btn btn-main';
+    label();
+    I18N.on(label);
   }
-  if (PLAY_URL) {
-    play.removeAttribute('aria-disabled');
-    play.removeAttribute('data-i18n');
-    play.href = PLAY_URL; play.target = '_blank'; play.rel = 'noopener';
-    play.className = 'btn btn-main';
-    playLabel();
-    I18N.on(playLabel);
-  } else {
-    play.addEventListener('click', function (e) { e.preventDefault(); });
-  }
+  storeButton('playBtn', PLAY_URL, 'Get it on Google Play', 'Google Play’den indirin');
+  storeButton('iosBtn', APPSTORE_URL, 'Download on the App Store', 'App Store’dan indirin');
 
   /* tester email subject in the visitor's language */
   var tester = document.getElementById('testerBtn');
