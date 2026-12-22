@@ -2,14 +2,15 @@
   "My Apps" drop-down in the top menu of every page.
   How a page uses it: give the menu link data-apps-menu, e.g.
     <a href="../../index.html#apps" data-apps-menu>My Apps</a>
-  and load this script after the header. Clicking the link opens a small list (Reelmetry, Yuvaly)
+  and load this script after the header. Clicking the link opens a small list (Reelmetry, Yuvaly, HerdTrack)
   instead of following the link; without JavaScript the link goes to the Apps section on the home page.
   To add an app, add a line to APPS (path is from the site root).
 */
 (function () {
   var APPS = [
     { name: 'Reelmetry', en: 'Ride videos with live data', tr: 'Canlı verili sürüş videoları', path: 'views/Cycling/cycling.html', icon: 'views/Cycling/ridevideo/img/icon-192.png' },
-    { name: 'Yuvaly', en: 'Family calendar and shopping list', tr: 'Aile takvimi ve alışveriş listesi', path: 'views/Yuvaly/yuvaly.html', icon: 'views/Yuvaly/img/icon.png' }
+    { name: 'Yuvaly', en: 'Family calendar and shopping list', tr: 'Aile takvimi ve alışveriş listesi', path: 'views/Yuvaly/yuvaly.html', icon: 'views/Yuvaly/img/icon.png' },
+    { name: 'HerdTrack', en: 'Herd book for cattle farms', tr: 'Sığır çiftlikleri için sürü defteri', path: 'views/HerdTrack/index.html', icon: 'views/HerdTrack/img/icon.png' }
   ];
   var me = document.currentScript;
   var root = new URL('../../', me ? me.src : location.href);
@@ -41,7 +42,8 @@
       a.href = url.href; a.setAttribute('role', 'menuitem');
       var path = url.pathname.replace(/\/index\.html$/, '/');
       var inApp = here === path || (app.name === 'Reelmetry' && here.indexOf('/views/Cycling/') !== -1) ||
-                  (app.name === 'Yuvaly' && here.indexOf('/views/Yuvaly/') !== -1);
+                  (app.name === 'Yuvaly' && here.indexOf('/views/Yuvaly/') !== -1) ||
+                  (app.name === 'HerdTrack' && here.indexOf('/views/HerdTrack/') !== -1);
       if (inApp) a.setAttribute('aria-current', 'page');
       var img = document.createElement('img'); img.src = new URL(app.icon, root).href; img.alt = ''; img.width = 36; img.height = 36;
       var txt = document.createElement('span');
