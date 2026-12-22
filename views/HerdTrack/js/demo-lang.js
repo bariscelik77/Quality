@@ -1,11 +1,11 @@
 /*
-  EN/TR switch for the demo screens. The page text stays in English; Turkish comes from the list below.
-  Shares the saved "lang" setting with the rest of the site.
+  Languages for the demo screens. The page text stays in English; Turkish comes from the list below
+  and Afrikaans from demo-af.js. A new text on a demo screen needs an entry in both lists.
   data-tr on an element gives its Turkish text where the same English word means something else.
   Look-up order: the whole text, then each part between " · ", then the patterns for dates and amounts.
 */
 (function () {
-  var T = {
+  var TR = {
     /* menu and shared */
     'Dashboard': 'Gösterge paneli', 'Herd': 'Sürü', 'Health': 'Sağlık', 'Breeding': 'Üreme', 'Calves': 'Buzağılar',
     'Weights & Growth': 'Tartım ve büyüme', 'Pastures': 'Meralar', 'Feed & Inventory': 'Yem ve stok', 'Tasks': 'Görevler',
@@ -89,63 +89,57 @@
     '14 Nov 2024 (25 mo)': '14 Kas 2024 (25 ay)', 'Origin': 'Kaynak', 'Born on farm': 'Çiftlikte doğdu', 'Location': 'Konum', 'Body condition': 'Kondisyon', 'Live sensor (collar)': 'Canlı sensör (tasma)', 'Body temp': 'Vücut ısısı', 'Rumination (24 h)': 'Geviş (24 saat)', '312 min ▼': '312 dk ▼', 'Activity': 'Hareket', 'Normal': 'Normal', 'Growth curve': 'Büyüme eğrisi', '17 weigh-ins': '17 tartım', 'Activity timeline': 'Olay geçmişi', 'Treatment': 'Tedavi',
     'suspected BRD': 'BRD şüphesi', 'Withdrawal until Jan 18': '18 Oca’ya kadar arınma süresi', 'Pregnancy confirmed (ultrasound), 112 days': 'Gebelik kesinleşti (ultrason), 112 gün', 'ADG 0.95 kg/day': 'günlük artış 0.95 kg', 'Vaccination': 'Aşılama', 'Gestation progress': 'Gebelik ilerlemesi', '133 / 283 days': '133 / 283 gün', 'Due date': 'Beklenen tarih', 'Calvings': 'Doğumlar', 'Last calf': 'Son buzağı', 'This animal': 'Bu hayvan', '6M': '6A'
   };
-  var M = { Jan: 'Oca', Feb: 'Şub', Mar: 'Mar', May: 'May', Jul: 'Tem', Aug: 'Ağu', Sep: 'Eyl', Oct: 'Eki', Nov: 'Kas', Dec: 'Ara' };
-  var MO = '(' + Object.keys(M).join('|') + ')';
-  var P = [
-    [new RegExp('^(Due )?' + MO + ' (\\d\\d)$'), function (m, due, mo, d) { return (due ? 'Beklenen ' : '') + (+d) + ' ' + M[mo]; }],
-    [new RegExp('^(Due )?(\\d+) ' + MO + '( \\d{4})?$'), function (m, due, d, mo, y) { return (due ? 'Beklenen ' : '') + (+d) + ' ' + M[mo] + (y || ''); }],
-    [new RegExp('^' + MO + '$'), function (m) { return M[m]; }],
-    [new RegExp('^Clear for sale / slaughter on ' + MO + ' (\\d\\d)$'), function (m, mo, d) { return 'Satış ve kesim serbest: ' + (+d) + ' ' + M[mo]; }],
-    [/^([\d,]+) head$/, '$1 baş'], [/^(\d+) days left$/, '$1 gün kaldı'], [/^(\d+) (?:days|d)$/, '$1 gün'], [/^Target (\d+) d$/, 'Hedef $1 gün'],
-    [/^(\d+) min ago$/, '$1 dk önce'], [/^(\d+) h ago$/, '$1 saat önce'], [/^Lot (\S+)$/, 'Parti $1'], [/^SAR ([\d.,]+)( \/ kg)?$/, '$1 SAR$2'], [/^([\d.]+)%$/, '%$1'], [/^(· )?([\d.]+) ?m$/, '$1$2 ay']
-  ];
+  var MONTHS = 'Jan Feb Mar May Jul Aug Sep Oct Nov Dec'.split(' ');
+  var MO = '(' + MONTHS.join('|') + ')';
+  function months(names) { var o = {}; names.split(' ').forEach(function (n, i) { o[MONTHS[i]] = n; }); return o; }
 
-  function one(s) {
-    if (Object.prototype.hasOwnProperty.call(T, s)) return T[s];
-    for (var i = 0; i < P.length; i++) if (P[i][0].test(s)) return s.replace(P[i][0], P[i][1]);
+  /* each language: words, month names, the text for "due" and "clear for sale", patterns, thousands separator */
+  var LANGS = {
+    tr: { words: TR, months: months('Oca Şub Mar May Tem Ağu Eyl Eki Kas Ara'), due: 'Beklenen ', clear: 'Satış ve kesim serbest: ', thousands: '.',
+      patterns: [[/^([\d,]+) head$/, '$1 baş'], [/^(\d+) days left$/, '$1 gün kaldı'], [/^(\d+) (?:days|d)$/, '$1 gün'], [/^Target (\d+) d$/, 'Hedef $1 gün'],
+        [/^(\d+) min ago$/, '$1 dk önce'], [/^(\d+) h ago$/, '$1 saat önce'], [/^Lot (\S+)$/, 'Parti $1'], [/^SAR ([\d.,]+)( \/ kg)?$/, '$1 SAR$2'], [/^([\d.]+)%$/, '%$1'], [/^(· )?([\d.]+) ?m$/, '$1$2 ay']] },
+    af: { words: window.DEMO_AF, months: months('Jan Feb Mrt Mei Jul Aug Sep Okt Nov Des'), due: 'Verwag ', clear: 'Verkoop en slag weer reg vanaf ', thousands: '\u00a0',
+      patterns: [[/^([\d,]+) head$/, '$1 diere'], [/^(\d+) days left$/, 'nog $1 dae'], [/^(\d+) (?:days|d)$/, '$1 dae'], [/^Target (\d+) d$/, 'Teiken $1 dae'],
+        [/^(\d+) min ago$/, '$1 min gelede'], [/^(\d+) h ago$/, '$1 uur gelede'], [/^(· )?([\d.]+) ?m$/, '$1$2 mnd'], [/^(\d+)Y$/, '$1J']] }
+  };
+
+  function one(s, L) {
+    if (Object.prototype.hasOwnProperty.call(L.words, s)) return L.words[s];
+    var m;
+    if ((m = new RegExp('^(Due )?' + MO + ' (\\d\\d)$').exec(s))) return (m[1] ? L.due : '') + (+m[3]) + ' ' + L.months[m[2]];
+    if ((m = new RegExp('^(Due )?(\\d+) ' + MO + '( \\d{4})?$').exec(s))) return (m[1] ? L.due : '') + (+m[2]) + ' ' + L.months[m[3]] + (m[4] || '');
+    if ((m = new RegExp('^' + MO + '$').exec(s))) return L.months[s];
+    if ((m = new RegExp('^Clear for sale / slaughter on ' + MO + ' (\\d\\d)$').exec(s))) return L.clear + (+m[2]) + ' ' + L.months[m[1]];
+    for (var i = 0; i < L.patterns.length; i++) if (L.patterns[i][0].test(s)) return s.replace(L.patterns[i][0], L.patterns[i][1]);
     return null;
   }
-  function tr(raw) {
+  function translate(raw, L) {
     var s = raw.replace(/\s+/g, ' ').trim();
-    if (!s) return raw;
-    var out = one(s);
-    if (out === null) out = s.split(' · ').map(function (p) { var t = one(p); return t === null ? p : t; }).join(' · ');
-    out = out.replace(/(\d)([.,])(?=\d)/g, function (m, d, c) { return d + (c === '.' ? ',' : '.'); });
+    if (!s || !L) return raw;
+    var out = one(s, L);
+    if (out === null) out = s.split(' · ').map(function (p) { var t = one(p, L); return t === null ? p : t; }).join(' · ');
+    out = out.replace(/(\d)([.,])(?=\d)/g, function (m, d, c) { return d + (c === '.' ? ',' : L.thousands); });
     return raw.match(/^\s*/)[0] + out + raw.match(/\s*$/)[0];
   }
 
-  var texts = [], attrs = [], title = document.title, lang;
+  var texts = [], attrs = [], title = document.title;
   var w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   while (w.nextNode()) if (!/^(SCRIPT|STYLE)$/.test(w.currentNode.parentNode.nodeName)) texts.push([w.currentNode, w.currentNode.data]);
   ['title', 'placeholder', 'aria-label'].forEach(function (a) {
     [].forEach.call(document.querySelectorAll('[' + a + ']'), function (n) { attrs.push([n, a, n.getAttribute(a)]); });
   });
 
-  function saved() { var l = ''; try { l = localStorage.getItem('lang') || ''; } catch (e) {} return l === 'en' || l === 'tr' ? l : (/^tr\b/i.test(navigator.language || '') ? 'tr' : 'en'); }
-  function apply(l) {
-    lang = l;
-    texts.forEach(function (t) { t[0].data = l === 'tr' ? t[0].parentNode.getAttribute('data-tr') || tr(t[1]) : t[1]; });
-    attrs.forEach(function (t) { t[0].setAttribute(t[1], l === 'tr' ? tr(t[2]) : t[2]); });
-    document.title = l === 'tr' ? tr(title) : title;
-    document.documentElement.lang = l;
-    [].forEach.call(document.querySelectorAll('.lang-sw button'), function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-l') === l ? 'true' : 'false'); });
+  /* the phone screens sit inside mobile/index.html, which has the button */
+  var slot = window.self === window.top && document.querySelector('[data-lang-slot]');
+  if (slot) {
+    var box = document.createElement('div');
+    box.setAttribute('data-lang-sw', '');
+    slot.parentNode.insertBefore(box, slot);
   }
-
-  /* the phone screens sit inside mobile/index.html, which has the switch and passes the choice on */
-  var framed = window.self !== window.top;
-  if (!framed) {
-    var sw = document.createElement('div');
-    sw.className = 'lang-sw'; sw.setAttribute('role', 'group'); sw.setAttribute('aria-label', 'Language / Dil');
-    sw.innerHTML = '<button type="button" data-l="en" lang="en">EN</button><button type="button" data-l="tr" lang="tr">TR</button>';
-    sw.addEventListener('click', function (e) {
-      var b = e.target.closest('button'); if (!b) return;
-      try { localStorage.setItem('lang', b.getAttribute('data-l')); } catch (x) {}
-      apply(b.getAttribute('data-l'));
-    });
-    var slot = document.querySelector('[data-lang-slot]');
-    if (slot) slot.parentNode.insertBefore(sw, slot);
-  }
-  window.addEventListener('storage', function (e) { if (e.key === 'lang' && saved() !== lang) apply(saved()); });
-  window.addEventListener('pageshow', function () { if (saved() !== lang) apply(saved()); });
-  apply(saved());
+  window.HerdLang.start(function (l) {
+    var L = LANGS[l];
+    texts.forEach(function (t) { t[0].data = (l === 'tr' && t[0].parentNode.getAttribute('data-tr')) || translate(t[1], L); });
+    attrs.forEach(function (t) { t[0].setAttribute(t[1], translate(t[2], L)); });
+    document.title = translate(title, L);
+  });
 })();

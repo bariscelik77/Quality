@@ -8,9 +8,9 @@
 */
 (function () {
   var APPS = [
-    { name: 'Reelmetry', en: 'Ride videos with live data', tr: 'Canlı verili sürüş videoları', path: 'views/Cycling/cycling.html', icon: 'views/Cycling/ridevideo/img/icon-192.png' },
-    { name: 'Yuvaly', en: 'Family calendar and shopping list', tr: 'Aile takvimi ve alışveriş listesi', path: 'views/Yuvaly/yuvaly.html', icon: 'views/Yuvaly/img/icon.png' },
-    { name: 'HerdTrack', en: 'Herd book for cattle farms', tr: 'Sığır çiftlikleri için sürü defteri', path: 'views/HerdTrack/index.html', icon: 'views/HerdTrack/img/icon.png' }
+    { name: 'Reelmetry', en: 'Ride videos with live data', tr: 'Canlı verili sürüş videoları', af: 'Fietsritvideo’s met regstreekse data', path: 'views/Cycling/cycling.html', icon: 'views/Cycling/ridevideo/img/icon-192.png' },
+    { name: 'Yuvaly', en: 'Family calendar and shopping list', tr: 'Aile takvimi ve alışveriş listesi', af: 'Gesinskalender en inkopielys', path: 'views/Yuvaly/yuvaly.html', icon: 'views/Yuvaly/img/icon.png' },
+    { name: 'HerdTrack', en: 'Herd book for cattle farms', tr: 'Sığır çiftlikleri için sürü defteri', af: 'Kudderegister vir beesplase', path: 'views/HerdTrack/index.html', icon: 'views/HerdTrack/img/icon.png' }
   ];
   var me = document.currentScript;
   var root = new URL('../../', me ? me.src : location.href);
@@ -51,7 +51,7 @@
       var s = document.createElement('small');
       txt.appendChild(b); txt.appendChild(s);
       a.appendChild(img); a.appendChild(txt);
-      labels.push(function () { s.textContent = (document.documentElement.lang === 'tr') ? app.tr : app.en; });
+      labels.push(function () { s.textContent = app[document.documentElement.lang] || app.en; });
       menu.appendChild(a);
     });
     document.body.appendChild(menu);
