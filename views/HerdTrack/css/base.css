@@ -61,8 +61,8 @@ a{color:inherit;text-decoration:none}
 }
 
 .demo{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:9;background:var(--ink);color:#fff;border-radius:10px;padding:9px 16px;font-size:13.5px;width:max-content;max-width:calc(100vw - 24px);text-align:center}.demo a{color:#F3C883;text-decoration:underline}
-.lang-sw{display:inline-flex;flex:none;border:1px solid var(--line);border-radius:8px;overflow:hidden}
-.lang-sw button{font:inherit;font-size:12.5px;font-weight:600;border:0;background:#fff;color:#6b757b;min-width:38px;min-height:36px;cursor:pointer}
+.lang-sw{display:inline-flex;flex:none;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.lang-sw button{font:inherit;font-size:12.5px;font-weight:600;border:0;background:#fff;color:#6b757b;min-width:40px;height:36px;padding:0 10px;margin:0;border-radius:0;cursor:pointer}
 .lang-sw button[aria-pressed="true"]{background:#101314;color:#fff}
 .lang-sw button:focus-visible{outline:2px solid #0f5c4d;outline-offset:-2px}
 .mut>.lang-sw,body>.row>.lang-sw{margin-left:auto}
