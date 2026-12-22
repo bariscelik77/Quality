@@ -18,6 +18,7 @@
 <li><b>Births:</b> mother, date, calving ease, sire and calves.</li>
 <li><b>Costs:</b> type, date, amount, supplier, details and the animals it was for.</li>
 <li><b>Daily feed:</b> feed name, daily amount, price, dates and the animals that ate it.</li>
+<li><b>Fields:</b> field name, crop, area, season start, notes, spending and harvests.</li>
 <li><b>Settings:</b> farm name, gestation length, weaning age, expected carcass percentage and currency.</li>
 </ul>
 <p>Each record also keeps the time it was created or last changed. Buyer, supplier, breeder, technician, details and notes fields can hold details about other people, so enter only what you need.</p>
@@ -41,6 +42,7 @@
 <ul>
 <li><b>One animal:</b> open it and choose Delete this animal. An animal with matings, calves, costs or daily feed can be deleted only after those records are removed.</li>
 <li><b>One cost or daily feed:</b> open Costs, choose Edit, then Delete cost or Delete daily feed.</li>
+<li><b>One field:</b> open Costs, Fields, choose the field, then Delete this field. Its spending and harvests go with it. This is not possible while a daily feed comes from it.</li>
 <li><b>One mating:</b> open its Details and choose Delete mating. This is not offered once the birth is recorded.</li>
 <li><b>One birth and its calves:</b> open a calf and choose Undo this birth record. This is not possible once a calf was sold, moved to the herd or given its own costs or feed.</li>
 <li><b>Everything:</b> the owner deletes the HerdTrack page in Claude. Its storage is erased with it, and this cannot be undone. To keep a copy of the animal list, first use Settings, Download all animals.</li>
@@ -59,6 +61,7 @@
 <li><b>Doğumlar:</b> ana, tarih, doğumun kolaylığı, baba ve buzağılar.</li>
 <li><b>Maliyetler:</b> tür, tarih, tutar, tedarikçi, ayrıntı ve hangi hayvanlar için olduğu.</li>
 <li><b>Günlük yem:</b> yemin adı, günlük miktarı, fiyatı, tarihleri ve onu yiyen hayvanlar.</li>
+<li><b>Tarlalar:</b> tarla adı, ürün, alan, sezon başlangıcı, notlar, harcamalar ve hasatlar.</li>
 <li><b>Ayarlar:</b> çiftlik adı, gebelik süresi, sütten kesim yaşı, beklenen karkas yüzdesi ve para birimi.</li></ul>
 <p>Her kayıtta oluşturulma veya son değişiklik zamanı da tutulur. Alıcı, tedarikçi, yetiştirici, teknisyen, ayrıntı ve not alanları başka kişilerin bilgilerini içerebilir; bu yüzden yalnızca gerekeni yazın.</p>
 <p>Uygulamada reklam ve kendine ait bir kullanım analizi yoktur. Demo sayfaları ve örnek verilerle birlikte bu web sitesi yazdıklarınızı kaydetmez. Yalnızca dil seçiminiz tarayıcınızda tutulur. Site GitHub Pages üzerinde barınır; siteyi açtığınızda GitHub internet adresinizi görür.</p>
@@ -70,6 +73,7 @@
 <h2>Kayıtlar nasıl silinir</h2><p>Uygulamanın düğmeleri şimdilik İngilizcedir.</p><ul>
 <li><b>Tek hayvan:</b> hayvanı açın ve “Delete this animal” düğmesine basın. Çiftleşmesi, yavrusu, maliyeti veya günlük yemi olan bir hayvan, ancak o kayıtlar kaldırıldıktan sonra silinebilir.</li>
 <li><b>Tek maliyet veya günlük yem:</b> “Costs” bölümünde “Edit”, sonra “Delete cost” veya “Delete daily feed” düğmesine basın.</li>
+<li><b>Tek tarla:</b> “Costs” bölümünde “Fields” sekmesinden tarlayı açın ve “Delete this field” düğmesine basın. Harcamaları ve hasatları da silinir. Bu tarladan gelen bir günlük yem varken yapılamaz.</li>
 <li><b>Tek çiftleşme:</b> “Details” bölümünü açın ve “Delete mating” düğmesine basın. Doğum kaydedildikten sonra bu seçenek çıkmaz.</li>
 <li><b>Tek doğum ve buzağıları:</b> bir buzağıyı açın ve “Undo this birth record” düğmesine basın. Buzağı satıldıysa, sürüye alındıysa veya kendine ait maliyet ya da yem kaydı varsa bu yapılamaz.</li>
 <li><b>Her şey:</b> sayfanın sahibi HerdTrack sayfasını Claude'da siler. Deposu da onunla birlikte silinir ve geri alınamaz. Hayvan listesinin bir kopyası için önce “Settings” altında “Download all animals” düğmesini kullanın.</li></ul>
@@ -85,6 +89,7 @@
 <li><b>Geboortes:</b> moer, datum, kalfgemak, vaar en kalwers.</li>
 <li><b>Koste:</b> soort, datum, bedrag, verskaffer, besonderhede en die diere waarvoor dit was.</li>
 <li><b>Daaglikse voer:</b> naam van die voer, daaglikse hoeveelheid, prys, datums en die diere wat dit gevreet het.</li>
+<li><b>Lande:</b> naam van die land, gewas, oppervlakte, begin van die seisoen, notas, uitgawes en oeste.</li>
 <li><b>Instellings:</b> plaasnaam, dratyd, speenouderdom, verwagte karkaspersentasie en geldeenheid.</li></ul>
 <p>Elke rekord hou ook die tyd waarop dit geskep of laas verander is. Die velde vir koper, verskaffer, teler, tegnikus, besonderhede en notas kan besonderhede oor ander mense bevat, so tik net in wat jy nodig het.</p>
 <p>Die app het geen advertensies en geen eie gebruiksontleding nie. Hierdie webwerf, met sy demobladsye en voorbeelddata, stoor niks wat jy intik nie. Net jou taalkeuse word in jou blaaier gehou. Die webwerf word op GitHub Pages aangebied, so GitHub ontvang jou internetadres wanneer jy dit oopmaak.</p>
@@ -96,6 +101,7 @@
 <h2>Hoe om rekords uit te vee</h2><p>Die app se knoppies is nog in Engels.</p><ul>
 <li><b>Een dier:</b> maak dit oop en kies “Delete this animal”. ’n Dier met dekkings, kalwers, koste of daaglikse voer kan eers uitgevee word nadat daardie rekords verwyder is.</li>
 <li><b>Een koste of daaglikse voer:</b> maak “Costs” oop, kies “Edit” en dan “Delete cost” of “Delete daily feed”.</li>
+<li><b>Een land:</b> maak “Costs” en dan “Fields” oop, kies die land en dan “Delete this field”. Die uitgawes en oeste word saam uitgevee. Dit is nie moontlik terwyl daaglikse voer van die land kom nie.</li>
 <li><b>Een dekking:</b> maak “Details” oop en kies “Delete mating”. Dit is nie meer beskikbaar nadat die geboorte aangeteken is nie.</li>
 <li><b>Een geboorte en sy kalwers:</b> maak ’n kalf oop en kies “Undo this birth record”. Dit is nie moontlik nadat ’n kalf verkoop is, na die kudde geskuif is of sy eie koste of voer gekry het nie.</li>
 <li><b>Alles:</b> die eienaar vee die HerdTrack-bladsy in Claude uit. Die berging word saam uitgevee, en dit kan nie ongedaan gemaak word nie. Om ’n kopie van die dierelys te hou, gebruik eers “Download all animals” onder “Settings”.</li></ul>
