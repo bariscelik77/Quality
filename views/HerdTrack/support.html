@@ -4,8 +4,8 @@
 <meta name="description" content="Help with HerdTrack and how to contact us.">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap"><link rel="icon" href="img/icon.png" type="image/png"><link rel="stylesheet" href="css/base.css"><link rel="stylesheet" href="css/info.css">
 </head><body>
-<header><a class="brand" href="index.html">HerdTrack</a><nav aria-label="Information"><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="support.html" aria-current="page">Support</a></nav></header>
-<main>
+<header><a class="brand" href="index.html">HerdTrack</a><nav aria-label="Information"><a href="privacy.html"><span data-i18n="privacy">Privacy</span></a><a href="terms.html"><span data-i18n="terms">Terms</span></a><a href="support.html" aria-current="page"><span data-i18n="support">Support</span></a></nav><div class="lang-sw" role="group" aria-label="Language / Dil"><button type="button" data-l="en" lang="en">EN</button><button type="button" data-l="tr" lang="tr">TR</button></div></header>
+<main><div data-lang="en">
 <h1>Support</h1>
 <p class="lead">Write to <a href="mailto:bariscelik.apps@gmail.com">bariscelik.apps@gmail.com</a>. Say what you were doing, what you saw, and whether you use a phone or a computer. Please leave out passwords.</p>
 <h2>Common questions</h2>
@@ -25,6 +25,18 @@
 <p>Only if you share the app. See <a href="privacy.html">who can see it</a> before you do.</p>
 <h3>Can I get a copy of my animals?</h3>
 <p>Yes. Open Settings and choose Download all animals. The file opens in Excel.</p>
-</main>
-<footer><span>© 2026 HerdTrack</span><a href="index.html">Back to the home page</a></footer>
-</body></html>
+</div>
+<div data-lang="tr" lang="tr" hidden>
+<h1>Destek</h1><p class="lead"><a href="mailto:bariscelik.apps@gmail.com">bariscelik.apps@gmail.com</a> adresine yazın. Ne yaptığınızı, ne gördüğünüzü ve telefon mu bilgisayar mı kullandığınızı belirtin. Lütfen şifre yazmayın.</p>
+<h2>Sık sorulan sorular</h2><p>Uygulamanın düğmeleri şimdilik İngilizcedir.</p>
+<h3>Kayıtlarım görünmüyor</h3><p>İnternete bağlı olduğunuzu ve uygulamanın sahibi olan veya uygulamanın paylaşıldığı Claude hesabıyla giriş yaptığınızı kontrol edin. Sonra sayfayı yenileyin.</p>
+<h3>Bir kayıt kaydedilmedi</h3><p>Form açık kalır ve nedenini gösterir. Belirtilen alanı düzeltin veya bağlantınızı kontrol edin ve düğmeye yeniden basın. İki kez basmak iki kez kaydetmez.</p>
+<h3>Uygulama küpe numarasının kullanıldığını söylüyor</h3><p>Her hayvanın kendi numarası olmalıdır. Satılan hayvanlar ve eski buzağı numaraları da sayılır; bu numarayı tüm hayvanlarda arayın.</p>
+<h3>Baba listesinde bir boğa eksik</h3><p>Boğayı açın, “Edit” düğmesine basın ve “Breeding bull” kutusunu işaretleyin. Çiftliğinizde olmayan boğalar “Breeding” altındaki “Bulls and AI” bölümüne eklenir.</p>
+<h3>Beklenen doğum tarihi yanlış görünüyor</h3><p>Bu tarih, çiftleşme tarihine “Settings” bölümündeki gebelik süresi eklenerek bulunur. Süre başlangıçta 283 gündür. Yeni süre yeni çiftleşmelerde geçerli olur. Tek bir çiftleşme için “Details” bölümünü açıp tarihi kendiniz girin.</p>
+<h3>Yanlışlıkla doğum kaydettim</h3><p>Buzağıyı açın ve “Undo this birth record” düğmesine basın. Ana, beklenen doğumlar listesine geri döner.</p>
+<h3>Kayıtlarımı başkası kullanabilir mi?</h3><p>Yalnızca uygulamayı paylaşırsanız. Önce <a href="privacy.html">kimlerin görebileceğine</a> bakın.</p>
+<h3>Hayvanlarımın bir kopyasını alabilir miyim?</h3><p>Evet. “Settings” bölümünü açın ve “Download all animals” düğmesine basın. Dosya Excel'de açılır.</p>
+</div></main>
+<footer><span>© 2026 HerdTrack</span><a href="index.html"><span data-i18n="back_to_the_home_page">Back to the home page</span></a></footer>
+<script>window.I18N_TR={"privacy": "Gizlilik", "terms": "Koşullar", "support": "Destek", "back_to_the_home_page": "Ana sayfaya dön", "__title": "Destek · HerdTrack"};</script><script src="../../assets/js/lang.js"></script><script>document.querySelectorAll(".lang-sw button").forEach(function(b){b.onclick=function(){I18N.set(b.dataset.l)}})</script></body></html>
