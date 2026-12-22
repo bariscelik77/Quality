@@ -25,7 +25,7 @@ const toast = (m, ms = 3500) => { const el = $('#toast'); el.textContent = m; el
 /** plain message with a short reference code; the technical detail only goes to the browser console */
 const oops = (en, tr, code, e) => { if (e) console.warn(`[${code}]`, e); toast(`${L(en, tr)} (${L('ref', 'kod')} ${code})`, 7000); };
 
-// ---------- free web version (matches the Android app's free tier; the rest is Reelmetry Pro on Android) ----------
+// ---------- free web version (matches the phone apps' free tier; the rest is Reelmetry Pro in the phone apps) ----------
 const FREE_LEN = 15; // seconds of highlight reel
 const FREE_CLIPS = [3, 5]; // "short" or "longer" clips
 const FREE_SMALL = ['dist', 'elev']; // speed or pace and heart rate are the big numbers

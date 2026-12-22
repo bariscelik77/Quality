@@ -12,12 +12,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Reelmetry: ride video data overlay app, plus my cycling | Baris Celik</title>
-  <meta name="description" content="Reelmetry turns your bike ride video and a GPX, TCX or FIT file (Strava, Garmin, Wahoo) into a highlight reel with live stats: speed, heart rate, distance and elevation. Free in your browser; Android app coming soon on Google Play.">
+  <meta name="description" content="Reelmetry turns your bike ride video and a GPX, TCX or FIT file (Strava, Garmin, Wahoo) into a highlight reel with live stats: speed, heart rate, distance and elevation. Free in your browser; Android and iPhone apps coming soon.">
   <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
   <link rel="canonical" href="https://bariscelik77.github.io/Quality/views/Cycling/cycling.html">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Reelmetry: ride video data overlay app, plus my cycling | Baris Celik">
-  <meta property="og:description" content="Reelmetry turns your bike ride video and a GPX, TCX or FIT file (Strava, Garmin, Wahoo) into a highlight reel with live stats: speed, heart rate, distance and elevation. Free in your browser; Android app coming soon on Google Play.">
+  <meta property="og:description" content="Reelmetry turns your bike ride video and a GPX, TCX or FIT file (Strava, Garmin, Wahoo) into a highlight reel with live stats: speed, heart rate, distance and elevation. Free in your browser; Android and iPhone apps coming soon.">
   <meta property="og:url" content="https://bariscelik77.github.io/Quality/views/Cycling/cycling.html">
   <meta property="og:image" content="https://bariscelik77.github.io/Quality/assets/images/og-preview.png">
   <meta property="og:image:width" content="1200">
@@ -35,7 +35,7 @@
       "name": "Reelmetry",
       "url": "https://bariscelik77.github.io/Quality/views/Cycling/ridevideo/index.html",
       "applicationCategory": "MultimediaApplication",
-      "operatingSystem": "Web browser, Android",
+      "operatingSystem": "Web browser, Android, iOS",
       "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}
     },
     "author": {"@type": "Person", "name": "Baris Celik", "url": "https://bariscelik77.github.io/Quality/"}
@@ -179,7 +179,9 @@
     .pro h3 { margin: 0 0 6px; font-size: 18px; color: #fff; }
     .pro h3 .badge { font-size: 11px; font-weight: 800; letter-spacing: .1em; background: var(--ride); color: #fff; border-radius: 6px; padding: 2px 7px; margin-left: 6px; vertical-align: 3px; }
     .pro p { margin: 0; font-size: 14.5px; color: #b7c6c1; }
-    .pro .soon { white-space: nowrap; font-size: 14px; font-weight: 600; color: #e9f0ee; border: 1.5px solid #3a4c47; border-radius: 10px; padding: 10px 16px; }
+    .pro .price { margin-top: 10px; color: #e9f0ee; }
+    .pro .stores { display: flex; flex-direction: column; gap: 8px; }
+    .pro .stores .btn { justify-content: center; white-space: nowrap; }
     @media (max-width: 700px) { .pro { grid-template-columns: minmax(0, 1fr); } }
     .steps3 { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 14px; counter-reset: st; }
     .steps3 li { border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; background: #fff; counter-increment: st; }
@@ -244,12 +246,15 @@
         <div class="kicker" data-i18n="kicker">Reelmetry</div>
         <h1 data-i18n="h1">Your ride, with the <em>numbers on screen</em></h1>
         <p class="lede" data-i18n="lede">Reelmetry turns your action-camera footage and your Strava ride file into a video with a live data overlay:
-          heart rate, speed, distance and elevation, synced to the picture automatically. Free in your browser, and your videos never leave your computer.</p>
+          heart rate, speed, distance and elevation, synced to the picture automatically. Free in your browser, and your videos never leave your computer. Apps for Android and iPhone are coming soon.</p>
         <div class="btns">
           <a class="btn btn-ride" href="ridevideo/"><svg class="ic" style="width:18px;height:18px"><use href="#i-video"/></svg><span data-i18n="b3">Try Reelmetry free</span></a>
           <a class="btn btn-line" href="#reelmetry" data-i18n="b2">What it does</a>
           <a class="btn btn-line" href="#rides" data-i18n="b1">Watch my rides</a>
-          <a class="btn btn-line" id="playBtn" href="#beta" aria-disabled="true" data-i18n="b4">Google Play: coming soon</a>
+        </div>
+        <div class="btns" style="margin-top:10px">
+          <a class="btn btn-line" data-store="play" aria-disabled="true">Google Play: coming soon</a>
+          <a class="btn btn-line" data-store="apple" aria-disabled="true">App Store: coming soon</a>
         </div>
       </div>
 
@@ -298,14 +303,14 @@
             <svg class="prof" viewBox="0 0 400 60" preserveAspectRatio="none" id="prof"></svg>
           </div>
         </div>
-        <div class="shape-note" data-i18n="note">A live mock-up with made-up ride data. The free web app shows heart rate, speed, distance and elevation; the route map, climb profile and gradient come with Reelmetry Pro on Android.</div>
+        <div class="shape-note" data-i18n="note">A live mock-up with made-up ride data. The free web app shows heart rate, speed, distance and elevation; the route map, climb profile and gradient come with Reelmetry Pro in the phone apps.</div>
       </div>
     </div>
   </section>
 
   <!-- ================= REELMETRY =================
        Each section has an English block (data-lang="en") and a Turkish block (data-lang="tr").
-       Edit both when you change the text. Keep the free list in line with the web app (ridevideo/js/app.js) and the Android free tier. -->
+       Edit both when you change the text. Keep the free list in line with the web app (ridevideo/js/app.js) and the phone apps' free tier. -->
   <section class="block soft" id="reelmetry">
     <div class="wrap" data-lang="en">
       <div class="sec-head"><div><div class="sec-kick">Reelmetry</div><h2>What it does</h2>
@@ -320,8 +325,12 @@
       </div>
       <div class="pro">
         <div><h3>Reelmetry Pro<span class="badge">PRO</span></h3>
-          <p>On Android: 30, 60 and 90 second reels or the full video, route map and climb profile, power, gauge styles, auto edit, choosing your own moments, music, a title card and your own watermark.</p></div>
-        <span class="soon">Coming soon on Google Play</span>
+          <p>In the Android and iPhone apps: 30, 60 and 90 second reels, route map and climb profile, power and cadence, 11 overlay looks, auto edit, choosing your own clips, music, and no watermark or your own.</p>
+          <p class="price"><b>$3.99 a month</b> or <b>$24.99 a year</b>, with a 7-day free trial. The local price is shown in the store.</p></div>
+        <div class="stores">
+          <a class="btn btn-line" data-store="play" aria-disabled="true">Google Play: coming soon</a>
+          <a class="btn btn-line" data-store="apple" aria-disabled="true">App Store: coming soon</a>
+        </div>
       </div>
     </div>
     <div class="wrap" data-lang="tr" hidden lang="tr">
@@ -337,8 +346,12 @@
       </div>
       <div class="pro">
         <div><h3>Reelmetry Pro<span class="badge">PRO</span></h3>
-          <p>Android’de: 30, 60 ve 90 saniyelik reel’ler veya tam video, rota haritası ve tırmanış profili, güç, gösterge stilleri, otomatik kurgu, anları kendiniz seçme, müzik, başlık kartı ve kendi filigranınız.</p></div>
-        <span class="soon">Yakında Google Play’de</span>
+          <p>Android ve iPhone uygulamalarında: 30, 60 ve 90 saniyelik reel’ler, rota haritası ve tırmanış profili, güç ve kadans, 11 veri katmanı görünümü, otomatik kurgu, klipleri kendiniz seçme, müzik, filigransız ya da kendi filigranınızla video.</p>
+          <p class="price"><b>Ayda 3,99 $</b> veya <b>yılda 24,99 $</b>, 7 gün ücretsiz deneme ile. Yerel fiyat mağazada gösterilir.</p></div>
+        <div class="stores">
+          <a class="btn btn-line" data-store="play" aria-disabled="true">Google Play: coming soon</a>
+          <a class="btn btn-line" data-store="apple" aria-disabled="true">App Store: coming soon</a>
+        </div>
       </div>
     </div>
   </section>
@@ -385,9 +398,10 @@
         <div>
           <div class="btns">
             <a class="btn btn-ride" id="testerBtn" href="mailto:bariscelik.apps@gmail.com?subject=Reelmetry%20tester" data-i18n="bt_b">Email to join the test</a>
-            <a class="btn btn-line" href="#beta" aria-disabled="true" data-i18n="b4">Google Play: coming soon</a>
+            <a class="btn btn-line" data-store="play" aria-disabled="true">Google Play: coming soon</a>
+            <a class="btn btn-line" data-store="apple" aria-disabled="true">App Store: coming soon</a>
           </div>
-          <p class="note" data-i18n="bt_n">bariscelik.apps@gmail.com · Android only for now. The Google Play link goes here when the app is public.</p>
+          <p class="note" data-i18n="bt_n">bariscelik.apps@gmail.com · Testing is on Android only. The iPhone app is on its way to the App Store.</p>
         </div>
       </div>
     </div>
@@ -409,7 +423,7 @@
 
 </main>
 
-<div class="updated" data-i18n="updated">Last updated: 20 Dec 2026</div>
+<div class="updated" data-i18n="updated">Last updated: 22 Dec 2026</div>
 <style>.updated { position: fixed; right: 12px; bottom: 10px; z-index: 40; font: 600 12px/1.2 Inter, system-ui, sans-serif; color: #5b6b66; background: rgba(255,255,255,.88); border: 1px solid rgba(0,0,0,.08); border-radius: 999px; padding: 5px 10px; pointer-events: none; box-shadow: 0 1px 3px rgba(0,0,0,.08); }</style>
 <footer class="site-foot">
   <div class="wrap">
@@ -421,22 +435,22 @@
 <script>
 window.I18N_TR = {
   __title: 'Reelmetry: sürüş videosuna veri katmanı ve bisiklet | Baris Celik',
-  updated: 'Son güncelleme: 20 Aralık 2026',
+  updated: 'Son güncelleme: 22 Aralık 2026',
   kicker: 'Reelmetry',
   h1: 'Sürüşünüz, <em>ekranda rakamlarla</em>',
-  lede: 'Reelmetry, aksiyon kamerası görüntülerinizi ve Strava sürüş dosyanızı canlı veri katmanlı bir videoya dönüştürür: nabız, hız, mesafe ve yükseklik, görüntüyle otomatik olarak senkronize. Tarayıcınızda ücretsiz; videolarınız bilgisayarınızdan hiç çıkmaz.',
-  b4: 'Google Play: yakında',
+  lede: 'Reelmetry, aksiyon kamerası görüntülerinizi ve Strava sürüş dosyanızı canlı veri katmanlı bir videoya dönüştürür: nabız, hız, mesafe ve yükseklik, görüntüyle otomatik olarak senkronize. Tarayıcınızda ücretsiz; videolarınız bilgisayarınızdan hiç çıkmaz. Android ve iPhone uygulamaları yakında.',
   bt_h: 'Reelmetry’yi Android’de test etmemize yardım edin', bt_p: 'Reelmetry Android uygulaması Google Play’de kapalı testte. Test kullanıcılarına kapımız açık: bize e-posta gönderin, sizi ekleyelim.',
-  bt_b: 'Teste katılmak için e-posta gönderin', bt_n: 'bariscelik.apps@gmail.com · Şimdilik yalnızca Android. Uygulama herkese açıldığında Google Play bağlantısı buraya eklenecek.',
+  bt_b: 'Teste katılmak için e-posta gönderin', bt_n: 'bariscelik.apps@gmail.com · Test yalnızca Android’de. iPhone uygulaması App Store yolunda.',
   b1: 'Sürüşlerimi izle', b2: 'Ne yapıyor', b3: 'Reelmetry’yi ücretsiz deneyin',
   shape: 'Video formatı', sh1: 'YouTube 16:9', sh2: 'Instagram Reel 9:16',
-  note: 'Uydurma sürüş verisiyle canlı bir taslak. Ücretsiz web uygulaması nabız, hız, mesafe ve yüksekliği gösterir; rota haritası, tırmanış profili ve eğim Android’de Reelmetry Pro ile gelir.',
+  note: 'Uydurma sürüş verisiyle canlı bir taslak. Ücretsiz web uygulaması nabız, hız, mesafe ve yüksekliği gösterir; rota haritası, tırmanış profili ve eğim telefon uygulamalarında Reelmetry Pro ile gelir.',
   r_kick: 'Sürüş videoları', r_h: 'Bisikletin üstünde',
   r_p: 'Kendi sürüşlerim, Reelmetry ile hazırlandı. Burada oynatmak için bir videoya tıklayın.'
 };
 </script>
 <script src="../../assets/js/lang.js"></script>
 <script src="../../assets/js/apps-menu.js"></script>
+<script src="ridevideo/js/stores.js"></script>
 <script>
 /* =====================================================================
    YOUR VIDEOS: paste YouTube links here, newest first.
