@@ -21,7 +21,8 @@
 <li><b>Fields:</b> field name, crop, area, season start, notes, spending and harvests.</li>
 <li><b>Support:</b> name, date, amount, details and the animals or field it was for.</li>
 <li><b>Workers:</b> name or job, monthly wage, house, house bills and other costs, first and last day.</li>
-<li><b>Settings:</b> farm name, gestation length, weaning age, expected carcass percentage and currency.</li>
+<li><b>Water:</b> meters with their type, price and other daily use, and the readings with date and temperature.</li>
+<li><b>Settings:</b> farm name, gestation length, weaning age, expected carcass percentage, water warning level and currency.</li>
 </ul>
 <p>Each record also keeps the time it was created or last changed. Buyer, supplier, breeder, technician, details and notes fields can hold details about other people, so enter only what you need. For workers you can enter the job instead of a name.</p>
 <p>The app has no advertising and no analytics of its own. This website, with its demo pages and sample data, saves nothing you enter. Only your language choice is kept in your browser. It is hosted on GitHub Pages, so GitHub receives your internet address when you open it.</p>
@@ -45,6 +46,7 @@
 <li><b>One animal:</b> open it and choose Delete this animal. An animal with matings, calves, costs, daily feed or support can be deleted only after those records are removed.</li>
 <li><b>One cost or daily feed:</b> open Costs, choose Edit, then Delete cost or Delete daily feed.</li>
 <li><b>One worker or support:</b> open Costs, then Workers or Support, choose Edit, then Delete worker or Delete support.</li>
+<li><b>One water meter or reading:</b> open Costs, then Water, choose Edit, then Delete meter or Delete reading.</li>
 <li><b>One field:</b> open Costs, Fields, choose the field, then Delete this field. Its spending, support and harvests go with it. This is not possible while a daily feed comes from it.</li>
 <li><b>One mating:</b> open its Details and choose Delete mating. This is not offered once the birth is recorded.</li>
 <li><b>One birth and its calves:</b> open a calf and choose Undo this birth record. This is not possible once a calf was sold, moved to the herd or given its own costs or feed.</li>
@@ -67,7 +69,8 @@
 <li><b>Tarlalar:</b> tarla adı, ürün, alan, sezon başlangıcı, notlar, harcamalar ve hasatlar.</li>
 <li><b>Destekler:</b> adı, tarihi, tutarı, ayrıntısı ve hangi hayvanlar veya tarla için olduğu.</li>
 <li><b>İşçiler:</b> adı veya işi, aylık maaş, ev, ev faturaları ve diğer giderler, ilk ve son gün.</li>
-<li><b>Ayarlar:</b> çiftlik adı, gebelik süresi, sütten kesim yaşı, beklenen karkas yüzdesi ve para birimi.</li></ul>
+<li><b>Su:</b> sayaçlar, türleri, fiyatları ve diğer günlük kullanım; tarih ve sıcaklıkla birlikte sayaç okumaları.</li>
+<li><b>Ayarlar:</b> çiftlik adı, gebelik süresi, sütten kesim yaşı, beklenen karkas yüzdesi, su uyarı sınırı ve para birimi.</li></ul>
 <p>Her kayıtta oluşturulma veya son değişiklik zamanı da tutulur. Alıcı, tedarikçi, yetiştirici, teknisyen, ayrıntı ve not alanları başka kişilerin bilgilerini içerebilir; bu yüzden yalnızca gerekeni yazın. İşçiler için ad yerine yaptığı işi yazabilirsiniz.</p>
 <p>Uygulamada reklam ve kendine ait bir kullanım analizi yoktur. Demo sayfaları ve örnek verilerle birlikte bu web sitesi yazdıklarınızı kaydetmez. Yalnızca dil seçiminiz tarayıcınızda tutulur. Site GitHub Pages üzerinde barınır; siteyi açtığınızda GitHub internet adresinizi görür.</p>
 <h2>Nerede saklanır</h2><p>Uygulama, Anthropic'in hizmeti olan claude.ai üzerinde barınan bir sayfadır. Kayıtlar, sayfanın sahibinin Claude hesabı altında, o sayfanın kendi çevrimiçi deposunda tutulur. Bu web sitesinde veya kodunda tutulmaz. Sayfa daha hızlı açılsın diye tarayıcınız cihazınızda bir kopya saklayabilir.</p>
@@ -79,6 +82,7 @@
 <li><b>Tek hayvan:</b> hayvanı açın ve “Delete this animal” düğmesine basın. Çiftleşmesi, yavrusu, maliyeti, günlük yemi veya desteği olan bir hayvan, ancak o kayıtlar kaldırıldıktan sonra silinebilir.</li>
 <li><b>Tek maliyet veya günlük yem:</b> “Costs” bölümünde “Edit”, sonra “Delete cost” veya “Delete daily feed” düğmesine basın.</li>
 <li><b>Tek işçi veya destek:</b> “Costs” bölümünde “Workers” veya “Support” sekmesini açın, “Edit”, sonra “Delete worker” veya “Delete support” düğmesine basın.</li>
+<li><b>Tek su sayacı veya okuma:</b> “Costs” bölümünde “Water” sekmesini açın, “Edit”, sonra “Delete meter” veya “Delete reading” düğmesine basın.</li>
 <li><b>Tek tarla:</b> “Costs” bölümünde “Fields” sekmesinden tarlayı açın ve “Delete this field” düğmesine basın. Harcamaları, destekleri ve hasatları da silinir. Bu tarladan gelen bir günlük yem varken yapılamaz.</li>
 <li><b>Tek çiftleşme:</b> “Details” bölümünü açın ve “Delete mating” düğmesine basın. Doğum kaydedildikten sonra bu seçenek çıkmaz.</li>
 <li><b>Tek doğum ve buzağıları:</b> bir buzağıyı açın ve “Undo this birth record” düğmesine basın. Buzağı satıldıysa, sürüye alındıysa veya kendine ait maliyet ya da yem kaydı varsa bu yapılamaz.</li>
@@ -98,7 +102,8 @@
 <li><b>Lande:</b> naam van die land, gewas, oppervlakte, begin van die seisoen, notas, uitgawes en oeste.</li>
 <li><b>Ondersteuning:</b> naam, datum, bedrag, besonderhede en die diere of land waarvoor dit was.</li>
 <li><b>Werkers:</b> naam of werk, maandelikse loon, huis, huisrekeninge en ander koste, eerste en laaste dag.</li>
-<li><b>Instellings:</b> plaasnaam, dratyd, speenouderdom, verwagte karkaspersentasie en geldeenheid.</li></ul>
+<li><b>Water:</b> meters met hul tipe, prys en ander daaglikse gebruik, en die lesings met datum en temperatuur.</li>
+<li><b>Instellings:</b> plaasnaam, dratyd, speenouderdom, verwagte karkaspersentasie, waterwaarskuwingsvlak en geldeenheid.</li></ul>
 <p>Elke rekord hou ook die tyd waarop dit geskep of laas verander is. Die velde vir koper, verskaffer, teler, tegnikus, besonderhede en notas kan besonderhede oor ander mense bevat, so tik net in wat jy nodig het. Vir werkers kan jy die werk in plaas van ’n naam intik.</p>
 <p>Die app het geen advertensies en geen eie gebruiksontleding nie. Hierdie webwerf, met sy demobladsye en voorbeelddata, stoor niks wat jy intik nie. Net jou taalkeuse word in jou blaaier gehou. Die webwerf word op GitHub Pages aangebied, so GitHub ontvang jou internetadres wanneer jy dit oopmaak.</p>
 <h2>Waar dit gehou word</h2><p>Die app is ’n bladsy op claude.ai, ’n diens van Anthropic. Die rekords word in daardie bladsy se eie aanlyn berging gehou, onder die Claude-rekening van die persoon aan wie die bladsy behoort. Hulle word nie in hierdie webwerf of sy kode gehou nie. Jou blaaier kan ook ’n kopie op jou toestel hou sodat die bladsy vinniger oopmaak.</p>
@@ -110,6 +115,7 @@
 <li><b>Een dier:</b> maak dit oop en kies “Delete this animal”. ’n Dier met dekkings, kalwers, koste, daaglikse voer of ondersteuning kan eers uitgevee word nadat daardie rekords verwyder is.</li>
 <li><b>Een koste of daaglikse voer:</b> maak “Costs” oop, kies “Edit” en dan “Delete cost” of “Delete daily feed”.</li>
 <li><b>Een werker of ondersteuning:</b> maak “Costs” en dan “Workers” of “Support” oop, kies “Edit” en dan “Delete worker” of “Delete support”.</li>
+<li><b>Een watermeter of lesing:</b> maak “Costs” en dan “Water” oop, kies “Edit” en dan “Delete meter” of “Delete reading”.</li>
 <li><b>Een land:</b> maak “Costs” en dan “Fields” oop, kies die land en dan “Delete this field”. Die uitgawes, ondersteuning en oeste word saam uitgevee. Dit is nie moontlik terwyl daaglikse voer van die land kom nie.</li>
 <li><b>Een dekking:</b> maak “Details” oop en kies “Delete mating”. Dit is nie meer beskikbaar nadat die geboorte aangeteken is nie.</li>
 <li><b>Een geboorte en sy kalwers:</b> maak ’n kalf oop en kies “Undo this birth record”. Dit is nie moontlik nadat ’n kalf verkoop is, na die kudde geskuif is of sy eie koste of voer gekry het nie.</li>
