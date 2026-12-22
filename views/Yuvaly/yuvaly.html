@@ -86,6 +86,7 @@
     .btn-line { border-color: rgba(31,41,55,.18); color: var(--ink); background: #fff; }
     .btn-line:hover { border-color: var(--blue); }
     .btn[aria-disabled="true"] { opacity: .55; cursor: default; pointer-events: none; }
+    .btn-note { margin: 12px 0 0; color: var(--ink-2); font-size: 15px; }
     .facts { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 22px 0 0; padding: 0; list-style: none; color: var(--ink-2); font-size: 15px; font-weight: 700; }
     .facts li::before { content: "✓ "; color: var(--green); font-weight: 800; }
     @media (max-width: 900px) { .hero .wrap { grid-template-columns: minmax(0, 1fr); gap: 40px; } .hero { padding: 40px 0 44px; } }
@@ -187,19 +188,21 @@
     <div class="wrap">
       <div>
         <div class="app-id"><img src="img/icon.png" alt="" width="64" height="64"><b>Yuvaly</b></div>
-        <div class="badge" data-i18n="badge">Android in testing · iPhone soon</div>
+        <div class="badge" data-i18n="badge">On the web now · Android in testing · iPhone soon</div>
         <h1 data-i18n="h1">Your family's calendar and shopping list, <em>together</em></h1>
         <p class="lede" data-i18n="lede">Yuvaly is a simple shared family calendar and shopping list, easier than Google Calendar. Everyone in the family has a colour, adding an event takes a few taps, and the whole family sees the same calendar and list live.</p>
         <div class="btns">
-          <a class="btn btn-main" href="#beta" data-i18n="b1">Become a tester</a>
+          <a class="btn btn-main" id="webBtn" href="https://famplanner-app.web.app" target="_blank" rel="noopener" data-i18n="b0">Log in on the web</a>
+          <a class="btn btn-line" href="#beta" data-i18n="b1">Become a tester</a>
           <a class="btn btn-line" href="#features" data-i18n="b2">What it does</a>
           <a class="btn btn-line" id="playBtn" href="#" aria-disabled="true" data-i18n="b3">Google Play: coming soon</a>
           <a class="btn btn-line" id="iosBtn" href="#" aria-disabled="true" data-i18n="b4">App Store: coming soon</a>
         </div>
+        <p class="btn-note" data-i18n="b0n">In the browser you sign in with your Google account.</p>
         <ul class="facts">
           <li data-i18n="f1">No ads</li>
           <li data-i18n="f2">English and Turkish</li>
-          <li data-i18n="f3">Android and iPhone</li>
+          <li data-i18n="f3">Web, Android and iPhone</li>
         </ul>
       </div>
 
@@ -233,7 +236,7 @@
         <div class="fcard" style="--bg:#FFEDD5">
           <div class="ico" aria-hidden="true">🛒</div>
           <h3 data-i18n="c3h">A shared shopping list</h3>
-          <p data-i18n="c3p">Share a product link from a shop app on Android, or paste the link on iPhone, and Yuvaly fetches the name and photo. The price is editable, and items sort into Must buy, Optional and Groceries.</p>
+          <p data-i18n="c3p">Share a product link from a shop app on Android, or paste the link on iPhone, and Yuvaly fetches the name and photo. The web version does not fetch them yet. The price is editable, and items sort into Must buy, Optional and Groceries.</p>
         </div>
         <div class="fcard" style="--bg:#DCFCE7">
           <div class="ico" aria-hidden="true">👨‍👩‍👧</div>
@@ -276,7 +279,7 @@
       <h2 data-i18n="hh">Ready in three steps</h2>
       <p class="sec-p" data-i18n="hp">No setup, no invite needed to start: a new family is created for you.</p>
       <ol class="steps">
-        <li data-i18n="st1"><b>Sign in with Google or Apple</b>Google works on Android and iPhone, Apple on iPhone. Your family calendar and list are created straight away.</li>
+        <li data-i18n="st1"><b>Sign in with Google or Apple</b>Google works on the web, Android and iPhone. Apple works on iPhone. Your family calendar and list are created straight away.</li>
         <li data-i18n="st2"><b>Add your family</b>Give each person a colour and a home time zone. Children don't need their own account.</li>
         <li data-i18n="st3"><b>Invite your partner</b>Share the invite code. From then on you both see the same calendar and list, live.</li>
       </ol>
@@ -341,7 +344,7 @@
 <footer class="site-foot">
   <div class="wrap">
     <span>© 2026 Yuvaly · Baris Celik</span>
-    <span><a href="../../index.html">Home</a> · <a href="https://sites.google.com/view/yuvaly-privacy-policy" target="_blank" rel="noopener" data-i18n="l1f">Privacy policy</a> · <a href="https://sites.google.com/view/yuvaly-privacy-policy/support" target="_blank" rel="noopener" data-i18n="l4f">Support</a> · <a href="yuvaly-feedback.html" data-i18n="l2">Feedback</a></span>
+    <span><a href="../../index.html">Home</a> · <a href="https://famplanner-app.web.app" target="_blank" rel="noopener" data-i18n="b0">Log in on the web</a> · <a href="https://sites.google.com/view/yuvaly-privacy-policy" target="_blank" rel="noopener" data-i18n="l1f">Privacy policy</a> · <a href="https://sites.google.com/view/yuvaly-privacy-policy/support" target="_blank" rel="noopener" data-i18n="l4f">Support</a> · <a href="yuvaly-feedback.html" data-i18n="l2">Feedback</a></span>
   </div>
 </footer>
 
@@ -349,15 +352,16 @@
 window.I18N_TR = {
   __title: 'Yuvaly: ortak aile takvimi ve alışveriş listesi | Baris Celik',
   updated: 'Son güncelleme: 22 Aralık 2026',
-  badge: 'Android testte · iPhone yakında',
+  badge: 'Web’de açık · Android testte · iPhone yakında',
   h1: 'Ailenizin takvimi ve alışveriş listesi, <em>bir arada</em>',
   lede: 'Yuvaly, Google Takvim’den daha kolay, basit bir ortak aile takvimi ve alışveriş listesidir. Ailede herkesin bir rengi var, etkinlik eklemek birkaç dokunuş sürer ve tüm aile aynı takvimi ve listeyi canlı görür.',
-  b1: 'Test kullanıcısı olun', b2: 'Ne yapıyor', b3: 'Google Play: yakında', b4: 'App Store: yakında',
-  f1: 'Reklam yok', f2: 'Türkçe ve İngilizce', f3: 'Android ve iPhone',
+  b0: 'Web’de giriş yapın', b1: 'Test kullanıcısı olun', b2: 'Ne yapıyor', b3: 'Google Play: yakında', b4: 'App Store: yakında',
+  b0n: 'Tarayıcıda Google hesabınızla giriş yaparsınız.',
+  f1: 'Reklam yok', f2: 'Türkçe ve İngilizce', f3: 'Web, Android ve iPhone',
   fk: 'Özellikler', fh: 'Yoğun aileler için', fp: 'Yalnızca bir ailenin gerçekten kullandıkları: kim, ne zaman, nerede ve ne alınacak.',
   c1h: 'Her aile üyesine bir renk', c1p: 'Etkinliğin kime ait olduğunu bir bakışta görün. Hazır türlerle hızlı giriş; etkinlikler birden fazla güne yayılabilir.',
   c2h: 'Herkese kendi saat dilimi', c2p: 'Farklı ülkelerde yaşayan aileler için. Her etkinlik, ait olduğu kişinin saatine göre doğru görünür.',
-  c3h: 'Ortak alışveriş listesi', c3p: 'Android’de ürün bağlantısını mağaza uygulamasından paylaşın, iPhone’da ise bağlantıyı yapıştırın; Yuvaly ürünün adını ve fotoğrafını getirsin. Fiyat düzenlenebilir; ürünler Mutlaka alınacak, İsteğe bağlı ve Market olarak ayrılır.',
+  c3h: 'Ortak alışveriş listesi', c3p: 'Android’de ürün bağlantısını mağaza uygulamasından paylaşın, iPhone’da ise bağlantıyı yapıştırın; Yuvaly ürünün adını ve fotoğrafını getirsin. Web sürümü bunu henüz yapmıyor. Fiyat düzenlenebilir; ürünler Mutlaka alınacak, İsteğe bağlı ve Market olarak ayrılır.',
   c4h: 'Ailenizi bir kodla davet edin', c4p: 'Eşinize kısa bir kod gönderin. Katıldığında herkes aynı takvimi ve listeyi canlı olarak görür.',
   c5h: 'Basit ve gizli', c5p: 'Google ile, iPhone’da Apple ile de giriş yapın. Reklam yok. Hesabınızı istediğiniz zaman uygulamanın içinden silebilirsiniz.',
   c6h: 'Türkçe ve İngilizce', c6p: 'Android’de ve iPhone’da dili uygulamanın içinden değiştirin.',
@@ -365,7 +369,7 @@ window.I18N_TR = {
   s1: 'Aile takvimi', s2: 'Hızlı etkinlik girişi', s3: 'Ortak alışveriş listesi', s4: 'Türkçe de var',
   s1a: 'Her üyenin rengiyle aile takvimi', s2a: 'Birkaç dokunuşla etkinlik ekleme', s3a: 'Ürün fotoğraflarıyla ortak alışveriş listesi', s4a: 'Türkçe takvim',
   hk: 'Nasıl çalışır', hh: 'Üç adımda hazır', hp: 'Kurulum yok, başlamak için davet gerekmez: sizin için yeni bir aile oluşturulur.',
-  st1: '<b>Google veya Apple ile giriş yapın</b>Google, Android ve iPhone’da; Apple ise iPhone’da çalışır. Aile takviminiz ve listeniz hemen oluşturulur.',
+  st1: '<b>Google veya Apple ile giriş yapın</b>Google; web, Android ve iPhone’da, Apple ise iPhone’da çalışır. Aile takviminiz ve listeniz hemen oluşturulur.',
   st2: '<b>Ailenizi ekleyin</b>Her kişiye bir renk ve saat dilimi verin. Çocukların kendi hesabı gerekmez.',
   st3: '<b>Eşinizi davet edin</b>Davet kodunu paylaşın. Artık ikiniz de aynı takvimi ve listeyi canlı görürsünüz.',
   bh: 'Yuvaly’yi test etmemize yardım edin', bp: 'Yuvaly, Google Play’de kapalı testte; iPhone sürümü de yakında geliyor. Android test kullanıcılarına kapımız açık: bize e-posta gönderin, sizi ekleyelim.',
