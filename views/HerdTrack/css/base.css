@@ -69,3 +69,4 @@ a{color:inherit;text-decoration:none}
 .av{flex:none}.card .pill{white-space:nowrap}
 .mhead .lang-sw{margin-left:10px}
 @media(max-width:900px){.mhead{flex-wrap:wrap;gap:8px 0}.mhead>div:first-child{flex:1 1 100%}.mhead>.pill{margin-left:0!important}.mhead .lang-sw{margin-left:auto}}
+@media(max-width:480px){.top .av{display:none}.lang-sw button{min-width:34px;padding:0 7px}}
