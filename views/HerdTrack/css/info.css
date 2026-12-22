@@ -11,3 +11,5 @@ main a{color:var(--g6);text-decoration:underline;text-underline-offset:3px;overf
 .scroll{overflow-x:auto;margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:12px}
 .scroll th{text-transform:none;letter-spacing:0;font-size:13px}.scroll td{font-size:14.5px}.scroll th,.scroll td{padding:10px 12px;vertical-align:top}.scroll tr:last-child td{border-bottom:0}
 footer{border-top:1px solid var(--line);color:var(--mut);display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;padding:22px max(20px,calc((100% - 760px)/2))}footer a{text-decoration:underline}
+.lang-sw button{min-height:36px;min-width:40px}
+@media(max-width:600px){header .lang-sw{order:2}header nav{order:3;width:100%}}
