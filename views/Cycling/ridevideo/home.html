@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Reelmetry homepage. Shown at https://reelmetry.pages.dev/ (see server/web-address in reelmetry-mobile).
+       The editor is index.html, shown at /editor. The quick start is shown at /help. -->
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-6EPTBF73PJ"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-6EPTBF73PJ');
+  </script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reelmetry: turn your ride into a reel</title>
+  <meta name="description" content="Combine your ride videos with a GPX, TCX or FIT file. Reelmetry finds the best moments and puts speed, heart rate, distance and elevation on your video. Free web editor; Android app in testing.">
+  <link rel="icon" href="img/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="img/icon-180.png">
+  <link rel="canonical" href="https://reelmetry.pages.dev/">
+  <meta name="theme-color" content="#0c1412">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Reelmetry">
+  <meta property="og:title" content="Reelmetry: turn your ride into a reel">
+  <meta property="og:description" content="Your ride videos plus your ride data: a short reel with speed, heart rate, distance and elevation on the picture.">
+  <meta property="og:url" content="https://reelmetry.pages.dev/">
+  <meta property="og:image" content="https://reelmetry.pages.dev/img/home/share.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A vertical reel with heart rate and speed on the picture, next to the words Turn your ride into a reel">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": "Reelmetry",
+    "url": "https://reelmetry.pages.dev/",
+    "inLanguage": ["en", "tr"],
+    "about": {"@id": "https://bariscelik77.github.io/Quality/views/Cycling/ridevideo/#webapp"}
+  }
+  </script>
+  <link rel="preload" as="image" href="img/home/poster.webp">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Barlow:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/brand-top.css">
+  <style>
+    :root {
+      --ink: #101314; --ink-2: #4a5359; --ink-3: #626c72; --line: #e3e7e6; --bg-soft: #f5f7f6;
+      --green: #0f5c4d; --ride: #ff7a3d; --ride-ink: #b4461a; --on-ride: #1a0d05; --night: #0c1412;
+      --display: "Barlow", "Inter", "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html { scroll-behavior: smooth; scroll-padding-top: calc(var(--hdr, 60px) + 16px); -webkit-text-size-adjust: 100%; }
+    body { margin: 0; background: #fff; color: var(--ink); font: 400 17px/1.6 "Inter", "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+    a { color: var(--green); }
+    img, video { display: block; max-width: 100%; }
+    :focus-visible { outline: 3px solid var(--ride); outline-offset: 3px; border-radius: 6px; }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+    h1, h2, h3 { font-family: var(--display); font-weight: 700; margin: 0; text-wrap: balance; }
+    h2 { font-size: clamp(30px, 4vw, 42px); line-height: 1.1; letter-spacing: -.01em; }
+    h3 { font-size: 22px; line-height: 1.25; }
+    p { margin: 0; }
+    section { padding: 88px 0; }
+    .intro { color: var(--ink-2); max-width: 38em; margin-top: 14px; }
+
+    .btns { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; padding: 10px 20px; border: 1.5px solid transparent; border-radius: 12px; font: 600 16px/1.25 "Inter", "Segoe UI", system-ui, sans-serif; text-align: center; text-decoration: none; cursor: pointer; }
+    .btn-ride { background: var(--ride); color: var(--on-ride); }
+    .btn-ride:hover { background: #ff9058; }
+    .btn-line { border-color: #6d7d77; color: #fff; background: rgba(12,20,18,.45); }
+    .btn-line:hover { border-color: #fff; }
+    .btn-dark { border-color: var(--ink); color: var(--ink); }
+    .btn-dark:hover { background: var(--ink); color: #fff; }
+    .btn[aria-disabled="true"] { opacity: .75; cursor: default; pointer-events: none; }
+
+    /* what a visitor's device can use: set on <html> by the script in the page. Without it everything shows. */
+    [data-device="desktop"] .for-phone, [data-device="android"] .for-desktop, [data-device="ios"] .for-desktop,
+    [data-device="android"] .for-ios, [data-device="ios"] .for-android, [data-device="desktop"] .for-ios { display: none !important; }
+
+    /* ---------- hero ---------- */
+    .hero { background: linear-gradient(90deg, rgba(12,20,18,.82), rgba(12,20,18,.5) 45%, transparent 70%), var(--night) url(img/home/road-wide.webp) 50% 62% / cover no-repeat; color: #fff; padding: 64px 0 72px; }
+    .hero .wrap { display: grid; grid-template-columns: minmax(0, 1fr) 316px; gap: 72px; align-items: center; }
+    .hero h1 { font-size: clamp(44px, 6.6vw, 80px); line-height: .98; letter-spacing: -.02em; }
+    .hero .lede { font-size: 19px; line-height: 1.55; color: #dfe7e4; margin: 22px 0 30px; max-width: 29em; text-shadow: 0 1px 12px rgba(12,20,18,.8); }
+    .status { margin-top: 20px; font-size: 15px; color: #dfe7e4; text-shadow: 0 1px 10px rgba(12,20,18,.9); }
+    .status a { color: #fff; }
+
+    .reel { position: relative; margin: 0; }
+    .screen { position: relative; aspect-ratio: 9 / 16; border-radius: 26px; overflow: hidden; background: #2a2230; box-shadow: 0 0 0 7px #05090a, 0 0 0 8px #34423d, 0 34px 70px rgba(0,0,0,.6); }
+    .screen video { width: 100%; height: 100%; object-fit: cover; }
+    .screen button { position: absolute; border: 0; color: #fff; background: rgba(8,13,12,.72); cursor: pointer; display: grid; place-items: center; }
+    .screen button:hover { background: rgba(8,13,12,.92); }
+    .screen svg { fill: currentColor; }
+    #big { inset: 0; margin: auto; width: 76px; height: 76px; border-radius: 50%; background: var(--ride); color: var(--on-ride); }
+    #big:hover { background: #ff9058; }
+    #big svg { width: 30px; height: 30px; margin-left: 5px; }
+    .ctl { position: absolute; left: 12px; top: 12px; display: flex; gap: 8px; }
+    .ctl button { position: static; width: 44px; height: 44px; border-radius: 50%; }
+    .ctl svg { width: 19px; height: 19px; }
+    .reel figcaption { margin-top: 20px; font-size: 14px; line-height: 1.5; color: #dfe7e4; text-shadow: 0 1px 8px rgba(12,20,18,.9); }
+
+    /* ---------- same clip, three ways ---------- */
+    .trio { list-style: none; margin: 40px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; }
+    .trio img, .looks img { width: 100%; height: auto; aspect-ratio: 9 / 16; border-radius: 18px; }
+    .trio h3 { margin: 18px 0 4px; }
+    .trio p { color: var(--ink-2); font-size: 16px; line-height: 1.55; }
+    .shapes { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 48px; align-items: center; margin-top: 72px; }
+    .shapes img { width: 100%; height: auto; border-radius: 16px; }
+    .shapes p { color: var(--ink-2); margin-top: 10px; }
+
+    /* ---------- steps ---------- */
+    .soft { background: var(--bg-soft); }
+    .steps { list-style: none; margin: 40px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px; counter-reset: s; }
+    .steps li { counter-increment: s; border-top: 3px solid var(--ride); padding-top: 18px; }
+    .steps li::before { content: counter(s); display: block; font: 700 40px/1 var(--display); color: var(--ride-ink); margin-bottom: 12px; }
+    .steps p { color: var(--ink-2); margin-top: 6px; font-size: 16px; }
+    .also { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px; margin: 56px 0 0; }
+    .also dt { font-weight: 700; }
+    .also dd { margin: 4px 0 0; color: var(--ink-2); font-size: 16px; }
+
+    /* ---------- free and pro ---------- */
+    .tbl { overflow-x: auto; margin-top: 36px; }
+    table { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 16px; line-height: 1.45; }
+    th, td { text-align: left; vertical-align: top; padding: 14px 16px 14px 0; border-bottom: 1px solid var(--line); }
+    thead th { font: 700 24px/1.2 var(--display); padding-bottom: 12px; border-bottom: 2px solid var(--ink); }
+    thead td { width: 24%; }
+    tbody th { font-weight: 600; }
+    td { color: var(--ink-2); }
+    th:last-child, td:last-child { background: #fff5ef; color: var(--ink); padding-left: 16px; }
+    .price { margin-top: 28px; max-width: 46em; color: var(--ink-2); }
+    .price b { color: var(--ink); }
+    .looks { list-style: none; margin: 48px 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
+    .looks li { font-weight: 600; font-size: 15px; }
+    .looks img { margin-bottom: 10px; }
+
+    /* ---------- get the app ---------- */
+    .app { background: var(--night); color: #fff; }
+    .app .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 64px; }
+    .app .intro, .app li p, .app .small { color: #c2cfca; }
+    .app a:not(.btn) { color: #fff; }
+    .join { list-style: none; margin: 0; padding: 0; }
+    .join li { padding: 0 0 26px; }
+    .join li + li { padding-top: 26px; border-top: 1px solid #2b3b36; }
+    .join p { margin: 6px 0 16px; font-size: 16px; }
+    .small { font-size: 15px; line-height: 1.55; }
+    .tip { background: #1d2c27; border-radius: 12px; padding: 14px 16px; margin-bottom: 26px; font-size: 15.5px; line-height: 1.5; }
+    .app .wrap { grid-template-rows: auto 1fr; }
+    .app .steps2 { grid-column: 2; grid-row: 1 / span 2; }
+    .iphone { margin-top: -32px; }
+    .iphone h3 { margin-bottom: 6px; }
+
+    /* ---------- questions ---------- */
+    .faq { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 64px; }
+    details { border-bottom: 1px solid var(--line); }
+    details:first-child { border-top: 1px solid var(--line); }
+    summary { cursor: pointer; font-weight: 600; padding: 16px 32px 16px 0; position: relative; list-style: none; }
+    summary::-webkit-details-marker { display: none; }
+    summary::after { content: ""; position: absolute; right: 8px; top: 25px; width: 8px; height: 8px; border: solid var(--ink-3); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+    details[open] summary::after { transform: translateY(4px) rotate(-135deg); }
+    details p { color: var(--ink-2); padding: 0 32px 18px 0; max-width: 40em; }
+
+    footer { border-top: 1px solid var(--line); padding: 32px 0 28px; font-size: 15px; color: var(--ink-3); }
+    footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px 32px; }
+    footer nav { display: flex; flex-wrap: wrap; gap: 4px 22px; }
+    footer a { color: var(--ink-2); display: inline-block; padding: 6px 0; }
+    footer .updated { flex: 1 0 100%; text-align: right; font-size: 14px; }
+
+    @media (max-width: 900px) {
+      section { padding: 60px 0; }
+      .hero { padding: 40px 0 56px; background: linear-gradient(rgba(12,20,18,.35), rgba(12,20,18,.35)), var(--night) url(img/home/road-tall.webp) 50% 0 / cover no-repeat; }
+      .hero .wrap { grid-template-columns: minmax(0, 1fr); gap: 36px; }
+      .hero .reel { max-width: 290px; width: 100%; margin: 0 auto; }
+      .steps, .also { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+      .also { margin-top: 40px; }
+      .shapes, .app .wrap, .faq { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+      .shapes { margin-top: 52px; }
+      .app .steps2 { grid-column: 1; grid-row: auto; }
+      .iphone { margin-top: 8px; }
+    }
+    @media (max-width: 640px) {
+      .wrap { padding: 0 18px; }
+      .hero { padding-top: 28px; }
+      .hero .lede { font-size: 17px; margin: 14px 0 20px; }
+      .hero .btn { flex: 1 1 auto; }
+      .status { margin-top: 14px; }
+      /* pictures side by side in a row you can swipe */
+      .trio, .looks { display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; margin-left: -18px; margin-right: -18px; padding: 0 18px 12px; scroll-padding: 18px; -webkit-overflow-scrolling: touch; }
+      .trio li { flex: 0 0 68%; scroll-snap-align: start; }
+      .looks li { flex: 0 0 44%; scroll-snap-align: start; }
+      /* the comparison becomes one block per line */
+      table, tbody, tr, th, td { display: block; width: auto !important; }
+      thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+      tr { padding: 16px 0; border-bottom: 1px solid var(--line); }
+      tbody th, td { border: 0; padding: 0; }
+      tbody th { margin-bottom: 8px; }
+      td { display: grid; grid-template-columns: 76px minmax(0, 1fr); padding: 5px 10px 5px 0; }
+      td:last-child { padding: 7px 10px; margin: 4px -10px 0; border-radius: 8px; }
+      td::before { content: attr(data-k); font-weight: 700; color: var(--ink); }
+    }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  </style>
+  <script>
+    (function (ua) {
+      var d = /Android/i.test(ua) ? 'android' : /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) ? 'ios' : 'desktop';
+      document.documentElement.setAttribute('data-device', d);
+    })(navigator.userAgent);
+  </script>
+</head>
+<body>
+<header class="site-top brand-top">
+  <div class="wrap">
+    <a class="lockup" href="home.html" lang="en"><img src="img/mark.svg" alt="" width="32" height="32"><span>Reel<em>metry</em></span></a>
+    <nav class="menu">
+      <a href="#how" data-i18n="navA">How it works</a>
+      <a href="#pro" data-i18n="navB">Free and Pro</a>
+      <a class="keep" href="quick-start.html" data-i18n="navC">Help</a>
+      <a href="index.html" data-i18n="navD">Web editor</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <div>
+        <h1 data-i18n="h1">Turn your ride into a reel.</h1>
+        <p class="lede" data-i18n="lede">Add your ride videos and your activity file. Reelmetry finds the best moments and puts your speed, heart rate, distance and elevation on the picture.</p>
+        <div class="btns">
+          <a class="btn btn-ride" id="watch" href="#sample" data-i18n="cWatch">Watch a sample reel</a>
+          <a class="btn btn-line for-desktop" href="index.html" data-i18n="cEdit">Try the free web editor</a>
+          <!-- LAUNCH SWITCH (js/stores.js): data-until shows before the store page is live, data-after once it is. -->
+          <a class="btn btn-line for-phone for-android" href="#app" data-until="play" data-i18n="cTest">Join Android testing</a>
+          <a class="btn btn-line for-phone for-android" data-store="play" data-after="play" hidden>Get it on Google Play</a>
+          <a class="btn btn-line for-phone for-ios" href="https://www.instagram.com/reelmetry/" data-until="apple" data-i18n="cInsta">Follow for the iPhone launch</a>
+          <a class="btn btn-line for-phone for-ios" data-store="apple" data-after="apple" hidden>Download on the App Store</a>
+        </div>
+        <p class="status"><span data-until="play" data-i18n="stA">Android app: in testing, open to join.</span> <span data-until="apple" data-i18n="stI">iPhone app: coming soon.</span></p>
+      </div>
+      <figure class="reel" id="sample">
+        <div class="screen">
+          <video id="vid" poster="img/home/poster.webp" src="img/home/sample.mp4" preload="none" muted loop playsinline webkit-playsinline width="720" height="1280" aria-label="Sample reel: three short road clips with heart rate, speed, distance and elevation on the picture, then an animated ride summary" data-i18n-attr="aria-label:aVid"></video>
+          <button type="button" id="big" aria-label="Play the sample reel" data-i18n-attr="aria-label:aPlay"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l16 9-16 9z"/></svg></button>
+          <div class="ctl" id="ctl" hidden>
+            <button type="button" id="pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path/></svg></button>
+            <button type="button" id="sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path/></svg></button>
+          </div>
+        </div>
+        <figcaption data-i18n="cap">Free version, 13 seconds. The road is drawn and the ride is made up; the numbers, logo and summary come from the real app.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="compare">
+    <div class="wrap">
+      <h2 data-i18n="tH">One clip, before and after</h2>
+      <ul class="trio">
+        <li><img src="img/home/plain.webp" width="720" height="1280" loading="lazy" alt="A cyclist on a coast road at sunset, with nothing on the picture" data-i18n-attr="alt:t1i"><h3 data-i18n="t1">Your video</h3><p data-i18n="t1p">From an action camera or a phone.</p></li>
+        <li><img src="img/home/poster.webp" width="720" height="1280" loading="lazy" alt="The same clip with heart rate, speed, distance and elevation, and the Reelmetry logo" data-i18n-attr="alt:t2i"><h3 data-i18n="t2">With the free version</h3><p data-i18n="t2p">Your main numbers, in one clear layout, with the Reelmetry logo.</p></li>
+        <li><img src="img/home/pro.webp" width="720" height="1280" loading="lazy" alt="The same clip with a power bar, speed and cadence gauges and a route map, and no logo" data-i18n-attr="alt:t3i"><h3 data-i18n="t3">With Reelmetry Pro</h3><p data-i18n="t3p">Gauges, power, cadence and your route, without our logo.</p></li>
+      </ul>
+      <div class="shapes">
+        <img src="img/home/wide.webp" width="1280" height="720" loading="lazy" alt="The same clip in a wide 16:9 frame" data-i18n-attr="alt:wI">
+        <div><h3 data-i18n="wH">Vertical or wide</h3><p data-i18n="wP">Save as 9:16 for Instagram Reels and Shorts, or 16:9 for YouTube.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="soft" id="how">
+    <div class="wrap">
+      <h2 data-i18n="hH">How it works</h2>
+      <ol class="steps">
+        <li><h3 data-i18n="s1">Add your videos</h3><p data-i18n="s1p">Pick one clip or several from the same ride, filmed with any camera or phone.</p></li>
+        <li><h3 data-i18n="s2">Add your activity file</h3><p data-i18n="s2p">A GPX, TCX or FIT file, exported from Strava, Garmin Connect or your bike computer.</p></li>
+        <li><h3 data-i18n="s3">Check the sync and save</h3><p data-i18n="s3p">Reelmetry matches both by time and picks the highlights. You check the numbers and save the reel.</p></li>
+      </ol>
+      <dl class="also">
+        <div><dt data-i18n="a1">No activity file?</dt><dd data-i18n="a1p">You still get a highlight reel, without the numbers.</dd></div>
+        <div><dt data-i18n="a2">No video?</dt><dd data-i18n="a2p">Make a 6 second animated summary from the activity file alone.</dd></div>
+        <div><dt data-i18n="a3">Not only cycling</dt><dd data-i18n="a3p">Running, walking and skiing work too, with pace in place of speed for runs.</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <!-- Keep in line with the web app (js/app.js) and the phone app's Free and Pro split (lib/src/pro.dart). -->
+  <section id="pro">
+    <div class="wrap">
+      <h2 data-i18n="pH">Free and Pro</h2>
+      <p class="intro" data-i18n="pP">The web editor is free. Pro is an upgrade inside the phone app.</p>
+      <div class="tbl">
+        <table>
+          <thead><tr><td></td><th scope="col" data-i18n="cF">Free</th><th scope="col">Pro</th></tr></thead>
+          <tbody>
+            <tr><th scope="row" data-i18n="r1">Where</th><td data-k="Free" data-i18n="r1f" data-i18n-attr="data-k:cF">Web editor on a computer, and the phone app</td><td data-k="Pro" data-i18n="r1p">Phone app</td></tr>
+            <tr><th scope="row" data-i18n="r2">Reel length</th><td data-k="Free" data-i18n="r2f" data-i18n-attr="data-k:cF">Up to 15 seconds</td><td data-k="Pro" data-i18n="r2p">Up to 90 seconds</td></tr>
+            <tr><th scope="row" data-i18n="r3">Numbers on the video</th><td data-k="Free" data-i18n="r3f" data-i18n-attr="data-k:cF">Speed or pace, heart rate and distance, plus elevation (web) or time (phone)</td><td data-k="Pro" data-i18n="r3p">Also power, cadence, slope, route map and climb profile</td></tr>
+            <tr><th scope="row" data-i18n="r4">Look</th><td data-k="Free" data-i18n="r4f" data-i18n-attr="data-k:cF">One layout</td><td data-k="Pro" data-i18n="r4p">11 looks, and a gauge of your choice for each number</td></tr>
+            <tr><th scope="row" data-i18n="r5">Editing</th><td data-k="Free" data-i18n="r5f" data-i18n-attr="data-k:cF">Highlights picked for you</td><td data-k="Pro" data-i18n="r5p">Keep, drop or swap clips; auto edit with transitions; rotate video</td></tr>
+            <tr><th scope="row" data-i18n="r6">Music</th><td data-k="Free" data-i18n="r6f" data-i18n-attr="data-k:cF">Camera sound only</td><td data-k="Pro" data-i18n="r6p">Built-in tracks or your own song, with cuts on the beat</td></tr>
+            <tr><th scope="row" data-i18n="r7">Logo</th><td data-k="Free" data-i18n="r7f" data-i18n-attr="data-k:cF">Reelmetry logo in the corner</td><td data-k="Pro" data-i18n="r7p">No logo, or your own</td></tr>
+            <tr><th scope="row" data-i18n="r8">Ride summary at the end</th><td data-k="Free" data-i18n="r8f" data-i18n-attr="data-k:cF">Route, distance, time, average speed and climb</td><td data-k="Pro" data-i18n="r8p">Also climb profile, top speed, heart rate and badges</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="price" data-i18n="price">Pro costs <b>$3.99 a month</b> or <b>$24.99 a year</b>, about 48% less than paying monthly. It starts with a 7-day free trial for new subscribers. Your store shows the price in your currency. <span data-until="play">Pro goes on sale when the app is public.</span></p>
+      <ul class="looks">
+        <li><img src="img/home/look-cockpit.webp" width="720" height="1280" loading="lazy" alt=""><span data-i18n="l1">Cockpit dial</span></li>
+        <li><img src="img/home/look-ribbon.webp" width="720" height="1280" loading="lazy" alt=""><span data-i18n="l2">Elevation ribbon</span></li>
+        <li><img src="img/home/look-cards.webp" width="720" height="1280" loading="lazy" alt=""><span data-i18n="l3">Glass cards</span></li>
+        <li><img src="img/home/look-bold.webp" width="720" height="1280" loading="lazy" alt=""><span data-i18n="l4">Bold sport</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="app" id="app">
+    <div class="wrap">
+      <div>
+        <h2 data-until="play" data-i18n="gH">Test the Android app</h2>
+        <h2 data-after="play" data-i18n="gH2" hidden>Get the app</h2>
+        <p class="intro" data-until="play" data-i18n="gP">It's free to join, and you install it from Google Play. Make a reel from your next ride and tell us what worked and what didn't.</p>
+      </div>
+      <div class="steps2" data-until="play">
+        <p class="tip" id="inapp" hidden data-i18n="tip">You opened this inside another app. Open its menu and choose to open the page in your browser first, so Google knows who you are.</p>
+        <ol class="join">
+          <li><h3 data-i18n="j1">1. Join the testers' group</h3><p data-i18n="j1p">Use the same Google account as on your phone's Play Store.</p><a class="btn btn-ride" href="https://groups.google.com/g/closed-testing-track77" target="_blank" rel="noopener" data-i18n="j1b">Join the Google group</a></li>
+          <li><h3 data-i18n="j2">2. Become a tester and install</h3><p data-i18n="j2p">Google Play opens this page only to members of the group.</p><a class="btn btn-line" href="https://play.google.com/apps/testing/com.reelmetry.app" target="_blank" rel="noopener" data-i18n="j2b">Open the Google Play test page</a></li>
+        </ol>
+        <p class="small" data-i18n="jm">Can't get in? Write to <a href="mailto:bariscelik.apps@gmail.com?subject=Reelmetry%20tester">bariscelik.apps@gmail.com</a> and we'll help.</p>
+      </div>
+      <div class="steps2" data-after="play" hidden><h3>Android</h3><p style="margin-top:14px"><a class="btn btn-ride" data-store="play">Get it on Google Play</a></p></div>
+      <div class="iphone"><h3 data-i18n="iH">iPhone</h3>
+          <p class="small" data-until="apple" data-i18n="iP">The iPhone app is on its way to the App Store. Follow <a href="https://www.instagram.com/reelmetry/">@reelmetry</a> on Instagram for the launch day.</p>
+          <a class="btn btn-ride" data-store="apple" data-after="apple" hidden>Download on the App Store</a></div>
+    </div>
+  </section>
+
+  <section id="questions">
+    <div class="wrap faq">
+      <div><h2 data-i18n="qH">Questions</h2></div>
+      <div>
+        <details><summary data-i18n="q1">Are my videos uploaded?</summary><p data-i18n="q1a">No. The web editor works inside your browser and the app works on your phone, so your videos and activity files stay with you. This site counts visits with Google Analytics; the <a href="index.html#privacy">privacy note</a> has the details.</p></details>
+        <details><summary data-i18n="q2">Does the web editor work on my phone?</summary><p data-i18n="q2a">No, it needs Chrome or Edge on a laptop or desktop. On a phone, use the app.</p></details>
+        <details><summary data-i18n="q3">Which cameras and devices work?</summary><p data-i18n="q3a">Any camera or phone whose videos your computer or phone can play. For the numbers you need a GPX, TCX or FIT file, which Strava, Garmin Connect and most bike computers and sports watches can export. In the web editor you add that file yourself.</p></details>
+        <details><summary data-i18n="q4">What do I get at the end?</summary><p data-i18n="q4a">A video file on your device, vertical 9:16 or wide 16:9, ready to post. In Chrome and Edge it is an MP4.</p></details>
+        <details><summary data-i18n="q5">The numbers don't match the picture. What now?</summary><p data-i18n="q5a">Camera clocks are often a little off. Move the sync slider until the numbers fit, for example when you stop at a light. If they are off by whole hours, change the camera's time zone. The <a href="quick-start.html">quick start</a> shows this for the phone app.</p></details>
+        <details><summary data-i18n="q6">Heart rate is missing. Why?</summary><p data-i18n="q6a">Reelmetry shows only what is in your activity file. If your watch or strap didn't record heart rate, or the export left it out, it can't be shown.</p></details>
+        <details><summary data-i18n="q7">How do I get help?</summary><p data-i18n="q7a">See the <a href="quick-start.html">quick start</a> and the <a href="https://sites.google.com/view/reelmetry/support" target="_blank" rel="noopener">support page</a>, or write to <a href="mailto:bariscelik.apps@gmail.com">bariscelik.apps@gmail.com</a>.</p></details>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <nav>
+      <a href="index.html" data-i18n="navD">Web editor</a>
+      <a href="quick-start.html" data-i18n="fQ">Quick start</a>
+      <a href="https://sites.google.com/view/reelmetry/support" target="_blank" rel="noopener" data-i18n="fS">Support</a>
+      <a href="index.html#privacy" data-i18n="fP">Web privacy</a>
+      <a href="https://sites.google.com/view/reelmetry" target="_blank" rel="noopener" data-i18n="fA">App privacy</a>
+      <a href="https://www.instagram.com/reelmetry/" target="_blank" rel="noopener">Instagram</a>
+    </nav>
+    <span data-i18n="by">Made by <a href="https://bariscelik77.github.io/Quality/">Baris Celik</a>, an independent developer.</span>
+    <div class="updated" data-i18n="updated">Last updated: 23 Dec 2026</div>
+  </div>
+</footer>
+
+<script>
+window.I18N_TR = {
+  __title: 'Reelmetry: sürüşünüzü reel videosuna dönüştürün',
+  updated: 'Son güncelleme: 23 Aralık 2026',
+  navA: 'Nasıl çalışır', navB: 'Ücretsiz ve Pro', navC: 'Yardım', navD: 'Web editörü',
+  h1: 'Sürüşünüz artık bir reel.',
+  lede: 'Sürüş videolarınızı ve etkinlik dosyanızı ekleyin. Reelmetry en iyi anları bulur; hız, nabız, mesafe ve yüksekliği görüntünün üzerine yazar.',
+  cWatch: 'Örnek reel’i izleyin', cEdit: 'Ücretsiz web editörünü deneyin', cTest: 'Android testine katılın', cInsta: 'iPhone çıkışı için takip edin',
+  stA: 'Android uygulaması: testte, katılım açık.', stI: 'iPhone uygulaması: yakında.',
+  aVid: 'Örnek reel: üzerinde nabız, hız, mesafe ve yükseklik olan üç kısa yol görüntüsü, ardından hareketli sürüş özeti', aPlay: 'Örnek reel’i oynat',
+  cap: 'Ücretsiz sürüm, 13 saniye. Yol çizim, sürüş uydurma; rakamlar, logo ve özet gerçek uygulamadan.',
+  tH: 'Aynı görüntü, önce ve sonra',
+  t1: 'Sizin videonuz', t1p: 'Aksiyon kamerasından veya telefondan.', t1i: 'Gün batımında sahil yolunda bir bisikletçi, görüntünün üzerinde hiçbir şey yok',
+  t2: 'Ücretsiz sürümle', t2p: 'Temel rakamlarınız, tek ve net bir düzende, Reelmetry logosuyla.', t2i: 'Aynı görüntü; nabız, hız, mesafe, yükseklik ve Reelmetry logosuyla',
+  t3: 'Reelmetry Pro ile', t3p: 'Göstergeler, güç, kadans ve rotanız; bizim logomuz olmadan.', t3i: 'Aynı görüntü; güç çubuğu, hız ve kadans göstergeleri ve rota haritasıyla, logosuz',
+  wI: 'Aynı görüntü, 16:9 yatay karede', wH: 'Dikey veya yatay', wP: 'Instagram Reels ve Shorts için 9:16, YouTube için 16:9 kaydedin.',
+  hH: 'Nasıl çalışır',
+  s1: 'Videolarınızı ekleyin', s1p: 'Aynı sürüşten bir veya birkaç klip seçin; her kamera ve telefon olur.',
+  s2: 'Etkinlik dosyanızı ekleyin', s2p: 'Strava’dan, Garmin Connect’ten veya bisiklet bilgisayarınızdan dışa aktardığınız GPX, TCX ya da FIT dosyası.',
+  s3: 'Senkronu kontrol edip kaydedin', s3p: 'Reelmetry ikisini zamana göre eşleştirir ve öne çıkan anları seçer. Siz rakamları kontrol eder, reel’i kaydedersiniz.',
+  a1: 'Etkinlik dosyanız yok mu?', a1p: 'Yine de bir özet reel hazırlanır, rakamlar olmadan.',
+  a2: 'Videonuz yok mu?', a2p: 'Yalnızca etkinlik dosyasından 6 saniyelik hareketli bir özet yapın.',
+  a3: 'Yalnızca bisiklet değil', a3p: 'Koşu, yürüyüş ve kayak da olur; koşuda hız yerine tempo gösterilir.',
+  pH: 'Ücretsiz ve Pro', pP: 'Web editörü ücretsizdir. Pro, telefon uygulamasının içindeki yükseltmedir.', cF: 'Ücretsiz',
+  r1: 'Nerede', r1f: 'Bilgisayarda web editörü ve telefon uygulaması', r1p: 'Telefon uygulaması',
+  r2: 'Reel süresi', r2f: 'En fazla 15 saniye', r2p: 'En fazla 90 saniye',
+  r3: 'Videodaki rakamlar', r3f: 'Hız veya tempo, nabız ve mesafe; ayrıca yükseklik (web) veya süre (telefon)', r3p: 'Ayrıca güç, kadans, eğim, rota haritası ve tırmanış profili',
+  r4: 'Görünüm', r4f: 'Tek düzen', r4p: '11 görünüm ve her rakam için seçtiğiniz gösterge',
+  r5: 'Kurgu', r5f: 'Öne çıkan anlar sizin için seçilir', r5p: 'Klipleri tutun, çıkarın veya değiştirin; geçişli otomatik kurgu; video döndürme',
+  r6: 'Müzik', r6f: 'Yalnızca kamera sesi', r6p: 'Hazır parçalar veya kendi şarkınız, ritme oturan kesmelerle',
+  r7: 'Logo', r7f: 'Köşede Reelmetry logosu', r7p: 'Logosuz veya kendi logonuzla',
+  r8: 'Sondaki sürüş özeti', r8f: 'Rota, mesafe, süre, ortalama hız ve tırmanış', r8p: 'Ayrıca tırmanış profili, en yüksek hız, nabız ve rozetler',
+  price: 'Pro <b>ayda 3,99 $</b> veya <b>yılda 24,99 $</b>; yıllık plan aylık ödemeye göre yaklaşık %48 daha ucuz. Yeni aboneler için 7 günlük ücretsiz denemeyle başlar. Mağazanız fiyatı kendi para biriminizde gösterir. <span data-until="play">Pro, uygulama herkese açıldığında satışa çıkar.</span>',
+  l1: 'Kokpit kadranı', l2: 'Rakım şeridi', l3: 'Cam kartlar', l4: 'Kalın spor',
+  gH: 'Android uygulamasını test edin', gH2: 'Uygulamayı edinin', gP: 'Katılmak ücretsiz; uygulamayı Google Play’den kurarsınız. Bir sonraki sürüşünüzden bir reel yapın, neyin iyi neyin kötü olduğunu bize yazın.',
+  iH: 'iPhone', iP: 'iPhone uygulaması App Store yolunda. Çıkış günü için Instagram’da <a href="https://www.instagram.com/reelmetry/">@reelmetry</a> hesabını takip edin.',
+  tip: 'Bu sayfayı başka bir uygulamanın içinde açtınız. Önce menüden sayfayı tarayıcınızda açın; böylece Google sizi tanır.',
+  j1: '1. Test grubuna katılın', j1p: 'Telefonunuzdaki Play Store ile aynı Google hesabını kullanın.', j1b: 'Google grubuna katılın',
+  j2: '2. Test kullanıcısı olun ve kurun', j2p: 'Google Play bu sayfayı yalnızca grup üyelerine açar.', j2b: 'Google Play test sayfasını açın',
+  jm: 'Giremediniz mi? <a href="mailto:bariscelik.apps@gmail.com?subject=Reelmetry%20tester">bariscelik.apps@gmail.com</a> adresine yazın, yardımcı olalım.',
+  qH: 'Sorular',
+  q1: 'Videolarım bir yere yükleniyor mu?', q1a: 'Hayır. Web editörü tarayıcınızın içinde, uygulama telefonunuzda çalışır; videolarınız ve etkinlik dosyalarınız sizde kalır. Bu site ziyaretleri Google Analytics ile sayar; ayrıntılar <a href="index.html#privacy">gizlilik notunda</a>.',
+  q2: 'Web editörü telefonumda çalışır mı?', q2a: 'Hayır, dizüstü veya masaüstü bilgisayarda Chrome ya da Edge gerekir. Telefonda uygulamayı kullanın.',
+  q3: 'Hangi kameralar ve cihazlar olur?', q3a: 'Videolarını bilgisayarınızın veya telefonunuzun oynatabildiği her kamera ve telefon. Rakamlar için GPX, TCX veya FIT dosyası gerekir; Strava, Garmin Connect ve çoğu bisiklet bilgisayarı ile spor saati bunu dışa aktarabilir. Web editöründe bu dosyayı kendiniz eklersiniz.',
+  q4: 'Sonunda elimde ne olur?', q4a: 'Cihazınızda, paylaşmaya hazır, 9:16 dikey veya 16:9 yatay bir video dosyası. Chrome ve Edge’de MP4 olarak kaydedilir.',
+  q5: 'Rakamlar görüntüyle uyuşmuyor. Ne yapmalıyım?', q5a: 'Kamera saatleri çoğu zaman biraz şaşar. Rakamlar oturana kadar senkron çubuğunu kaydırın; örneğin ışıkta durduğunuz ana bakın. Fark tam saatlerse kameranın saat dilimini değiştirin. <a href="quick-start.html">Hızlı başlangıç</a> bunu telefon uygulaması için gösterir.',
+  q6: 'Nabız neden görünmüyor?', q6a: 'Reelmetry yalnızca etkinlik dosyanızda olanı gösterir. Saatiniz veya bandınız nabzı kaydetmediyse ya da dışa aktarmada yoksa gösterilemez.',
+  q7: 'Nasıl yardım alırım?', q7a: '<a href="quick-start.html">Hızlı başlangıca</a> ve <a href="https://sites.google.com/view/reelmetry/support" target="_blank" rel="noopener">destek sayfasına</a> bakın ya da <a href="mailto:bariscelik.apps@gmail.com">bariscelik.apps@gmail.com</a> adresine yazın.',
+  fQ: 'Hızlı başlangıç', fS: 'Destek', fP: 'Web gizliliği', fA: 'Uygulama gizliliği',
+  by: 'Bağımsız geliştirici <a href="https://bariscelik77.github.io/Quality/">Baris Celik</a> tarafından yapıldı.'
+};
+</script>
+<script src="../../../assets/js/lang.js"></script>
+<script src="js/stores.js"></script>
+<script src="js/home.js"></script>
+</body>
+</html>
