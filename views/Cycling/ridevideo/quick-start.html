@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-6EPTBF73PJ"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-6EPTBF73PJ');
+  </script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reelmetry quick start: make your first ride video in 5 steps</title>
+  <meta name="description" content="How to use Reelmetry on your phone: add a GPX, TCX or FIT ride file and your videos, check the sync, save a highlight reel with speed and heart rate on top, and share it.">
+  <link rel="icon" href="img/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="img/icon-180.png">
+  <link rel="canonical" href="https://bariscelik77.github.io/Quality/views/Cycling/ridevideo/quick-start.html">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Reelmetry">
+  <meta property="og:title" content="Reelmetry quick start: make your first ride video in 5 steps">
+  <meta property="og:description" content="Add your ride file and your videos, check the sync, save a highlight reel and share it.">
+  <meta property="og:url" content="https://bariscelik77.github.io/Quality/views/Cycling/ridevideo/quick-start.html">
+  <meta property="og:image" content="https://bariscelik77.github.io/Quality/assets/images/og-preview.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Barlow:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #101314; --ink-2: #4a5359; --ink-3: #6b757b;
+      --line: #e3e7e6; --bg: #ffffff; --bg-soft: #f5f7f6;
+      --green: #0f5c4d; --ride: #ef6a2c; --ride-ink: #b4461a; --ride-soft: #fdeee6;
+      --night: #0c1412; --night-line: #23332f;
+      /* the phone app's own colours, for the pictures */
+      --a-bg: #0f1412; --a-card: #1a201e; --a-line: #2c3431; --a-muted: #9aa39f; --a-or: #ff7a3d; --a-on: #1a0d05; --a-ok: #69f0ae;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: calc(var(--hdr, 64px) + 16px); }
+    body { margin: 0; background: var(--bg); color: var(--ink); font-family: "Inter", "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif; font-size: 17px; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+    a { color: var(--green); }
+    .wrap { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
+
+    /* header (same as the rest of the site) */
+    .site-top { position: sticky; top: 0; z-index: 30; background: rgba(255,255,255,.94); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); font-size: 16px; }
+    .site-top .wrap { display: flex; align-items: center; justify-content: space-between; height: 64px; gap: 16px; }
+    .site-brand { font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--ink); text-decoration: none; font-size: 15px; white-space: nowrap; }
+    .site-brand span { color: var(--green); }
+    .site-nav { display: flex; gap: 20px; margin-left: auto; }
+    .site-nav a { color: var(--ink-2); text-decoration: none; font-size: 14.5px; font-weight: 500; }
+    .site-nav a:hover, .site-nav a.active { color: var(--green); }
+
+    /* hero */
+    .hero { background: radial-gradient(1000px 480px at 85% -10%, #1f3a33 0%, transparent 60%), var(--night); color: #e9f0ee; }
+    .hero .wrap { display: grid; grid-template-columns: minmax(0, 1fr) 250px; gap: 56px; align-items: center; padding-top: 56px; padding-bottom: 56px; }
+    .lockup { display: flex; align-items: center; gap: 10px; font: 700 24px/1 'Barlow', 'Inter', sans-serif; color: #fff; margin-bottom: 22px; }
+    .lockup em { font-style: normal; color: var(--ride); }
+    .hero h1 { font-size: clamp(34px, 5vw, 54px); line-height: 1.06; letter-spacing: -.02em; margin: 0 0 18px; font-weight: 800; color: #fff; text-wrap: balance; }
+    .hero h1 em { font-style: normal; color: var(--ride); }
+    .hero p { color: #b7c6c1; font-size: 18px; margin: 0 0 26px; max-width: 33em; }
+    .btns { display: flex; flex-wrap: wrap; gap: 10px; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; border-radius: 10px; padding: 11px 18px; font-weight: 600; font-size: 15px; text-decoration: none; border: 1.5px solid transparent; }
+    .btn-ride { background: var(--ride); color: #fff; }
+    .btn-ride:hover { background: #ff7a3c; }
+    .btn-line { border-color: #3a4c47; color: #e9f0ee; }
+    .btn-line:hover { border-color: #e9f0ee; }
+    .btn[aria-disabled="true"] { opacity: .6; cursor: default; pointer-events: none; }
+    a:focus-visible, summary:focus-visible { outline: 3px solid var(--ride); outline-offset: 3px; border-radius: 6px; }
+
+    /* what you need */
+    .need { background: var(--bg-soft); border-bottom: 1px solid var(--line); padding: 40px 0; }
+    h2 { font-size: clamp(24px, 3vw, 32px); line-height: 1.2; letter-spacing: -.01em; margin: 0 0 20px; font-weight: 800; }
+    .need dl { margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; }
+    .need dt { font-weight: 700; margin-bottom: 4px; }
+    .need dd { margin: 0; color: var(--ink-2); font-size: 16px; }
+
+    /* steps */
+    .steps { list-style: none; margin: 0; padding: 0; }
+    .step { border-bottom: 1px solid var(--line); }
+    .step > .wrap { display: grid; grid-template-columns: 56px minmax(0, 1fr) 320px; gap: 28px; align-items: start; padding-top: 52px; padding-bottom: 52px; }
+    .num { align-self: start; width: 48px; height: 48px; border-radius: 50%; background: var(--ride-soft); color: var(--ride-ink); font-weight: 800; font-size: 21px; display: grid; place-items: center; }
+    .step h2 { margin: 6px 0 12px; }
+    .step p { margin: 0 0 12px; color: var(--ink-2); max-width: 34em; }
+    .step p b { color: var(--ink); }
+    .step .tip { border-top: 1px solid var(--line); padding-top: 12px; margin-top: 18px; font-size: 15.5px; }
+
+    /* pictures of the app: drawn here, not screenshots. Button words match the phone app. */
+    .shot { font: 400 12.5px/1.4 Roboto, "Inter", system-ui, sans-serif; background: var(--a-bg); color: #f2eeea; border-radius: 26px; border: 6px solid #22292a; padding: 14px 12px; width: 100%; max-width: 320px; box-shadow: 0 18px 40px rgba(16,19,20,.18); text-align: left; }
+    .shot * { box-sizing: border-box; }
+    .shot .bar { font-size: 15.5px; margin: 0 4px 12px; display: flex; gap: 12px; }
+    .shot .c { background: var(--a-card); border-radius: 12px; padding: 12px; margin-bottom: 10px; }
+    .shot .c:last-child { margin-bottom: 0; }
+    .shot .t { display: flex; align-items: center; gap: 9px; font-weight: 500; font-size: 14.5px; margin-bottom: 6px; }
+    .shot .t i { font-style: normal; flex: none; width: 23px; height: 23px; border-radius: 50%; background: #43a047; color: #fff; display: grid; place-items: center; font-size: 12px; font-weight: 700; }
+    .shot small { display: block; font-size: 11.5px; color: #c3cac7; }
+    .shot .kv { display: grid; grid-template-columns: 92px 1fr; gap: 1px 0; margin-top: 7px; font-size: 12px; }
+    .shot .b { display: flex; justify-content: center; align-items: center; background: var(--a-or); color: var(--a-on); font-weight: 600; border-radius: 99px; padding: 10px 14px; font-size: 13px; }
+    .shot .o { display: inline-flex; border: 1px solid #7d6a60; color: var(--a-or); font-weight: 500; border-radius: 99px; padding: 6px 13px; font-size: 12px; margin: 8px 6px 0 0; }
+    .shot .o.fill { background: var(--a-or); border-color: var(--a-or); color: var(--a-on); font-weight: 600; }
+    .shot .chip { display: inline-block; border: 1px solid #434b48; border-radius: 8px; padding: 5px 9px; font-size: 12px; margin: 6px 5px 0 0; }
+    .shot .chip.on { background: #60402f; border-color: #60402f; }
+    .shot .chip b { font-size: 9px; background: var(--a-or); color: var(--a-on); border-radius: 4px; padding: 1px 4px; margin-left: 4px; }
+    .shot .ok { display: flex; gap: 8px; align-items: flex-start; }
+    .shot .ok::before { content: "✓"; flex: none; width: 18px; height: 18px; border-radius: 50%; background: var(--a-ok); color: #06281a; font-weight: 800; font-size: 11px; display: grid; place-items: center; }
+    .shot .vid { display: grid; grid-template-columns: 58px 1fr; gap: 10px; align-items: center; padding: 6px 0; }
+    .shot .vid img { width: 58px; height: 36px; object-fit: cover; border-radius: 6px; display: block; }
+    .shot .slide { position: relative; height: 4px; border-radius: 4px; background: linear-gradient(90deg, var(--a-or) 58%, #4d3428 58%); margin: 14px 6px 12px; }
+    .shot .slide::after { content: ""; position: absolute; left: 58%; top: 50%; width: 16px; height: 16px; border-radius: 50%; background: var(--a-or); transform: translate(-50%, -50%); }
+
+    /* a video frame with the free overlay */
+    .film { container-type: inline-size; position: relative; overflow: hidden; border-radius: 12px; color: #fff; background: #3a3f36; }
+    .film > img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; }
+    .film::after { content: ""; position: absolute; inset: 45% 0 0; background: linear-gradient(transparent, rgba(5,10,8,.72)); }
+    .film .mk { position: absolute; z-index: 1; top: 4%; right: 4%; display: flex; align-items: center; gap: 4px; font: 700 13px/1 'Barlow', sans-serif; text-shadow: 0 1px 3px rgba(0,0,0,.6); }
+    .film .mk em { font-style: normal; color: var(--a-or); }
+    .film .mk img { width: 16px; height: 16px; }
+    .film .ov { position: absolute; z-index: 1; left: 6%; right: 6%; bottom: 6%; }
+    .ov .sp { font: 300 44px/1 "Inter", sans-serif; font-variant-numeric: tabular-nums; }
+    .ov .sp span { font-size: 11px; font-weight: 600; margin-left: 5px; }
+    .ov .ln { height: 2px; margin: 7px 0; background: linear-gradient(90deg, var(--a-or) 55%, rgba(255,255,255,.35) 55%); }
+    .ov .mn { display: flex; gap: 16px; font-size: 14px; font-weight: 500; font-variant-numeric: tabular-nums; }
+    .ov .mn div { white-space: nowrap; }
+    .ov .mn u { display: block; text-decoration: none; font-size: 8.5px; font-weight: 700; letter-spacing: .08em; opacity: .9; }
+    .hero .film { width: 250px; aspect-ratio: 9 / 16; border-radius: 22px; box-shadow: 0 30px 60px rgba(0,0,0,.45), 0 0 0 1px rgba(255,255,255,.08); }
+    .shot .film { aspect-ratio: 16 / 9; margin-bottom: 10px; }
+    .shot .film .sp { font-size: 30px; }
+    .shot .film .ln { margin: 4px 0; width: 62%; }
+    .shot .film .mn { font-size: 11.5px; }
+    .shot .play { position: absolute; z-index: 1; left: 50%; top: 42%; width: 40px; height: 40px; border-radius: 50%; transform: translate(-50%, -50%); background: #60402f; display: grid; place-items: center; font-size: 14px; padding-left: 3px; }
+
+    /* help */
+    .help { padding: 56px 0; }
+    .help details { border-bottom: 1px solid var(--line); max-width: 760px; }
+    .help summary { cursor: pointer; font-weight: 600; padding: 14px 0; }
+    .help details p { margin: 0 0 16px; color: var(--ink-2); }
+    .more { margin-top: 32px; color: var(--ink-2); max-width: 760px; }
+    .more p { margin: 0 0 12px; }
+    .note { font-size: 14px; color: var(--ink-3); }
+
+    footer.site-foot { border-top: 1px solid var(--line); padding: 28px 0 64px; color: var(--ink-3); font-size: 14px; }
+    footer.site-foot .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+    footer.site-foot a { color: var(--ink-3); }
+
+    @media (max-width: 860px) {
+      .hero .wrap { grid-template-columns: minmax(0, 1fr); gap: 36px; padding-top: 40px; padding-bottom: 44px; }
+      .hero .film { width: 210px; }
+      .hero .mn { gap: 11px; font-size: 12.5px; }
+      .need dl { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+      .step > .wrap { grid-template-columns: 48px minmax(0, 1fr); gap: 16px; padding-top: 36px; padding-bottom: 40px; }
+      .step .shot { grid-column: 1 / -1; margin: 8px auto 0; }
+    }
+    @media (max-width: 480px) {
+      .wrap { padding: 0 18px; }
+      .step > .wrap { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  </style>
+</head>
+<body>
+<header class="site-top">
+  <div class="wrap">
+    <a class="site-brand" href="../../../index.html">Baris <span>Celik</span></a>
+    <nav class="site-nav">
+      <a href="../../../index.html">Home</a>
+      <a href="../../../index.html#apps" data-apps-menu>My Apps</a>
+      <a href="./">Reelmetry</a>
+      <a href="quick-start.html" class="active" aria-current="page" data-i18n="nav">Quick start</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <div>
+        <div class="lockup" lang="en"><img src="img/mark.svg" alt="" width="34" height="34"><span>Reel<em>metry</em></span></div>
+        <h1 data-i18n="h1">Make your first reel in <em>five steps</em></h1>
+        <p data-i18n="lede">Give Reelmetry your ride and the videos you filmed. It matches them by time, puts your numbers on the picture and cuts the best moments into a short reel.</p>
+        <!-- Store buttons: switched on in js/stores.js when the apps are public. -->
+        <div class="btns">
+          <a class="btn btn-ride" data-store="play" aria-disabled="true">Google Play: coming soon</a>
+          <a class="btn btn-ride" data-store="apple" aria-disabled="true">App Store: coming soon</a>
+        </div>
+      </div>
+      <div class="film" role="img" aria-label="A finished vertical reel: a road seen from the handlebars with speed, heart rate, distance and time on top" data-i18n-attr="aria-label:aReel">
+        <img src="img/quick-start/ride-portrait.jpg" alt="" width="640" height="1138">
+        <div class="mk" lang="en"><img src="img/mark.svg" alt=""><span>Reel<em>metry</em></span></div>
+        <div class="ov" lang="en"><div class="sp">31<span>KM/H</span></div><div class="ln"></div>
+          <div class="mn"><div><u>HEART</u>148 bpm</div><div><u>DIST</u>12.4 km</div><div><u>TIME</u>0:36:10</div></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="need">
+    <div class="wrap">
+      <h2 data-i18n="nH">What you need</h2>
+      <dl>
+        <div><dt data-i18n="n1t">The app</dt><dd data-i18n="n1">Reelmetry on your Android phone or iPhone. It is free, and you don't need an account.</dd></div>
+        <div><dt data-i18n="n2t">Your ride file</dt><dd data-i18n="n2">GPX, TCX or FIT. On the Strava website, open your ride, then ⋯ &gt; Export GPX. On the Garmin Connect website, open the activity, then the gear icon &gt; Export to GPX.</dd></div>
+        <div><dt data-i18n="n3t">Your videos</dt><dd data-i18n="n3">From any phone or action camera, filmed during that ride and saved on your phone.</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <!-- Keep the button names in line with the phone app (lib/src/ui in reelmetry-mobile). The app itself is in English. -->
+  <ol class="steps">
+    <li class="step" id="ride"><div class="wrap">
+      <div class="num" aria-hidden="true">1</div>
+      <div>
+        <h2 data-i18n="s1t">Add your ride</h2>
+        <p data-i18n="s1a">Tap <b>Start a new reel</b>, then <b>Choose ride file</b>. Pick the file on your phone or in Google Drive.</p>
+        <p data-i18n="s1b">On Android you can also bring a ride from Health Connect. If its route is missing there, use a ride file instead.</p>
+        <p class="tip" data-i18n="s1c">No ride file? Tap <b>No ride file? Make a reel from videos only</b>. Your reel then has no numbers on it.</p>
+      </div>
+      <div class="shot" role="img" aria-label="The app's Ride file card with a green tick and the ride's distance, time and climb" data-i18n-attr="aria-label:a1">
+        <div lang="en">
+          <div class="bar"><span>←</span> New reel</div>
+          <div class="c"><div class="t"><i>✓</i>Ride file</div>
+            <small>A .gpx, .tcx or .fit file from Strava, Garmin, Wahoo, Coros, Apple Watch...</small>
+            <div class="kv"><b style="grid-column:1/-1">Sunday morning ride</b><span>Sport</span><span>Cycling</span><span>Distance</span><span>24.60 km</span><span>Time</span><span>1:12:40</span><span>Climb</span><span>214 m</span><span>Average speed</span><span>20.3 km/h</span><span>Heart rate</span><span>138 avg, 164 max</span></div>
+            <span class="o">Change ride file</span></div>
+        </div>
+      </div>
+    </div></li>
+
+    <li class="step" id="videos"><div class="wrap">
+      <div class="num" aria-hidden="true">2</div>
+      <div>
+        <h2 data-i18n="s2t">Add your videos</h2>
+        <p data-i18n="s2a">Tap <b>Choose videos</b> and select all the clips from that ride. Then tap <b>Next: check sync and preview</b>.</p>
+        <p class="tip" data-i18n="s2b">Camera videos are large. Copy them to your phone first, with the camera's own app or a cable, and bring only the parts you want to use.</p>
+      </div>
+      <div class="shot" role="img" aria-label="The app's Videos card with two videos chosen and the Next button" data-i18n-attr="aria-label:a2">
+        <div lang="en">
+          <div class="bar"><span>←</span> New reel</div>
+          <div class="c"><div class="t"><i>✓</i>Videos</div>
+            <small>Any phone or camera video. Only videos are shown in the picker.</small>
+            <div class="vid"><img src="img/quick-start/ride-landscape.jpg" alt="" loading="lazy"><div>Ride_0001.mp4<small>4:12 · time from the video file</small></div></div>
+            <div class="vid"><img src="img/quick-start/ride-landscape.jpg" alt="" loading="lazy" style="object-position:20% 40%"><div>Ride_0002.mp4<small>2:35 · time from the video file</small></div></div>
+            <span class="o">Change videos</span></div>
+          <div class="b">→&nbsp; Next: check sync and preview</div>
+        </div>
+      </div>
+    </div></li>
+
+    <li class="step" id="sync"><div class="wrap">
+      <div class="num" aria-hidden="true">3</div>
+      <div>
+        <h2 data-i18n="s3t">Check the sync</h2>
+        <p data-i18n="s3a">Press play and watch the numbers. A green tick and <b>Synced</b> mean the video matches your ride, so tap <b>Next: make highlight reel</b>.</p>
+        <p data-i18n="s3b">If the numbers change a little before or after the picture, move the <b>Fine-tune sync</b> slider.</p>
+        <p class="tip" data-i18n="s3c">Video doesn't match your ride? The camera's clock was probably wrong. Tap <b>Enter start time</b>, or <b>Read date on picture</b> if your camera prints the date on the video.</p>
+      </div>
+      <div class="shot" role="img" aria-label="The sync screen: the video with speed, heart rate and distance on top, a Synced message and the fine-tune slider" data-i18n-attr="aria-label:a3">
+        <div lang="en">
+          <div class="bar"><span>←</span> Check sync and preview</div>
+          <div class="film"><img src="img/quick-start/ride-landscape.jpg" alt="" loading="lazy">
+            <div class="play">▶</div>
+            <div class="ov"><div class="sp">31<span>KM/H</span></div><div class="ln"></div><div class="mn"><div><u>HEART</u>148 bpm</div><div><u>DIST</u>12.4 km</div><div><u>TIME</u>0:36:10</div></div></div></div>
+          <div class="ok" style="margin:0 4px 10px">Synced: the numbers on the video come from your ride.</div>
+          <div class="c"><div class="t" style="margin:0">Fine-tune sync</div>
+            <small>If the numbers change before or after the picture, move the slider.</small>
+            <div class="slide"></div><span>Data shift: +9.5 s</span></div>
+        </div>
+      </div>
+    </div></li>
+
+    <li class="step" id="save"><div class="wrap">
+      <div class="num" aria-hidden="true">4</div>
+      <div>
+        <h2 data-i18n="s4t">Choose the shape and save</h2>
+        <p data-i18n="s4a">Reelmetry has already picked the best moments. Choose <b>Vertical 9:16</b> for Instagram, TikTok and Shorts, or <b>Landscape 16:9</b> for YouTube.</p>
+        <p data-i18n="s4b">Tap <b>Save highlight reel</b> and keep the app open until it finishes.</p>
+        <p class="tip" data-i18n="s4c">Want a different cut? Tap <b>New mix</b>. Free reels are up to 15 seconds; options marked PRO need Reelmetry Pro.</p>
+      </div>
+      <div class="shot" role="img" aria-label="The reel options: length 15 seconds, short clips, vertical shape and the Save highlight reel button" data-i18n-attr="aria-label:a4">
+        <div lang="en">
+          <div class="bar"><span>←</span> Make highlight reel</div>
+          <div class="c"><b>Reel length</b><div><span class="chip on">✓ 15 s</span><span class="chip">30 s<b>PRO</b></span><span class="chip">60 s<b>PRO</b></span><span class="chip">90 s<b>PRO</b></span></div>
+            <div style="margin-top:12px"><b>Clips</b></div><div><span class="chip on">✓ Short and punchy</span><span class="chip">Longer moments</span></div>
+            <div style="margin-top:12px"><b>Shape</b></div><div><span class="chip">Landscape 16:9</span><span class="chip on">✓ Vertical 9:16</span></div>
+            <small style="margin-top:8px">For Reels, Shorts and TikTok. The sides of a landscape video are cropped.</small></div>
+          <div class="b">Save highlight reel</div>
+        </div>
+      </div>
+    </div></li>
+
+    <li class="step" id="share"><div class="wrap">
+      <div class="num" aria-hidden="true">5</div>
+      <div>
+        <h2 data-i18n="s5t">Watch and share</h2>
+        <p data-i18n="s5a">Tap <b>Watch</b> to see your reel, or <b>Share</b> to post it to Instagram, WhatsApp, YouTube or any other app on your phone.</p>
+        <p data-i18n="s5b">The reel is also saved on your phone. On Android it is in your Gallery, in Movies &gt; Reelmetry. On iPhone it is in Photos.</p>
+      </div>
+      <div class="shot" role="img" aria-label="The message Your reel is ready, with Watch and Share buttons" data-i18n-attr="aria-label:a5">
+        <div lang="en">
+          <div class="bar"><span>←</span> Make highlight reel</div>
+          <div class="c" style="border:1px solid var(--a-ok)"><div class="ok" style="font-weight:500;font-size:14.5px;margin-bottom:6px">Your reel is ready</div>
+            <span>Saved in your Gallery, in the Movies &gt; Reelmetry folder.</span><br>
+            <span class="o fill">▶&nbsp; Watch</span><span class="o">Share</span></div>
+        </div>
+      </div>
+    </div></li>
+  </ol>
+
+  <section class="help" id="help">
+    <div class="wrap">
+      <h2 data-i18n="hH">If something looks wrong</h2>
+      <details><summary data-i18n="q1">There are no numbers on part of the video</summary><p data-i18n="q1a">That part was filmed before your ride recording started or after it ended. Move along the video to a moment inside the ride.</p></details>
+      <details><summary data-i18n="q2">Heart rate is missing</summary><p data-i18n="q2a">Reelmetry shows only what is in your ride file. If your watch or strap didn't record heart rate, or the export left it out, it can't be shown.</p></details>
+      <details><summary data-i18n="q3">The video sits in the wrong part of the ride</summary><p data-i18n="q3a">On the sync screen, scroll down to <b>Camera clock</b> and change it with the plus and minus buttons. This helps when the camera was set to another time zone.</p></details>
+      <details><summary data-i18n="q4">Videos from Google Drive or OneDrive load slowly</summary><p data-i18n="q4a">Download them to your phone first, then choose them from there.</p></details>
+      <div class="more">
+        <p data-i18n="m1">Still stuck? See the <a href="https://sites.google.com/view/reelmetry/support" target="_blank" rel="noopener">support page</a> or write to <a href="mailto:bariscelik.apps@gmail.com">bariscelik.apps@gmail.com</a>.</p>
+        <p data-i18n="m2">On a computer? The <a href="./">free web version</a> works the same way in Chrome or Edge: add your files, check the sync and make the video.</p>
+        <p class="note" data-i18n="m3">The app pictures on this page are simplified drawings with made-up ride data. Your phone may show more options.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="updated" data-i18n="updated">Last updated: 23 Dec 2026</div>
+<style>.updated { position: fixed; right: 12px; bottom: 10px; z-index: 40; font: 600 12px/1.2 Inter, system-ui, sans-serif; color: #5b6b66; background: rgba(255,255,255,.88); border: 1px solid rgba(0,0,0,.08); border-radius: 999px; padding: 5px 10px; pointer-events: none; box-shadow: 0 1px 3px rgba(0,0,0,.08); }</style>
+<footer class="site-foot">
+  <div class="wrap">
+    <span>© 2026 Baris Celik</span>
+    <span><a href="../cycling.html#reelmetry" data-i18n="f1">What Reelmetry does</a> · <a href="https://sites.google.com/view/reelmetry" target="_blank" rel="noopener" data-i18n="f2">Privacy</a></span>
+  </div>
+</footer>
+
+<script>
+window.I18N_TR = {
+  __title: 'Reelmetry hızlı başlangıç: ilk sürüş videonuz 5 adımda',
+  updated: 'Son güncelleme: 23 Aralık 2026',
+  nav: 'Hızlı başlangıç',
+  h1: 'İlk reel’inizi <em>beş adımda</em> yapın',
+  lede: 'Reelmetry’ye sürüşünüzü ve çektiğiniz videoları verin. Uygulama ikisini saate göre eşleştirir, verilerinizi görüntünün üzerine yazar ve en iyi anlardan kısa bir reel hazırlar.',
+  aReel: 'Bitmiş dikey bir reel: gidondan görünen yol, üzerinde hız, nabız, mesafe ve süre',
+  nH: 'Neler gerekiyor',
+  n1t: 'Uygulama', n1: 'Android telefonunuzda veya iPhone’unuzda Reelmetry. Ücretsizdir, hesap açmanız gerekmez.',
+  n2t: 'Sürüş dosyanız', n2: 'GPX, TCX veya FIT. Strava web sitesinde sürüşünüzü açın, ardından ⋯ &gt; Export GPX. Garmin Connect web sitesinde etkinliği açın, ardından dişli simgesi &gt; Export to GPX. Site Türkçeyse menü adları farklı görünebilir.',
+  n3t: 'Videolarınız', n3: 'Herhangi bir telefon veya aksiyon kamerasıyla o sürüşte çekilmiş ve telefonunuza kaydedilmiş videolar.',
+  s1t: 'Sürüşünüzü ekleyin',
+  s1a: '<b>Start a new reel</b> (yeni reel başlat), ardından <b>Choose ride file</b> (sürüş dosyası seç) düğmesine dokunun. Dosyayı telefonunuzdan veya Google Drive’dan seçin.',
+  s1b: 'Android’de sürüşünüzü Health Connect’ten de alabilirsiniz. Orada rota eksikse bunun yerine sürüş dosyası kullanın.',
+  s1c: 'Sürüş dosyanız yok mu? <b>No ride file? Make a reel from videos only</b> (sadece videolardan reel yap) seçeneğine dokunun. Bu durumda reel’de veri görünmez.',
+  a1: 'Uygulamadaki sürüş dosyası kartı: yeşil onay işareti ve sürüşün mesafesi, süresi ve tırmanışı',
+  s2t: 'Videolarınızı ekleyin',
+  s2a: '<b>Choose videos</b> (videoları seç) düğmesine dokunun ve o sürüşün tüm kliplerini seçin. Ardından <b>Next: check sync and preview</b> (ileri: senkronizasyonu kontrol et) düğmesine dokunun.',
+  s2b: 'Kamera videoları büyüktür. Önce kameranın kendi uygulamasıyla veya kabloyla telefonunuza kopyalayın ve yalnızca kullanmak istediğiniz kısımları alın.',
+  a2: 'Uygulamadaki videolar kartı: seçilmiş iki video ve ileri düğmesi',
+  s3t: 'Senkronizasyonu kontrol edin',
+  s3a: 'Oynat düğmesine basın ve rakamları izleyin. Yeşil onay işareti ve <b>Synced</b> (senkronize) yazısı, videonun sürüşünüzle eşleştiğini gösterir. <b>Next: make highlight reel</b> (ileri: reel’i hazırla) düğmesine dokunun.',
+  s3b: 'Rakamlar görüntüden biraz önce veya sonra değişiyorsa <b>Fine-tune sync</b> (ince ayar) kaydırıcısını oynatın.',
+  s3c: 'Video sürüşünüzle eşleşmiyor mu? Büyük olasılıkla kameranın saati yanlıştı. <b>Enter start time</b> (başlangıç saatini gir) düğmesine dokunun. Kameranız tarihi videoya basıyorsa <b>Read date on picture</b> (görüntüdeki tarihi oku) düğmesini kullanın.',
+  a3: 'Senkronizasyon ekranı: üzerinde hız, nabız ve mesafe olan video, Synced mesajı ve ince ayar kaydırıcısı',
+  s4t: 'Formatı seçin ve kaydedin',
+  s4a: 'Reelmetry en iyi anları sizin için seçti bile. Instagram, TikTok ve Shorts için <b>Vertical 9:16</b> (dikey), YouTube için <b>Landscape 16:9</b> (yatay) seçin.',
+  s4b: '<b>Save highlight reel</b> (reel’i kaydet) düğmesine dokunun ve işlem bitene kadar uygulamayı açık tutun.',
+  s4c: 'Farklı bir kurgu mu istiyorsunuz? <b>New mix</b> (yeni karışım) düğmesine dokunun. Ücretsiz reel’ler en fazla 15 saniyedir; PRO işaretli seçenekler için Reelmetry Pro gerekir.',
+  a4: 'Reel seçenekleri: 15 saniye uzunluk, kısa klipler, dikey format ve kaydet düğmesi',
+  s5t: 'İzleyin ve paylaşın',
+  s5a: 'Reel’inizi görmek için <b>Watch</b> (izle), Instagram, WhatsApp, YouTube veya telefonunuzdaki başka bir uygulamada paylaşmak için <b>Share</b> (paylaş) düğmesine dokunun.',
+  s5b: 'Reel telefonunuza da kaydedilir. Android’de Galeri’de, Movies &gt; Reelmetry klasöründedir. iPhone’da Fotoğraflar’dadır.',
+  a5: 'Reel’iniz hazır mesajı, izle ve paylaş düğmeleriyle',
+  hH: 'Bir sorun mu var?',
+  q1: 'Videonun bir kısmında rakam görünmüyor', q1a: 'O kısım, sürüş kaydınız başlamadan önce veya bittikten sonra çekilmiş. Videoda sürüşün içindeki bir ana ilerleyin.',
+  q2: 'Nabız görünmüyor', q2a: 'Reelmetry yalnızca sürüş dosyanızdaki verileri gösterir. Saatiniz veya göğüs bandınız nabzı kaydetmediyse ya da dosyaya aktarılmadıysa gösterilemez.',
+  q3: 'Video, sürüşün yanlış yerinde duruyor', q3a: 'Senkronizasyon ekranında aşağıdaki <b>Camera clock</b> (kamera saati) bölümüne inin, artı ve eksi düğmeleriyle değiştirin. Kamera başka bir saat dilimine ayarlıysa bu işe yarar.',
+  q4: 'Google Drive veya OneDrive’daki videolar yavaş yükleniyor', q4a: 'Önce telefonunuza indirin, sonra oradan seçin.',
+  m1: 'Hâlâ çözülmedi mi? <a href="https://sites.google.com/view/reelmetry/support" target="_blank" rel="noopener">Destek sayfasına (İngilizce)</a> bakın veya <a href="mailto:bariscelik.apps@gmail.com">bariscelik.apps@gmail.com</a> adresine yazın.',
+  m2: 'Bilgisayarda mısınız? <a href="./">Ücretsiz web sürümü</a> Chrome veya Edge’de aynı şekilde çalışır: dosyalarınızı ekleyin, senkronizasyonu kontrol edin ve videoyu oluşturun.',
+  m3: 'Uygulama şimdilik İngilizcedir; düğme adlarının Türkçesi parantez içindedir. Bu sayfadaki uygulama resimleri, örnek verilerle hazırlanmış sade çizimlerdir. Telefonunuzda daha fazla seçenek görebilirsiniz.',
+  f1: 'Reelmetry ne yapıyor', f2: 'Gizlilik (İngilizce)'
+};
+</script>
+<script src="../../../assets/js/lang.js"></script>
+<script src="../../../assets/js/apps-menu.js"></script>
+<script src="js/stores.js"></script>
+</body>
+</html>
