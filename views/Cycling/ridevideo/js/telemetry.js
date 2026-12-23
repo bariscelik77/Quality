@@ -111,6 +111,29 @@ export function buildRide({ name, type = '', rows }) {
 export class Ride {
   constructor(name, d, has, n, type = '') { Object.assign(this, { name, d, has, n, type }); this.t0 = d.t[0]; this.t1 = d.t[n - 1]; }
 
+  /**
+   * Power for a bike ride recorded without a power meter, from speed, slope and rider + bike weight
+   * (rolling resistance, climbing, air drag, speeding up; same formula as the phone app 0.8.8).
+   * totalKg = null takes the estimate away again. Real power is never touched.
+   */
+  estimatePower(totalKg) {
+    if (this.has.power && !this.powerEstimated) return;
+    const { speed, grade, moving } = this.d, n = this.n;
+    this.powerEstimated = this.has.power = totalKg != null;
+    if (totalKg == null) { this.d.power = new Float64Array(n).fill(NaN); return; }
+    const m = Math.min(250, Math.max(30, totalKg)), raw = new Float64Array(n);
+    for (let i = 0; i < n; i++) {
+      const v = speed[i] / 3.6;
+      if (!moving[i] || !Number.isFinite(v)) continue;
+      const b = Math.max(i - 1, 0), f = Math.min(i + 1, n - 1);
+      const a = f > b ? Math.min(1, Math.max(-1, (speed[f] - speed[b]) / 3.6 / (f - b))) : 0;
+      const th = Math.atan((Number.isFinite(grade[i]) ? grade[i] : 0) / 100);
+      const force = m * 9.81 * (0.005 * Math.cos(th) + Math.sin(th)) + 0.5 * 1.2 * 0.32 * v * v + m * a;
+      raw[i] = Math.min(2000, Math.max(0, (force * v) / 0.97));
+    }
+    this.d.power = rolling(raw, 5).map((p, i) => (moving[i] ? Math.round(p) : 0));
+  }
+
   /** values at UTC seconds t (clamped, linear) */
   at(t) {
     const i = Math.max(0, Math.min(this.n - 1, t - this.t0)), lo = Math.floor(i), hi = Math.min(lo + 1, this.n - 1), f = i - lo;

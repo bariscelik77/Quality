@@ -12,6 +12,7 @@ import { renderVideo, pickMime } from './render.js';
 import { encodeVideo, prepareTracks, canEncode } from './encode.js';
 import { scanClip, brightnessAt, isDarkFrame } from './picture.js';
 import { summaryData } from './summary.js';
+import { initSummaryVideo } from './summary-video.js';
 
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -81,6 +82,7 @@ async function addFiles(files) {
   refreshFiles();
   showViewer();
   if (vids.length) scanVideos();
+  if (gpx) refreshSumCard();
 }
 
 // ---------- looking at the picture (movement, camera turns, zooms, dark parts) ----------
@@ -590,8 +592,11 @@ function bind() {
     if (e.code === 'ArrowLeft') v.currentTime -= 5;
     if (e.code === 'ArrowRight') v.currentTime += 5;
   });
-  window.I18N?.on(() => { fillSports(); refreshFiles(); refreshSync(); if (st.segs.length) drawList(); showBeat(); });
+  window.I18N?.on(() => { fillSports(); refreshFiles(); refreshSync(); if (st.segs.length) drawList(); showBeat(); refreshSumCard(); });
 }
+
+/** the video of just the ride card (no camera video needed) */
+const refreshSumCard = initSummaryVideo({ getRide: () => st.ride, getTz: () => st.tz, full: false, L, toast, oops });
 
 function fillSports() {
   const sel = $('#sportSel'), v = sel.value || st.sport;

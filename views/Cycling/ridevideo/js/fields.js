@@ -51,7 +51,7 @@ const fmtT = sec => {
 };
 
 /** [value text, unit] for field key at sample v */
-export function fieldValue(key, v, t0, cadMul = 1) {
+export function fieldValue(key, v, t0, cadMul = 1, estPower = false) {
   const n = x => Number.isFinite(x);
   switch (key) {
     case 'hr': return [n(v.hr) ? v.hr.toFixed(0) : '--', 'BPM'];
@@ -61,7 +61,7 @@ export function fieldValue(key, v, t0, cadMul = 1) {
     case 'elev': return [v.ele.toFixed(0), 'M'];
     case 'grade': return [Math.abs(v.grade) >= 0.5 ? (v.grade > 0 ? '+' : '') + v.grade.toFixed(0) : '0', '%'];
     case 'time': return [fmtT(v.t - t0), ''];
-    case 'power': return [n(v.power) ? v.power.toFixed(0) : '--', 'W'];
+    case 'power': return [n(v.power) ? v.power.toFixed(0) : '--', estPower ? 'W EST.' : 'W'];
     case 'cad': return [n(v.cad) ? (v.cad * cadMul).toFixed(0) : '--', cadMul > 1 ? 'SPM' : 'RPM'];
     case 'temp': return [n(v.temp) ? v.temp.toFixed(0) : '--', '°C'];
   }

@@ -1,0 +1,14 @@
+Reelmetry Originals - built-in reel music
+
+These 12 tracks were composed for Reelmetry on 20 Dec 2026 entirely from code
+(see the project files music/_source/: a small synthesizer and arranger written in Python). No samples,
+loops, presets, recordings or melodies from anyone else were used, so no third
+party holds rights in them and no licence, fee or credit is needed.
+
+Use: free to bundle in the Reelmetry app on Android and iPhone, and in every reel
+users export and post (YouTube, Instagram, TikTok, Strava etc.).
+
+Format: AAC 96 kbps, 44.1 kHz stereo, loudness about -13 LUFS (same as the
+current FreePD tracks), each about 100 seconds with an ending.
+Moods, tags and 48-digit waveforms: tracks-originals.json (same format as
+assets/music/tracks.json in the app).

@@ -63,14 +63,15 @@ export async function renderVideo(job) {
   };
   const stopped = new Promise(r => (rec.onstop = r));
 
-  const segs = job.segments, total = segs.reduce((a, s) => a + s.dur, 0) + (job.card ? CARD_LEN : 0);
+  const cardLen = job.card ? job.cardLen || CARD_LEN : 0;
+  const segs = job.segments, total = segs.reduce((a, s) => a + s.dur, 0) + cardLen;
   let done = 0, seg = null, clip = null, crop = null, alive = true, srcIdx = -1, musicFading = false, cardAt = null;
 
   const draw = () => {
     if (!alive) return;
     if (cardAt != null) { // the ride summary card after the last clip
       const t = (performance.now() - cardAt) / 1000;
-      drawSummary(ctx, job.card, Math.min(t, CARD_LEN), W, H);
+      drawSummary(ctx, job.card, Math.min(t, cardLen), W, H);
       job.onProgress?.(Math.min(1, (done + t) / total));
     } else if (seg && v.readyState >= 2) {
       const t = v.currentTime, local = Math.max(0, t - seg.start), outT = done + local;
@@ -148,7 +149,11 @@ export async function renderVideo(job) {
       gCam.gain.cancelScheduledValues(ac.currentTime); gCam.gain.setValueAtTime(0, ac.currentTime);
       seg = null; cardAt = performance.now();
       if (rec.state === 'paused') rec.resume();
-      await new Promise(r => setTimeout(r, CARD_LEN * 1000));
+      else if (rec.state === 'inactive') { requestAnimationFrame(draw); rec.start(1000); } // a video of only the card
+      for (const end = cardAt + cardLen * 1000; performance.now() < end;) {
+        if (job.signal?.aborted) throw abortErr();
+        await new Promise(r => setTimeout(r, Math.min(200, Math.max(0, end - performance.now()))));
+      }
     }
     if (gM) { gM.gain.setTargetAtTime(0, ac.currentTime, 0.2); await new Promise(r => setTimeout(r, 400)); }
     rec.stop();

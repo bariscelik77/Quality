@@ -66,6 +66,7 @@
           <li data-i18n="t2">Any camera or phone: the app finds when each clip was recorded from the video file itself, so no date stamp on the picture is needed</li>
           <li data-i18n="t3">Several clips from one activity are fine; select them all</li>
           <li data-i18n="t4">No activity file? Add just the videos: the app still makes a reel, without the numbers</li>
+          <li data-i18n="t5">No video? Add just the activity file: make a 6 second animated summary video of your ride</li>
         </ul>
       </div>
     </div>
@@ -104,6 +105,22 @@
       <div class="stats" id="stats" hidden></div>
       <label class="full" id="sportRow" hidden><span data-i18n="sport">Sport (sets which numbers are shown)</span>
         <select id="sportSel" style="display:block;width:100%;margin-top:4px"></select></label>
+    </div>
+
+    <div class="card" id="sumCard" hidden>
+      <h3 data-i18n="svT">Ride summary video</h3>
+      <p class="fine" data-i18n="svHow">No video needed: a 6 second animated card of your ride with the climb profile, all your numbers and badges.</p>
+      <div class="seg" role="group" aria-label="Shape">
+        <button type="button" data-sum="vertical" data-i18n="svV">Vertical 9:16</button>
+        <button type="button" data-sum="landscape" data-i18n="svL">Landscape 16:9</button>
+      </div>
+      <canvas id="sumPreview" width="360" height="640" role="img" aria-label="Ride summary"></canvas>
+      <button class="btn btn-ride big" id="sumBtn" type="button" data-i18n="svBtn">Make the ride summary video</button>
+      <div class="progress" id="sumProg" hidden><div class="bar"></div><span class="lbl"></span><button class="link" id="sumCancel" type="button" data-i18n="cancel">Cancel</button></div>
+      <div id="sumResult" hidden>
+        <video id="sumVideo" controls playsinline></video>
+        <a class="btn btn-ride" id="sumLink" download>Download</a>
+      </div>
     </div>
 
     <div class="card" id="syncCard" hidden>
@@ -178,6 +195,8 @@
           <label id="eachRow"><span data-i18n="each">Each clip</span>
             <select id="hlClip"><option>0.5</option><option>0.75</option><option>1</option><option>1.5</option><option>2</option><option>3</option><option>4</option><option selected>5</option><option>6</option><option>8</option><option>10</option></select> s</label>
         </div>
+        <p class="fine" data-i18n="hlHow">Every video gets a fair share of the reel. Clips are picked by speed, heart rate and climbs, plus movement, camera turns and zooms in the picture; dark parts are left out.</p>
+        <div class="progress" id="scanProg" hidden><div class="bar"></div><span class="lbl"></span></div>
         <p class="fine" id="hlMax"></p>
         <ol class="hl" id="hlList"></ol>
         <div class="row hl-tools">
@@ -197,6 +216,7 @@
       <label class="full"><span data-i18n="title">Title</span> <input type="text" id="titleIn"></label>
       <div class="checks">
         <label class="chk"><input type="checkbox" id="showTitle" checked> <span data-i18n="showT">Title card at the start</span></label>
+        <label class="chk" id="sumEndRow"><input type="checkbox" id="sumEnd" checked> <span data-i18n="sumEnd">End with ride summary (a 4 second animated card)</span></label>
       </div>
       <p class="fine" data-i18n="brand">Reelmetry Pro: all features unlocked. The Reelmetry logo stays in the corner.</p>
       <div class="row">
@@ -227,6 +247,10 @@
         </div>
         <button class="link" type="button" id="ovStyleReset" data-i18n="ovStyleReset">Reset the overlay style</button>
       </div>
+      <div id="kgRow" hidden>
+        <label><span data-i18n="kg">Rider + bike weight (kg)</span> <input type="number" id="totalKg" min="40" max="160" step="1" value="85" style="width:80px"></label>
+        <p class="fine" data-i18n="kgNote">No power meter in this file, so power is estimated from speed, slope and weight, and marked “est.”.</p>
+      </div>
       <div id="ovPlace">
         <label class="full"><span data-i18n="ovSize">Size</span> <input type="range" id="ovSize" min="0.5" max="1.3" step="0.05" value="1"></label>
         <div class="row">
@@ -241,6 +265,12 @@
         <button class="link" id="musicClear" type="button" hidden data-i18n="remove">remove</button>
       </div>
       <input type="file" id="musicIn" accept="audio/*" hidden>
+      <details class="originals">
+        <summary data-i18n="orT">Reelmetry Originals: 12 ready tracks</summary>
+        <div class="seg" id="origMoods" role="group" aria-label="Mood"></div>
+        <ul id="origList"></ul>
+        <p class="fine" data-i18n="orNote">Composed for Reelmetry. Free to use in your videos.</p>
+      </details>
       <label class="full"><span data-i18n="mvol">Music volume</span> <input type="range" id="musicVol" min="0" max="1.2" step="0.05" value="0.7"></label>
       <label class="full"><span data-i18n="cvol">Camera sound (wind, road)</span> <input type="range" id="camVol" min="0" max="1.2" step="0.05" value="0.4"></label>
 
@@ -279,14 +309,18 @@
 </main>
 
 <div class="toast" id="toast" role="status"></div>
-<div class="updated" data-i18n="updated">Last updated: 22 Dec 2026</div>
+<div class="updated" data-i18n="updated">Last updated: 23 Dec 2026</div>
 <style>.updated { position: fixed; right: 12px; bottom: 10px; z-index: 40; font: 600 12px/1.2 Inter, system-ui, sans-serif; color: #5b6b66; background: rgba(255,255,255,.88); border: 1px solid rgba(0,0,0,.08); border-radius: 999px; padding: 5px 10px; pointer-events: none; box-shadow: 0 1px 3px rgba(0,0,0,.08); }</style>
 <video id="srcVideo" playsinline preload="auto" hidden></video>
 
 <script>
 window.I18N_TR = {
+  svT: 'Sürüş özeti videosu', svV: 'Dikey 9:16', svL: 'Yatay 16:9', svBtn: 'Sürüş özeti videosunu hazırla',
+  svHow: 'Videoya gerek yok: tırmanış profili, tüm değerleriniz ve rozetlerle 6 saniyelik hareketli sürüş kartı.', t5: 'Video yok mu? Sadece etkinlik dosyasını ekleyin: 6 saniyelik hareketli bir sürüş özeti videosu yapın',
+  sumEnd: 'Sürüş özetiyle bitir (4 saniyelik hareketli kart)', kg: 'Sürücü + bisiklet ağırlığı (kg)', kgNote: 'Bu dosyada güç ölçer yok; güç, hız, eğim ve ağırlıktan tahmin edilir ve “est.” ile gösterilir.',
+  orT: 'Reelmetry Originals: 12 hazır parça', orNote: 'Reelmetry için bestelendi. Videolarınızda ücretsiz kullanabilirsiniz.', hlHow: 'Her video reelden adil bir pay alır. Klipler hız, nabız ve tırmanışa ek olarak görüntüdeki hareket, kamera dönüşleri ve zoom’a göre seçilir; karanlık kısımlar çıkarılır.',
   __title: 'Reelmetry Pro | Baris Celik',
-  updated: 'Son güncelleme: 22 Aralık 2026', brand: 'Reelmetry Pro: tüm özellikler açık. Reelmetry logosu köşede kalır.',
+  updated: 'Son güncelleme: 23 Aralık 2026', brand: 'Reelmetry Pro: tüm özellikler açık. Reelmetry logosu köşede kalır.',
   jT: 'Bize kendinizden bahsedin', jOpt: 'isteğe bağlı',
   jWhy: 'Reelmetry ücretsizdir. Kendinizle ilgili birkaç kelime, kimlerin kullandığını ve sırada ne yapılması gerektiğini görmeme yardımcı olur. Bu adımı atlayıp her şeyi yine kullanabilirsiniz.',
   jName: 'Ad', jHandle: 'Strava veya Instagram (isteğe bağlı)', jMail: 'E-posta',
