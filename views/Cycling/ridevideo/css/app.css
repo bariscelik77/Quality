@@ -45,16 +45,27 @@ a { color: var(--green); }
 /* drop zone */
 .drop { flex: 1; display: flex; align-items: center; justify-content: center; border: 2px dashed var(--night-line); border-radius: 18px; padding: 28px; }
 .drop.over { border-color: var(--ride); background: rgba(239,106,44,.06); }
-.drop-inner { max-width: 520px; }
+.drop-inner { max-width: 620px; }
 .kicker { font-weight: 600; font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--ride); margin-bottom: 12px; }
 .drop h1 { font-size: clamp(30px, 4vw, 46px); line-height: 1.05; letter-spacing: -.02em; margin: 0 0 14px; font-weight: 800; color: #fff; }
 .drop h1 em { font-style: normal; color: var(--ride); }
 .drop p { color: #b7c6c1; margin: 0 0 20px; }
 .drop .btns { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
 .drop .fine { color: #8fa39d; }
-.tips { color: #b7c6c1; font-size: 14px; padding-left: 18px; margin: 18px 0 0; }
+.starts { list-style: none; margin: 4px 0 16px; padding: 0; border-top: 1px solid var(--night-line); }
+.starts li { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 14px 0; border-bottom: 1px solid var(--night-line); }
+.starts h2 { margin: 0 0 2px; font-size: 18px; line-height: 1.3; color: #fff; }
+.starts p { margin: 0; font-size: 14px; }
+.starts .btn { flex: 0 0 200px; min-height: 44px; }
+.drop .progress { background: var(--night-2); border-color: var(--night-line); margin: 0 0 12px; }
+.drop .progress .bar { background: #7a3a1c; }
+.drop .ready { color: #fff; background: var(--night-2); border-left: 3px solid var(--ride); padding: 10px 14px; margin: 0 0 12px; }
+.tips { color: #b7c6c1; font-size: 14px; margin-top: 14px; }
+.tips summary { cursor: pointer; color: #e9f0ee; font-weight: 600; padding: 6px 0; }
+.tips ul { padding-left: 18px; margin: 4px 0 0; }
 .tips li { margin: 4px 0; }
 .tips b { color: #fff; }
+@media (max-width: 620px) { .starts li { flex-direction: column; align-items: stretch; gap: 10px; } .starts .btn { flex: none; } }
 
 /* viewer */
 .viewer { flex: 1; display: flex; flex-direction: column; gap: 12px; min-height: 0; }
@@ -157,6 +168,9 @@ input[type=text], input[type=number], select { border: 1px solid var(--line); bo
 .lbl-inline { font-size: 13.5px; color: var(--ink-2); }
 .pro-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
 .pro-item { border: 1px dashed #cfd6d4; background: var(--bg-soft); color: #8a959a; border-radius: 8px; padding: 4px 8px; font-size: 12.5px; font-weight: 500; }
+/* until the first finished video, the panel keeps to what the free version does */
+.calm .pro-row { display: none; }
+.demo-note { background: var(--ride-soft); color: var(--ride-ink); border-radius: 8px; padding: 6px 10px; }
 .pro-item:hover { border-color: var(--green); color: var(--ink-2); }
 .pro-back { position: fixed; inset: 0; z-index: 60; background: rgba(12,20,18,.45); display: flex; align-items: center; justify-content: center; padding: 16px; }
 .pro-box { position: relative; background: #fff; border-radius: 16px; padding: 22px 22px 20px; max-width: 340px; width: 100%; box-shadow: 0 20px 50px rgba(0,0,0,.3); text-align: center; }
@@ -174,8 +188,6 @@ input[type=text], input[type=number], select { border: 1px solid var(--line); bo
 .pro-x { position: absolute; top: 8px; right: 10px; border: 0; background: none; font-size: 15px; color: var(--ink-3); cursor: pointer; padding: 4px; }
 
 /* free page: what Reelmetry Pro adds in the phone apps */
-.pro-card h3 { gap: 8px; }
-.pro-card h3 .pro { margin-left: 0; }
 .pro-list { margin: 6px 0 4px; padding-left: 18px; font-size: 13.5px; color: var(--ink-2); }
 .pro-list li { margin: 3px 0; }
 
