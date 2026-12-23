@@ -139,7 +139,7 @@ export function autoEdit(o) {
  * Another moment for segment i: the best-scoring one (or a random one without data) that doesn't sit on
  * top of the other segments or anything already swapped out. null if nothing is left.
  */
-export function swapMoment(segs, i, { ride, clips, banned = [], seed = 1 }) {
+export function swapMoment(segs, i, { ride, clips, banned = [], seed = 1, picture = null }) {
   const old = segs[i], dur = old.dur, r = rng(seed);
   const near = (ci, start, gap) => (x => x.clip === ci && Math.abs(x.start - start) < gap);
   const others = segs.filter((x, k) => k !== i);
@@ -152,13 +152,19 @@ export function swapMoment(segs, i, { ride, clips, banned = [], seed = 1 }) {
     const c = clips[ci];
     for (let t = 0.3; t + dur <= c.duration - 0.3; t += 0.5) {
       if (others.some(near(ci, t, dur + pad)) || banned.some(near(ci, t, dur * 0.5)) || near(ci, t, dur * 0.5)(old)) continue;
-      let v;
+      let v, pic = 0;
+      if (picture?.get(ci)) { // livelier parts first, and never a dark one (as in the first picks)
+        const secs = [...picture.get(ci).slice(Math.floor(t), Math.ceil(t + dur))].filter(x => !Number.isNaN(x));
+        if (secs.some(x => x < 0)) continue;
+        if (secs.length) pic = secs.reduce((x, y) => x + y, 0) / secs.length;
+      }
       if (sc) {
         if (c.startUtc == null) continue;
         const a = Math.floor(c.startUtc + t - ride.t0), b = Math.ceil(c.startUtc + t + dur - ride.t0);
         if (a < 0 || b > ride.n) continue;
         v = 0; for (let q = a; q < b; q++) v += sc[q]; v = v / Math.max(1, b - a) + r() * 0.08;
       } else v = r();
+      v += pic;
       if (v > bestV) { bestV = v; best = { clip: ci, start: t }; }
     }
   }

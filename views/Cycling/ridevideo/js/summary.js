@@ -2,10 +2,12 @@
 // "YOUR RIDE", the date and ride name slide in, the route draws itself with a moving dot, and four
 // numbers count up (distance, moving time, average speed, elevation gain). "Made with Reelmetry"
 // fades in last. Free tier: always on. Not used on video-only reels (no ride data).
+// full (Pro): also max speed, heart rate and measured power, the climb profile, badges and a small logo (0.9.15).
 import { FONT } from './overlay.js';
 import { drawMark } from './brand.js';
 
-export const CARD_LEN = 4; // seconds on screen
+export const CARD_LEN = 4; // seconds on screen at the end of a reel
+export const CARD_VIDEO_LEN = 6; // a video of just the card: the animation, then the finished card held (0.9.21)
 const ORANGE = '#ff7a3d', BG1 = '#0b0e13', BG2 = '#1a1f29';
 
 const clamp01 = x => Math.max(0, Math.min(1, x));
@@ -17,8 +19,8 @@ const orange = a => `rgba(255,122,61,${a})`, white = a => `rgba(255,255,255,${a}
  * What the card shows, worked out once from the ride.
  * L(en, tr) picks the page language; tz = hours to add to UTC for the ride's local date.
  */
-export function summaryData(ride, L, tz = 0) {
-  const s = ride.summary();
+export function summaryData(ride, L, tz = 0, { full = false } = {}) {
+  const s = ride.summary(), int = v => String(Math.round(v));
   const hm = sec => { const m = Math.floor(sec / 60); return m >= 60 ? `${Math.floor(m / 60)}${L('h', 'sa')} ${String(m % 60).padStart(2, '0')}${L('m', 'dk')}` : `${m}${L('m', 'dk')}`; };
   const dec = d => v => v.toFixed(d);
   const stats = [
@@ -26,7 +28,16 @@ export function summaryData(ride, L, tz = 0) {
     { label: L('MOVING TIME', 'HAREKET SÜRESİ'), value: s.moving, unit: '', fmt: hm },
     { label: L('AVG SPEED', 'ORT. HIZ'), value: s.avgSpeed, unit: 'km/h', fmt: dec(1) },
   ];
-  if (ride.has.ele) stats.push({ label: L('ELEVATION GAIN', 'TIRMANIŞ'), value: s.gain, unit: 'm', fmt: v => String(Math.round(v)) });
+  if (ride.has.ele) stats.push({ label: L('ELEVATION GAIN', 'TIRMANIŞ'), value: s.gain, unit: 'm', fmt: int });
+  if (full) {
+    stats.push({ label: L('MAX SPEED', 'MAKS. HIZ'), value: s.maxSpeed, unit: 'km/h', fmt: dec(1) });
+    if (s.avgHr > 0) stats.push({ label: L('AVG HEART RATE', 'ORT. NABIZ'), value: s.avgHr, unit: 'bpm', fmt: int });
+    if (s.maxHr > 0) stats.push({ label: L('MAX HEART RATE', 'MAKS. NABIZ'), value: s.maxHr, unit: 'bpm', fmt: int });
+    if (stats.length % 2 && ride.has.power && !ride.powerEstimated) { // an even number keeps the columns tidy
+      const p = [...ride.d.power].filter(Number.isFinite);
+      if (p.length) stats.push({ label: L('AVG POWER', 'ORT. GÜÇ'), value: p.reduce((a, b) => a + b, 0) / p.length, unit: 'W', fmt: int });
+    }
+  }
 
   const t = new Date((ride.t0 + tz * 3600) * 1000);
   const days = L('SUN MON TUE WED THU FRI SAT', 'PAZ PZT SAL ÇAR PER CUM CMT').split(' ');
@@ -49,7 +60,28 @@ export function summaryData(ride, L, tz = 0) {
       route.push([ox + (d.lon[i] - lo0) * k * sc, oy + (la1 - d.lat[i]) * sc]);
     }
   }
-  return { date, title: ride.name || '', stats, route, your: L('YOUR RIDE', 'SÜRÜŞÜNÜZ'), made: L('MADE WITH', ''), after: L('', 'İLE YAPILDI') };
+  // climb profile as 0..1 heights over distance, 120 steps (Pro)
+  const profile = [];
+  if (full && ride.has.ele && d.dist[n - 1] > 0) {
+    let e0 = Infinity, e1 = -Infinity, j = 0;
+    for (const e of d.ele) if (Number.isFinite(e)) { e0 = Math.min(e0, e); e1 = Math.max(e1, e); }
+    for (let k = 0; k <= 120 && Number.isFinite(e0); k++) {
+      while (j < n - 1 && d.dist[j] < (d.dist[n - 1] * k) / 120) j++;
+      profile.push(e1 - e0 < 1 ? 0.5 : ((Number.isFinite(d.ele[j]) ? d.ele[j] : e0) - e0) / (e1 - e0));
+    }
+  }
+  return { full, profile, badges: full ? rideBadges(s, L) : [], date, title: ride.name || '', stats, route, your: L('YOUR RIDE', 'SÜRÜŞÜNÜZ'), made: L('MADE WITH', ''), after: L('', 'İLE YAPILDI') };
+}
+
+/** achievement badges for the Pro card (at most three, best first; same rules as the phone app) */
+function rideBadges(s, L) {
+  const out = [];
+  if (s.km >= 160) out.push(L('Imperial century', '100 mil')); else if (s.km >= 100) out.push(L('Century ride', '100 km+')); else if (s.km >= 50) out.push('50 km+');
+  if (s.gain >= 2000) out.push(L('Mountain goat', 'Dağ keçisi')); else if (s.gain >= 1000) out.push(L('1,000 m climbed', '1.000 m tırmanış')); else if (s.gain >= 500) out.push(L('Climber', 'Tırmanışçı'));
+  if (s.maxSpeed >= 70) out.push('70+ km/h'); else if (s.maxSpeed >= 50) out.push(L('50+ km/h club', '50+ km/h kulübü'));
+  if (s.moving >= 180 * 60) out.push(L('Endurance', 'Dayanıklılık'));
+  if (!out.length && s.km >= 1) out.push(L('Ride done', 'Sürüş tamam'));
+  return out.slice(0, 3).map(b => b.toLocaleUpperCase(L('en', 'tr')).replace('KM/H', 'km/h').replace(/KM\+/, 'km+'));
 }
 
 function text(g, s, px, color, { weight = 700, spacing = 0, maxW = Infinity } = {}) {
@@ -69,18 +101,19 @@ export function drawSummary(g, data, t, W, H) {
   const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, BG2); bg.addColorStop(1, BG1);
   g.fillStyle = bg; g.fillRect(0, 0, W, H);
 
-  const cols = 2, rows = Math.ceil(data.stats.length / cols), bottom = H - 16 * u;
+  const cols = !portrait && data.stats.length > 4 ? 3 : 2, rows = Math.ceil(data.stats.length / cols), bottom = H - 16 * u;
+  const badgeH = data.badges.length ? 8 * u : 0, hasProfile = data.profile.length > 0;
   let routeBox, statsBox, head, rowH;
   if (portrait) {
     head = [8 * u, 14 * u]; rowH = 16 * u;
-    const top = bottom - rows * rowH;
+    const top = bottom - rows * rowH - badgeH;
     statsBox = { x: 8 * u, y: top, w: W - 16 * u };
-    routeBox = { x: 10 * u, y: 36 * u, w: W - 20 * u, h: top - 6 * u - 36 * u };
+    routeBox = { x: 10 * u, y: 36 * u, w: W - 20 * u, h: top - (hasProfile ? 20 : 6) * u - 36 * u };
   } else {
-    routeBox = { x: 6 * u, y: 10 * u, w: W * 0.44, h: 78 * u };
+    routeBox = { x: 6 * u, y: 10 * u, w: W * 0.44, h: (hasProfile ? 66 : 78) * u };
     head = [W * 0.5 + 4 * u, 12 * u];
     const top = 36 * u;
-    rowH = Math.min(16 * u, (bottom - top) / Math.max(rows, 1));
+    rowH = Math.min(16 * u, (bottom - top - badgeH) / Math.max(rows, 1));
     statsBox = { x: W * 0.5 + 4 * u, y: top, w: W - 6 * u - (W * 0.5 + 4 * u) };
   }
   const valueSize = Math.min(8.2 * u, rowH - 6.5 * u);
@@ -99,12 +132,12 @@ export function drawSummary(g, data, t, W, H) {
 
   // route: faint full line, then the orange line drawing itself with a glowing dot
   const s = rs, o = [routeBox.x + (routeBox.w - s) / 2, routeBox.y + (routeBox.h - s) / 2];
+  const rp = easeInOut((t - 0.3) / 2.1);
   const pts = data.route.map(([x, y]) => [o[0] + x * s, o[1] + y * s]);
   if (pts.length > 1) {
     g.lineCap = g.lineJoin = 'round';
     const path = list => { g.beginPath(); list.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); };
     path(pts); g.strokeStyle = white(0.14 * clamp01(t / 0.4)); g.lineWidth = 0.9 * u; g.stroke();
-    const rp = easeInOut((t - 0.3) / 2.1);
     if (rp > 0) {
       const k = rp * (pts.length - 1), ki = Math.floor(k), nx = pts[Math.min(ki + 1, pts.length - 1)], f = k - ki;
       const tip = [pts[ki][0] + (nx[0] - pts[ki][0]) * f, pts[ki][1] + (nx[1] - pts[ki][1]) * f];
@@ -117,38 +150,75 @@ export function drawSummary(g, data, t, W, H) {
     }
   }
 
-  // numbers: two columns, each fades up and counts up in turn
-  const colW = statsBox.w / cols;
+  // climb profile (Pro): fills left to right with the route
+  if (hasProfile) {
+    const x = routeBox.x, y = routeBox.y + routeBox.h + 4 * u, w = routeBox.w, h = 11 * u, last = data.profile.length - 1;
+    const line = new Path2D(), area = new Path2D();
+    data.profile.forEach((p, i) => { const px = x + (w * i) / last, py = y + h - h * (0.1 + 0.9 * p); i ? line.lineTo(px, py) : line.moveTo(px, py); });
+    area.addPath(line); area.lineTo(x + w, y + h); area.lineTo(x, y + h); area.closePath();
+    g.fillStyle = white(0.06 * clamp01(t / 0.4)); g.fill(area);
+    g.save(); g.beginPath(); g.rect(x, y - u, w * rp, h + u); g.clip();
+    const fill = g.createLinearGradient(0, y, 0, y + h); fill.addColorStop(0, orange(0.55)); fill.addColorStop(1, orange(0.05));
+    g.fillStyle = fill; g.fill(area); g.strokeStyle = ORANGE; g.lineWidth = 0.5 * u; g.stroke(line); g.restore();
+  }
+
+  // numbers: two columns (three for Pro on 16:9), each fades up and counts up in turn
+  // one size for all of them, small enough that the longest (e.g. "1sa 30dk") stays inside its column
+  const colW = statsBox.w / cols, room = colW - 3.2 * u;
+  const widest = f => Math.max(...data.stats.map(f), 1);
+  const fit = Math.min(1, room / widest(st => text(g, st.fmt(st.value), valueSize, '#fff', { weight: 800 }).w + (st.unit ? 0.8 * u + text(g, st.unit, 3 * u, '#fff', { weight: 600 }).w : 0)));
+  const valSize = valueSize * fit, unitSize = 3 * u * fit;
+  const labelSize = 2.3 * u * Math.min(1, room / widest(st => text(g, st.label, 2.3 * u, '#fff', { weight: 600, spacing: 0.25 * u }).w));
   data.stats.forEach((st, i) => {
     const p = easeOut((t - 0.5 - 0.12 * i) / 1.3);
     if (p <= 0) return;
     const x = statsBox.x + colW * (i % cols), y = statsBox.y + rowH * Math.floor(i / cols) + 2 * u * (1 - p), a = clamp01(p * 1.6);
     g.fillStyle = orange(a); g.beginPath(); g.roundRect ? g.roundRect(x, y + 0.4 * u, 0.6 * u, 2.4 * u, 0.3 * u) : g.rect(x, y + 0.4 * u, 0.6 * u, 2.4 * u); g.fill();
-    text(g, st.label, 2.3 * u, white(0.6 * a), { weight: 600, spacing: 0.25 * u }).draw(x + 1.6 * u, y + 0.5 * u);
-    const val = text(g, st.fmt(st.value * p), valueSize, white(a), { weight: 800 });
+    text(g, st.label, labelSize, white(0.6 * a), { weight: 600, spacing: 0.25 * u, maxW: colW - 2 * u }).draw(x + 1.6 * u, y + 0.5 * u);
+    const val = text(g, st.fmt(st.value * p), valSize, white(a), { weight: 800 });
     val.draw(x + 1.6 * u, y + 4 * u);
-    if (st.unit) text(g, st.unit, 3 * u, white(0.7 * a), { weight: 600 }).draw(x + 1.6 * u + val.w + 0.8 * u, y + 4 * u + valueSize - 3.4 * u);
+    if (st.unit) text(g, st.unit, unitSize, white(0.7 * a), { weight: 600 }).draw(x + 1.6 * u + val.w + 0.8 * u, y + 4 * u + valSize - 1.13 * unitSize);
   });
 
-  // "MADE WITH (mark) Reelmetry" ("(mark) Reelmetry İLE YAPILDI" in Turkish) fades in last
+  // badges (Pro) pop in one after another
+  let bx = statsBox.x;
+  data.badges.forEach((b, i) => {
+    const p = clamp01((t - 2.3 - 0.18 * i) / 0.35), h = 5.6 * u, y = statsBox.y + rowH * rows + 0.5 * u;
+    const label = text(g, b, 2.4 * u, '#fff', { weight: 800, spacing: 0.15 * u }), w = label.w + 6.4 * u;
+    if (bx + w > statsBox.x + statsBox.w + 2 * u) return;
+    if (p > 0) {
+      const k = (1 + 0.25 * Math.sin(p * Math.PI) * (1 - p)) * (0.6 + 0.4 * p);
+      g.save(); g.translate(bx + w / 2, y + h / 2); g.scale(k, k); g.translate(-w / 2, -h / 2);
+      g.beginPath(); g.roundRect(0, 0, w, h, h / 2); g.fillStyle = orange(0.2 * p); g.fill(); g.strokeStyle = orange(p); g.lineWidth = 0.3 * u; g.stroke();
+      g.beginPath();
+      for (let q = 0; q < 10; q++) { const a = -Math.PI / 2 + (q * Math.PI) / 5, r = (q % 2 ? 0.5 : 1.1) * u; g.lineTo(2.4 * u + Math.cos(a) * r, h / 2 + Math.sin(a) * r); }
+      g.closePath(); g.fillStyle = orange(p); g.fill();
+      text(g, b, 2.4 * u, '#fff', { weight: 800, spacing: 0.15 * u }).draw(4.2 * u, h / 2 - 1.2 * u);
+      g.restore();
+    }
+    bx += w + 2 * u;
+  });
+
+  // Pro: just a small logo. Free: "MADE WITH (mark) Reelmetry" ("(mark) Reelmetry İLE YAPILDI" in Turkish) fades in last
   const bp = clamp01((t - 2.6) / 0.6);
   if (bp > 0) {
-    const bh = 4.6 * u, y = H - (portrait ? 9 : 7) * u - bh, small = { weight: 600, spacing: 0.3 * u };
-    const madeW = data.made ? text(g, data.made, 2.2 * u, white(0.55), small).w + 1.6 * u : 0;
-    const afterW = data.after ? text(g, data.after, 2.2 * u, white(0.55), small).w + 1.6 * u : 0;
+    const bh = (data.full ? 3 : 4.6) * u, y = H - (portrait ? 9 : 7) * u - bh, small = { weight: 600, spacing: 0.3 * u };
+    const made = data.full ? '' : data.made, after = data.full ? '' : data.after;
+    const madeW = made ? text(g, made, 2.2 * u, white(0.55), small).w + 1.6 * u : 0;
+    const afterW = after ? text(g, after, 2.2 * u, white(0.55), small).w + 1.6 * u : 0;
     g.font = `700 ${Math.round(bh * 0.8)}px ${FONT}, "Segoe UI", sans-serif`; if ('letterSpacing' in g) g.letterSpacing = '0px';
     const w1 = g.measureText('Reel').width, w2 = g.measureText('metry').width;
     const total = madeW + bh + 0.8 * u + w1 + w2 + afterW;
     let x = portrait ? (W - total) / 2 : W - 6 * u - total;
     g.globalAlpha = bp;
-    if (data.made) { text(g, data.made, 2.2 * u, white(0.55), small).draw(x, y + (bh - 2.2 * u) / 2); x += madeW; }
+    if (made) { text(g, made, 2.2 * u, white(0.55), small).draw(x, y + (bh - 2.2 * u) / 2); x += madeW; }
     drawMark(g, x, y, bh); x += bh + 0.8 * u;
     g.textBaseline = 'middle';
     g.font = `700 ${Math.round(bh * 0.8)}px ${FONT}, "Segoe UI", sans-serif`; if ('letterSpacing' in g) g.letterSpacing = '0px';
     g.fillStyle = '#fff'; g.fillText('Reel', x, y + bh / 2);
     g.fillStyle = ORANGE; g.fillText('metry', x + w1, y + bh / 2);
     g.textBaseline = 'top';
-    if (data.after) text(g, data.after, 2.2 * u, white(0.55), small).draw(x + w1 + w2 + 1.6 * u, y + (bh - 2.2 * u) / 2);
+    if (after) text(g, after, 2.2 * u, white(0.55), small).draw(x + w1 + w2 + 1.6 * u, y + (bh - 2.2 * u) / 2);
   }
   g.restore();
 }

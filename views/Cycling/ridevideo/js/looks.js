@@ -87,7 +87,7 @@ export function applyPrefs(p, preset, has) {
   for (const [f] of FIELDS) if (p.show[f] === true && on(f) && !big.includes(f) && !small.includes(f)) small.push(f);
   if (!big.length && small.length) big.push(small.shift());
   return { ...preset, big: big.slice(0, 2), small: [...big.slice(2), ...small].slice(0, 4), map: p.map, profile: p.profile,
-    gauge: p.look, place: p.place, graph: !!p.graph, gauges: p.gauges, mapLook: p.mapLook, riderKg: 76 };
+    gauge: p.look, place: p.place, graph: !!p.graph, gauges: p.gauges, mapLook: p.mapLook, riderKg: Math.max(30, (p.totalKg || 85) - 9) }; // the rider without the bike (about 9 kg), for W/kg
 }
 
 export const gaugeFor = (style, f, big) => style.gauge === 'custom' ? (style.gauges[f] || (big ? 'dial' : 'pill'))
@@ -169,7 +169,7 @@ export class ProOverlay {
       case 'grade': return [fin(v.grade) && Math.abs(v.grade) >= 0.5 ? `${v.grade > 0 ? '+' : ''}${v.grade.toFixed(0)}` : '0', '%'];
       case 'time': { const s = Math.max(0, Math.floor(v.t - this.ride.t0)), h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), r = s % 60, two = x => String(x).padStart(2, '0');
         return [h ? `${h}:${two(m)}:${two(r)}` : `${two(m)}:${two(r)}`, '']; }
-      case 'power': return [n(v.power), 'W'];
+      case 'power': return [n(v.power), this.ride.powerEstimated ? 'W EST.' : 'W'];
       case 'cad': return [n(fin(v.cad) ? v.cad * this.cadMul : NaN), this.cadMul > 1 ? 'SPM' : 'RPM'];
       case 'temp': return [n(v.temp), '°C'];
     }
@@ -517,7 +517,7 @@ export class ProOverlay {
       const rest = fields.slice(1, 4), x0 = m + vp.width + 6 * d, colW = (w - m - x0) / Math.max(rest.length, 1);
       rest.forEach((g2, i) => {
         const [gv, gu] = this.fieldText(g2, v), gp = this.lay(gv, 7 * d, this.valueColor(g2, v), 800);
-        const label = !gu ? F[g2].short : g2 === 'elev' ? 'M ELEV' : g2 === 'power' ? 'WATTS' : gu;
+        const label = !gu ? F[g2].short : g2 === 'elev' ? 'M ELEV' : g2 === 'power' && !this.ride.powerEstimated ? 'WATTS' : gu;
         const lp = this.lay(label, 1.9 * d, WHITE, 600, { spacing: 0.2 * d });
         const cx = x0 + colW * (i + 0.5), right = i === rest.length - 1;
         gp.paint(right ? w - m - gp.width : cx - gp.width / 2, base - gp.height);
@@ -589,7 +589,7 @@ export class ProOverlay {
     const has = f => fields.includes(f);
     const left = has('hr') && main !== 'hr' ? 'hr' : null, right = has('cad') ? 'cad' : has('power') ? 'power' : null;
     const bits = [];
-    if (has('power') && right !== 'power') bits.push(`${this.fieldText('power', v)[0]} W`);
+    if (has('power') && right !== 'power') bits.push(`${this.fieldText('power', v).join(' ')}`);
     if (has('grade')) bits.push(this.gradeText(v));
     if (bits.length) { const tp = this.lay(bits.join('   '), big * 0.075, WHITE, 600); tp.paint(cx - tp.width / 2, cy + big * 0.5); }
     const rr = big * 0.36;
@@ -668,7 +668,7 @@ export class ProOverlay {
       let hi = 0; for (const p of this.d.power) if (fin(p)) hi = Math.max(hi, p);
       hi = Math.max(100, Math.ceil(hi / 50) * 50);
       const small = 2.2 * u;
-      const lp = this.lay('0 W', small, WHITE, 700), cp = this.lay('Power', small, WHITE, 700), rp = this.lay(`${Math.round(hi)} W`, small, WHITE, 700);
+      const lp = this.lay('0 W', small, WHITE, 700), cp = this.lay(this.ride.powerEstimated ? 'Power (est.)' : 'Power', small, WHITE, 700), rp = this.lay(`${Math.round(hi)} W`, small, WHITE, 700);
       lp.paint(x0, y); cp.paint(x0 + (bw - cp.width) / 2, y); rp.paint(x0 + bw - rp.width, y);
       y += lp.height + 0.8 * u;
       const bh = 3.2 * u;
@@ -936,7 +936,7 @@ export class ProOverlay {
       }
       case 'wkg': {
         const wkg = fin(v.power) ? (v.power / Math.max(this.style.riderKg, 30)).toFixed(1) : '--';
-        const vp = this.lay(wkg, 5 * k * u, WHITE, 800), up = this.lay('W/KG', 1.6 * k * u, WHITE, 700, { spacing: 0.15 * u }), bolt = 1.8 * k * u;
+        const vp = this.lay(wkg, 5 * k * u, WHITE, 800), up = this.lay(this.ride.powerEstimated ? 'W/KG EST.' : 'W/KG', 1.6 * k * u, WHITE, 700, { spacing: 0.15 * u }), bolt = 1.8 * k * u;
         return T(bolt * 1.6 + vp.width + 0.6 * u + up.width, vp.height, (x, y) => {
           const yy = y + vp.height * 0.15, bh = vp.height * 0.7, g = this.g;
           g.beginPath(); g.moveTo(x + bolt * 0.65, yy); g.lineTo(x, yy + bh * 0.58); g.lineTo(x + bolt * 0.45, yy + bh * 0.58); g.lineTo(x + bolt * 0.3, yy + bh);

@@ -252,14 +252,14 @@ export class Overlay {
 
   smallStats(v) {
     return this.style.small.map(k => {
-      const [val, unit] = fieldValue(k, v, this.ride.t0, this.cadMul);
-      return [FIELDS[k][0], val, ['', '%', '°C', 'W'].includes(unit) ? unit : unit.toLowerCase()];
+      const [val, unit] = fieldValue(k, v, this.ride.t0, this.cadMul, this.ride.powerEstimated);
+      return [FIELDS[k][0], val, ['', '%', '°C', 'W', 'W EST.'].includes(unit) ? unit : unit.toLowerCase()];
     });
   }
 
   bigField(g, key, x, y, size, v) {
     if (key === 'hr') return this.hr(g, x, y, size, v);
-    const [val, unit] = fieldValue(key, v, this.ride.t0, this.cadMul);
+    const [val, unit] = fieldValue(key, v, this.ride.t0, this.cadMul, this.ride.powerEstimated);
     return this.big(g, x, y, val, unit, size);
   }
 

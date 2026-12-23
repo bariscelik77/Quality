@@ -107,6 +107,7 @@
           <li data-i18n="t2">Any camera or phone: the app finds when each clip was recorded from the video file itself, so no date stamp on the picture is needed</li>
           <li data-i18n="t3">Several clips from one activity are fine; select them all</li>
           <li data-i18n="t4">No activity file? Add just the videos: the app still makes a reel, without the numbers</li>
+          <li data-i18n="t5">No video? Add just the activity file: make a 6 second animated summary video of your ride</li>
         </ul>
       </div>
     </div>
@@ -144,6 +145,22 @@
       <div class="stats" id="stats" hidden></div>
       <label class="full" id="sportRow" hidden><span data-i18n="sport">Sport (sets which numbers are shown)</span>
         <select id="sportSel" style="display:block;width:100%;margin-top:4px"></select></label>
+    </div>
+
+    <div class="card" id="sumCard" hidden>
+      <h3 data-i18n="svT">Ride summary video</h3>
+      <p class="fine" data-i18n="svHow">No video needed: a 6 second animated card of your ride, made from the activity file and ready to share.</p>
+      <div class="seg" role="group" aria-label="Shape">
+        <button type="button" data-sum="vertical" data-i18n="svV">Vertical 9:16</button>
+        <button type="button" data-sum="landscape" data-i18n="svL">Landscape 16:9</button>
+      </div>
+      <canvas id="sumPreview" width="360" height="640" role="img" aria-label="Ride summary"></canvas>
+      <button class="btn btn-ride big" id="sumBtn" type="button" data-i18n="svBtn">Make the ride summary video</button>
+      <div class="progress" id="sumProg" hidden><div class="bar"></div><span class="lbl"></span><button class="link" id="sumCancel" type="button" data-i18n="cancel">Cancel</button></div>
+      <div id="sumResult" hidden>
+        <video id="sumVideo" controls playsinline></video>
+        <a class="btn btn-ride" id="sumLink" download>Download</a>
+      </div>
     </div>
 
     <div class="card" id="syncCard" hidden>
@@ -285,9 +302,10 @@
         <li data-i18n="pc1">11 overlay looks: twin arcs, cockpit dial, glass cards, broadcast and more</li>
         <li data-i18n="pc2">Route map, climb profile, power, cadence, slope and heart-rate zones on the video</li>
         <li data-i18n="pc3">Longer reels: 30, 60 or 90 s</li>
-        <li data-i18n="pc4">Auto edit with transitions, and music with cuts on the beat</li>
+        <li data-i18n="pc4">Auto edit with transitions, and music with cuts on the beat, including 12 Reelmetry Originals</li>
         <li data-i18n="pc5">Keep, drop or swap the clips yourself</li>
         <li data-i18n="pc6">No Reelmetry watermark, or your own; rotate the video</li>
+        <li data-i18n="pc7">Full ride summary: climb profile, max speed, heart rate and badges</li>
       </ul>
       <p class="pro-price" data-i18n="proPrice"><b>$3.99 a month</b> or <b>$24.99 a year</b>, with a 7-day free trial. The local price is shown in the store.</p>
       <div class="stores">
@@ -337,7 +355,7 @@
       </div>
     </details>
 
-    <p class="fine about"><span data-i18n="about">More about Reelmetry and Reelmetry Pro:</span> <a href="../cycling.html#reelmetry" data-i18n="aboutL">What Reelmetry does</a> · <a href="../cycling.html#beta" data-i18n="betaL">Test the Android app</a> · <a href="#privacy" data-i18n="pT">Privacy</a></p>
+    <p class="fine about"><span data-i18n="about">More about Reelmetry and Reelmetry Pro:</span> <a href="../cycling.html#reelmetry" data-i18n="aboutL">What Reelmetry does</a> · <a href="../cycling.html#beta" data-i18n="betaL">Test the Android app</a> · <a href="https://bariscelik77.github.io/Quality/views/Cycling/ridevideo/quick-start.html" data-i18n="qsL">Phone app quick start</a> · <a href="#privacy" data-i18n="pT">Privacy</a></p>
   </aside>
 </main>
 
@@ -361,13 +379,16 @@
 
 <script>
 window.I18N_TR = {
+  svT: 'Sürüş özeti videosu', svV: 'Dikey 9:16', svL: 'Yatay 16:9', svBtn: 'Sürüş özeti videosunu hazırla',
+  svHow: 'Videoya gerek yok: etkinlik dosyanızdan hazırlanan, paylaşmaya hazır 6 saniyelik hareketli sürüş kartı.', t5: 'Video yok mu? Sadece etkinlik dosyasını ekleyin: 6 saniyelik hareketli bir sürüş özeti videosu yapın',
+  pc7: 'Tam sürüş özeti: tırmanış profili, en yüksek hız, nabız ve rozetler',
   __title: 'Reelmetry: GPS, nabız ve hız verili sürüş videosu | Ücretsiz web uygulaması',
   updated: 'Son güncelleme: 23 Aralık 2026',
   pcLead: 'Android ve iPhone için Reelmetry telefon uygulamasında. Ücretsiz sürümdeki her şey, artı:',
   pc1: '11 veri katmanı görünümü: ikiz yaylar, kokpit kadranı, cam kartlar, yayın ve daha fazlası',
   pc2: 'Videoda rota haritası, tırmanış profili, güç, kadans, eğim ve nabız bölgeleri',
   pc3: 'Daha uzun reel’ler: 30, 60 veya 90 sn',
-  pc4: 'Geçişli otomatik kurgu ve kesmeleri ritme oturan müzik',
+  pc4: 'Geçişli otomatik kurgu ve kesmeleri ritme oturan müzik; 12 Reelmetry Originals parçası dahil',
   pc5: 'Klipleri kendiniz tutun, çıkarın veya değiştirin',
   pc6: 'Reelmetry filigranı yok ya da kendi filigranınız; videoyu döndürme',
   proPrice: '<b>Ayda 3,99 $</b> veya <b>yılda 24,99 $</b>, 7 gün ücretsiz deneme ile. Yerel fiyat mağazada gösterilir.', brand: 'Ücretsiz web sürümünde Reelmetry logosu her zaman köşede gösterilir.',
@@ -396,7 +417,7 @@ window.I18N_TR = {
   stZ: 'Yakınlaştırıp gizle', stO: 'Yok ya da olduğu gibi bırak', sound: 'Ses', music: 'Arka plan müziği…', remove: 'kaldır',
   mvol: 'Müzik sesi', cvol: 'Kamera sesi (rüzgâr, yol)', render: 'Videoyu oluştur', cancel: 'İptal',
   rt: 'Her kare tam olarak işlenir, video takılmaz. İşlem bitene kadar bu sekmeyi açık tutun.',
-  about: 'Reelmetry ve Reelmetry Pro hakkında daha fazlası:', aboutL: 'Reelmetry ne yapıyor', betaL: 'Android uygulamasını test edin',
+  about: 'Reelmetry ve Reelmetry Pro hakkında daha fazlası:', aboutL: 'Reelmetry ne yapıyor', betaL: 'Android uygulamasını test edin', qsL: 'Telefon uygulaması için hızlı başlangıç',
   t4: 'Etkinlik dosyanız yok mu? Sadece videoları ekleyin: uygulama yine reel hazırlar, rakamlar olmadan',
   mA: 'Otomatik kurgu', noData: 'Etkinlik dosyası yok, bu yüzden videoda rakam görünmez. Verileri eklemek için istediğiniz zaman GPX, TCX veya FIT dosyası ekleyin.',
   autoHow: 'Uygulama anları seçer, kısa keser ve geçiş, zoom ve sarsıntı ekler: hızlı, Instagram tarzı bir reel. Ses bölümünden müzik ekleyin, kesmeler müziğin ritmine oturur.',

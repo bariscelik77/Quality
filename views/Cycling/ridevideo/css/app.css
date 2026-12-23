@@ -40,7 +40,7 @@ a { color: var(--green); }
 .stage { display: flex; flex-direction: column; min-width: 0; min-height: 0; background: radial-gradient(900px 400px at 80% -10%, #1f3a33 0%, transparent 60%), var(--night); color: #e9f0ee; padding: 18px; }
 .panel { border-left: 1px solid var(--line); background: var(--bg-soft); padding: 16px; overflow-y: auto; }
 @media (min-width: 1001px) { body { height: 100vh; overflow: hidden; } .studio { overflow: hidden; } }
-@media (max-width: 1000px) { .studio { grid-template-columns: 1fr; } .panel { border-left: 0; border-top: 1px solid var(--line); } .stage { min-height: 70vh; } }
+@media (max-width: 1000px) { .studio { grid-template-columns: 1fr; flex: none; } .panel { border-left: 0; border-top: 1px solid var(--line); } .stage { min-height: 70vh; } }
 
 /* drop zone */
 .drop { flex: 1; display: flex; align-items: center; justify-content: center; border: 2px dashed var(--night-line); border-radius: 18px; padding: 28px; }
@@ -178,3 +178,9 @@ input[type=text], input[type=number], select { border: 1px solid var(--line); bo
 .pro-card h3 .pro { margin-left: 0; }
 .pro-list { margin: 6px 0 4px; padding-left: 18px; font-size: 13.5px; color: var(--ink-2); }
 .pro-list li { margin: 3px 0; }
+
+/* ride summary video: the animated card on its own */
+#sumPreview { display: block; width: 180px; max-width: 100%; margin: 12px auto 0; border-radius: 10px; background: #0b0e13; }
+#sumPreview.wide { width: 100%; }
+#sumResult { margin-top: 12px; }
+#sumResult video { width: 100%; border-radius: 10px; background: #000; max-height: 360px; margin-bottom: 8px; }

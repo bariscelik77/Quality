@@ -168,6 +168,13 @@ class Mixer {
   }
 }
 
+/** stretch samples to `len` (linear), for camera sound recorded at another rate than the output */
+function resample(x, len) {
+  const out = new Float32Array(len), k = x.length / len;
+  for (let i = 0; i < len; i++) { const p = i * k, j = Math.floor(p), f = p - j; out[i] = x[j] * (1 - f) + x[Math.min(j + 1, x.length - 1)] * f; }
+  return out;
+}
+
 /** camera sound of one segment → mixer at output offset `outOffset`, with gain and (highlights) fades */
 async function decodeSegmentAudio(file, track, seg, outOffset, mixer, gain, fades, signal) {
   const a0 = seg.start - 0.25, a1 = seg.start + seg.dur + 0.25;
@@ -191,7 +198,9 @@ async function decodeSegmentAudio(file, track, seg, outOffset, mixer, gain, fade
           const i0 = Math.round((a - ts) * sr), i1 = Math.round((b - ts) * sr);
           const l = L.slice(i0, i1), r = R === L ? l.slice() : R.slice(i0, i1);
           for (let i = 0; i < l.length; i++) { const g = env(a - seg.start + i / sr); l[i] *= g; r[i] *= g; }
-          mixer.push(Math.round((outOffset + a - seg.start) * mixer.rate), l, r);
+          const o0 = Math.round((outOffset + a - seg.start) * mixer.rate);
+          if (sr === mixer.rate) mixer.push(o0, l, r);
+          else { const len = Math.round((outOffset + b - seg.start) * mixer.rate) - o0; mixer.push(o0, resample(l, len), resample(r, len)); }
         }
       } finally { ad.close(); }
     },
@@ -238,11 +247,11 @@ export async function prepareTracks(clips, segments) {
 
 /**
  * job = { clips, segments, tracks (from prepareTracks), overlay, summary, stampMode, stampBox, highlights,
- *         showTitle, musicUrl, musicVol, camVol, card? (summaryData: ride summary card at the end), writable?, signal, onProgress(p, note) }
+ *         showTitle, musicUrl, musicVol, camVol, card? (summaryData: ride summary card at the end), cardLen?, writable?, signal, onProgress(p, note) }
  */
 export async function encodeVideo(job) {
   const L = job.layout || job.overlay.L, { W, H } = L, { signal } = job;
-  const segs = job.segments, clipsLen = segs.reduce((a, s) => a + s.dur, 0), total = clipsLen + (job.card ? CARD_LEN : 0);
+  const segs = job.segments, clipsLen = segs.reduce((a, s) => a + s.dur, 0), cardLen = job.card ? job.cardLen || CARD_LEN : 0, total = clipsLen + cardLen;
   const bitrate = Math.max(W, H) >= 1900 ? 12_000_000 : 8_000_000;
   const report = (p, note) => job.onProgress?.(Math.max(0, Math.min(1, p)), note);
 
@@ -252,15 +261,19 @@ export async function encodeVideo(job) {
   // ----- audio setup -----
   const firstAudio = [...job.tracks.values()].find(t => t.audio)?.audio;
   let rate = firstAudio?.cfg.sampleRate || 48000;
-  const aCfg = r => ({ codec: 'mp4a.40.2', sampleRate: r, numberOfChannels: 2, bitrate: 192_000 });
-  if (!(await AudioEncoder.isConfigSupported(aCfg(rate))).supported) rate = 48000;
+  let opus = false; // some browsers (Chrome and Edge on Linux) cannot write AAC: Opus sound in the same MP4 instead
+  const aCfg = r => ({ codec: opus ? 'opus' : 'mp4a.40.2', sampleRate: r, numberOfChannels: 2, bitrate: 192_000 });
+  if (!(await AudioEncoder.isConfigSupported(aCfg(rate))).supported) {
+    rate = 48000;
+    opus = !(await AudioEncoder.isConfigSupported(aCfg(rate))).supported;
+  }
   const music = job.musicUrl && job.musicVol > 0 ? await loadMusic(job.musicUrl, rate).catch(e => { console.warn('music failed', e); return null; }) : null;
 
   const target = job.writable ? new FileSystemWritableFileStreamTarget(job.writable) : new ArrayBufferTarget();
   const muxer = new Muxer({
     target,
     video: { codec: 'avc', width: W, height: H, frameRate: FPS },
-    audio: { codec: 'aac', numberOfChannels: 2, sampleRate: rate },
+    audio: { codec: opus ? 'opus' : 'aac', numberOfChannels: 2, sampleRate: rate },
     fastStart: job.writable ? false : 'in-memory',
     firstTimestampBehavior: 'offset',
   });
@@ -279,7 +292,7 @@ export async function encodeVideo(job) {
     let off = 0;
     for (const s of segs) {
       const tr = job.tracks.get(s.clip).audio;
-      if (tr && tr.cfg.sampleRate === rate) await decodeSegmentAudio(job.clips[s.clip].file, tr, s, off, mixer, job.camVol, job.highlights, signal);
+      if (tr) await decodeSegmentAudio(job.clips[s.clip].file, tr, s, off, mixer, job.camVol, job.highlights, signal);
       off += s.dur;
     }
   }
@@ -356,7 +369,7 @@ export async function encodeVideo(job) {
     }
     // the ride summary card after the last clip (Android app 0.9.15)
     if (job.card) {
-      const n = Math.round(CARD_LEN * FPS);
+      const n = Math.round(cardLen * FPS);
       for (let k = 0; k < n; k++) {
         if (signal?.aborted) throw abortErr();
         if (encErr) throw encErr;

@@ -70,3 +70,12 @@ input[type=text], input[type=number], input[type=email], select, .clips td input
 .looks button.on { border-color: var(--ride); color: var(--ride); }
 .nums .num small { color: var(--ink-3); }
 .nums .num.off span { color: rgba(255,255,255,.4); }
+
+/* Reelmetry Originals track list */
+.originals summary { cursor: pointer; font-size: 13.5px; font-weight: 600; color: var(--ride); }
+.originals .seg { margin-top: 8px; flex-wrap: wrap; }
+.originals .seg button { padding: 5px 10px; }
+.originals ul { list-style: none; margin: 8px 0; padding: 0; max-height: 300px; overflow-y: auto; }
+.originals li { display: flex; align-items: center; gap: 10px; padding: 5px 4px; border-bottom: 1px solid var(--line); font-size: 13.5px; }
+.originals li.on .nm { color: var(--ride); font-weight: 600; }
+.originals .nm { flex: 1; } .originals .nm small { color: var(--ink-3); margin-left: 4px; }

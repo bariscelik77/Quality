@@ -11,6 +11,10 @@ import { FxComposer, FX_NAMES } from './fx.js';
 import { analyseBeats } from './beats.js';
 import { renderVideo, pickMime } from './render.js';
 import { encodeVideo, prepareTracks, canEncode } from './encode.js';
+import { scanClip, brightnessAt, isDarkFrame } from './picture.js';
+import { summaryData } from './summary.js';
+import { initSummaryVideo } from './summary-video.js';
+import { initOriginals } from './originals.js';
 import { ProOverlay, LOOKS, PLACES, MAP_LOOKS, GAUGES, FIELDS, FIELD_TR, DEFAULT_PREFS, hasPlace, gaugesFor, gaugeFor, applyPrefs, proPreset, shows, loadLookFonts } from './looks.js';
 
 const $ = s => document.querySelector(s);
@@ -23,17 +27,21 @@ let toastT;
 const toast = (m, ms = 3500) => { const el = $('#toast'); el.textContent = m; el.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), ms); };
 
 // ---------- settings ----------
+/** plain message with a short reference code; the technical detail only goes to the browser console */
+const oops = (en, tr, code, e) => { if (e) console.warn(`[${code}]`, e); toast(`${L(en, tr)} (${L('ref', 'kod')} ${code})`, 7000); };
+
 const DEF = { kind: 'landscape', mode: 'highlights', hlLen: 60, hlClip: 5, tz: -new Date().getTimezoneOffset() / 60, maxHr: 185, stamp: 'off', musicVol: 0.7, camVol: 0.4, showTitle: true, brand: true,
-  pace: 'snappy', trans: 'mixed', fxZoom: true, fxShake: true, keepOrder: true, showLabels: false, showData: true, place: {}, ov: DEFAULT_PREFS };
+  pace: 'snappy', trans: 'mixed', fxZoom: true, fxShake: true, keepOrder: true, showLabels: false, showData: true, place: {}, ov: DEFAULT_PREFS, sumCard: true, totalKg: 85 };
 let S = { ...DEF };
 try { S = { ...DEF, ...JSON.parse(localStorage.getItem('reelmetry-pro') || '{}') }; } catch {}
-S.ov = { ...DEFAULT_PREFS, ...(S.ov || {}) };
+S.ov = { ...DEFAULT_PREFS, ...(S.ov || {}), totalKg: +S.totalKg || 85 };
 S.rot = [0, 90, 180, 270].includes(+S.rot) ? +S.rot : 0; camera.rot = S.rot;
 const save = () => { try { localStorage.setItem('reelmetry-pro', JSON.stringify(S)); } catch {} };
 
 // ---------- state ----------
 const st = { clips: [], ride: null, rideFile: '', sport: 'cycling', tz: S.tz, offset: 0, cur: 0, overlay: null, layout: null, segs: [], music: null, rendering: null, busy: false,
-  seed: (Math.random() * 2 ** 31) | 0, beats: null, banned: [], fx: null, drag: null, hover: false };
+  seed: (Math.random() * 2 ** 31) | 0, beats: null, banned: [], fx: null, drag: null, hover: false,
+  picture: null, scan: null, darkSpots: new Map(), edited: false }; // picture: Map clip → per-second liveliness (picture.js); edited: clips changed by hand
 /** activity data drawn on the video? (needs an activity file, and the user can turn it off) */
 const dataOn = () => !!st.ride && S.showData;
 const v = $('#srcVideo'), canvas = $('#preview'), ctx = canvas.getContext('2d');
@@ -44,14 +52,17 @@ async function addFiles(files) {
   const gpx = [...files].find(f => ACTIVITY_EXT.test(f.name));
   if (gpx) {
     try {
-      st.ride = await loadRideFile(gpx); st.rideFile = gpx.name; st.sport = detectSport(st.ride.type); $('#sportSel').value = st.sport;
+      st.ride = await loadRideFile(gpx); st.rideFile = gpx.name; st.sport = detectSport(st.ride.type); $('#sportSel').value = st.sport; estimatePower();
       if (!$('#titleIn').value) $('#titleIn').value = st.ride.name;
     }
-    catch (e) { toast(e.message, 6000); }
+    catch (e) {
+      if (/use a \.gpx/i.test(e.message)) oops('Please use a GPX, TCX or FIT activity file.', 'Lütfen GPX, TCX veya FIT etkinlik dosyası kullanın.', 'RM-101', e);
+      else oops('This activity file could not be read. Try exporting it again.', 'Bu etkinlik dosyası okunamadı. Yeniden dışa aktarmayı deneyin.', 'RM-102', e);
+    }
   }
   for (const f of vids) {
     if (st.clips.some(c => c.name === f.name && c.file.size === f.size)) continue;
-    try { st.clips.push(await probe(f)); } catch (e) { toast(`${f.name}: ${e.message}`, 6000); }
+    try { st.clips.push(await probe(f)); } catch (e) { oops('One video could not be opened by this browser. Try an MP4 file.', 'Bir video bu tarayıcıda açılamadı. MP4 dosyası deneyin.', 'RM-201', e); }
   }
   for (const c of st.clips) if (!c.cands) await findCandidates(c);
   fixEndTimes(st.clips); // phones that store when recording stopped (Samsung and most Android phones)
@@ -59,7 +70,82 @@ async function addFiles(files) {
   st.clips.sort((a, b) => (a.startUtc ?? 9e12) - (b.startUtc ?? 9e12));
   refreshFiles();
   showViewer();
+  if (vids.length) scanVideos();
+  if (gpx) refreshSumCard();
 }
+
+// ---------- looking at the picture (movement, camera turns, zooms, dark parts) ----------
+/** looks at every video once (key frames), then picks the clips again with the picture mixed in */
+function scanVideos() {
+  st.scan?.abort();
+  const ac = new AbortController(), clips = [...st.clips], prog = $('#scanProg'), bar = prog.querySelector('.bar'), lbl = prog.querySelector('.lbl');
+  st.scan = ac; st.picture = null; st.darkSpots = new Map(); // clip numbers change when videos are added
+  const job = (async () => {
+    const out = new Map(), tot = clips.reduce((a, c) => a + c.duration, 0) || 1;
+    let done = 0;
+    prog.hidden = false; bar.style.width = '0';
+    for (const c of clips) {
+      if (ac.signal.aborted) return;
+      const show = f => { const p = Math.round(((done + f * c.duration) / tot) * 100); bar.style.width = `${p}%`;
+        lbl.textContent = L(`Looking at your videos… ${p}%`, `Videolarınıza bakılıyor… %${p}`); };
+      show(0);
+      const sc = await scanClip(c, { onStep: show, signal: ac.signal }).catch(e => { console.warn('[RM-302]', e); return null; });
+      if (sc) out.set(st.clips.indexOf(c), sc);
+      done += c.duration;
+    }
+    if (ac.signal.aborted) return;
+    prog.hidden = true;
+    st.picture = out.size ? out : null;
+    if (st.picture && !st.edited) refreshHighlights(); // clips changed by hand stay as they are
+  })();
+  job.finally(() => { if (st.scan === ac) { st.scan = null; prog.hidden = true; } });
+  ac.job = job;
+}
+
+/** the picture scores, plus any dark spots found by checking the picks (when the scan could not run) */
+function pictureMap() {
+  if (!st.darkSpots.size) return st.picture;
+  const m = new Map(st.picture || []);
+  for (const [ci, times] of st.darkSpots) {
+    const c = st.clips[ci], a = Float64Array.from(m.get(ci) || new Float64Array(Math.ceil(c.duration)).fill(NaN));
+    for (const t of times) for (let k = Math.max(0, Math.floor(t - 1.5)); k <= Math.min(a.length - 1, Math.ceil(t + 1.5)); k++) a[k] = -1;
+    m.set(ci, a);
+  }
+  return m;
+}
+
+/** without a picture scan: look at each picked clip and swap dark ones for another moment (Android app 0.9.19) */
+async function skipDark() {
+  let swapped = 0;
+  for (let round = 0; round < 3; round++) {
+    let found = 0;
+    const bad = [];
+    for (const s of st.segs.filter(x => !x.off && !x.manual)) { // moments added by hand always stay
+      const before = found;
+      const mid = s.start + s.dur / 2, times = s.dur <= 1.5 ? [mid] : [s.start + 0.2, mid, s.start + s.dur - 0.2];
+      const b = await brightnessAt(st.clips[s.clip], times).catch(() => []);
+      b.forEach((x, k) => { if (x && isDarkFrame(x[0], x[1])) { found++; st.darkSpots.set(s.clip, [...(st.darkSpots.get(s.clip) || []), times[k]]); } });
+      if (found > before) bad.push(s);
+    }
+    if (!found) break;
+    swapped += found;
+    if (!st.edited) { refreshHighlights(); continue; }
+    for (const s of bad) { // the list was changed by hand: only swap the dark clips
+      const i = st.segs.indexOf(s), alt = swapMoment(st.segs, i, { ride: st.ride, clips: st.clips, banned: st.banned, seed: st.seed + i, picture: pictureMap() });
+      st.banned.push(s);
+      if (alt) st.segs[i] = alt; else s.off = true;
+    }
+    drawList();
+  }
+  if (swapped) toast(L('Dark parts (covered lens, camera at the ground) were left out of the reel.', 'Karanlık kısımlar (kapalı lens, yere bakan kamera) reelden çıkarıldı.'), 5000);
+}
+
+/** bike rides without a power meter get estimated power, marked "est." (not e-bikes: the motor's help can't be seen) */
+function estimatePower() {
+  if (!st.ride) return;
+  st.ride.estimatePower(st.sport === 'cycling' && !/e-?_?bik|electric/i.test(st.ride.type) ? +S.totalKg : null);
+}
+
 
 // optional: read the date/time some cameras print in the corner of the picture
 async function readStamps() {
@@ -115,6 +201,7 @@ function refreshFiles() {
   $('#syncCard').hidden = !(st.ride && st.clips.length);
   $('#outCard').hidden = !st.clips.length; // video-only reels work without an activity file
   $('#noDataNote').hidden = !!st.ride; $('#dataChkRow').hidden = !st.ride; $('#ovStyle').hidden = !dataOn(); $('#ovPlace').hidden = !dataOn() || !classicBottom();
+  $('#sumEndRow').hidden = !dataOn(); $('#kgRow').hidden = !dataOn() || !st.ride.powerEstimated;
   if (dataOn()) drawStylePanel();
   const sel = $('#clipSel');
   sel.hidden = st.clips.length < 2;
@@ -217,7 +304,7 @@ const clampLen = x => Math.round(Math.min(maxLen(), Math.max(5, Number.isFinite(
 /** picks the clips again (settings changed, files changed, or "Shuffle") */
 function refreshHighlights() {
   const list = $('#hlList');
-  st.segs = []; st.banned = [];
+  st.segs = []; st.banned = []; st.edited = false;
   if (!st.clips.length || (st.ride && !st.clips.some(c => c.startUtc != null))) { list.innerHTML = ''; return; }
   const mx = maxLen(), len = Math.min(+S.hlLen || 60, mx);
   $('#hlLen').max = mx; $('#hlLen').value = len;
@@ -226,15 +313,20 @@ function refreshHighlights() {
   try {
     if (S.mode === 'auto') {
       st.segs = autoEdit({ ride: st.ride, clips: st.clips, sport: st.sport, total: len, pace: S.pace, transition: S.trans, zoom: S.fxZoom, shake: S.fxShake,
-        keepOrder: S.keepOrder, seed: st.seed, beats: st.music ? st.beats : null });
-    } else if (st.ride) st.segs = findHighlights(st.ride, st.clips, len, +S.hlClip, st.sport);
+        keepOrder: S.keepOrder, seed: st.seed, beats: st.music ? st.beats : null, picture: pictureMap() });
+    } else if (st.ride) st.segs = findHighlights(st.ride, st.clips, len, +S.hlClip, st.sport, { picture: pictureMap() });
     else {
       const n = Math.max(1, Math.floor(len / +S.hlClip + 1e-6));
-      st.segs = spreadMoments(st.clips, Array(n).fill(+S.hlClip), rng(st.seed));
+      st.segs = spreadMoments(st.clips, Array(n).fill(+S.hlClip), rng(st.seed), pictureMap());
     }
-    if (!st.segs.length) throw new Error(L('The clips are too short for this.', 'Klipler bunun için çok kısa.'));
+    if (!st.segs.length) throw new Error('too short');
     drawList();
-  } catch (e) { list.innerHTML = `<li class="warn">${esc(e.message)}</li>`; }
+  } catch (e) {
+    console.warn('[RM-301]', e);
+    const why = /overlap/.test(e.message) ? L('The videos do not overlap the activity data. Check the sync.', 'Videolar etkinlik verisiyle örtüşmüyor. Senkronizasyonu kontrol edin.')
+      : L('Could not pick the moments: the clips may be too short.', 'Anlar seçilemedi: klipler çok kısa olabilir.');
+    list.innerHTML = `<li class="warn">${esc(why)} (${L('ref', 'kod')} RM-301)</li>`;
+  }
   showBeat();
 }
 
@@ -251,8 +343,9 @@ function drawList() {
 
 function listAction(i, act) {
   const s = st.segs[i];
+  st.edited = true;
   if (act === 'drop') { s.off = !s.off; drawList(); return; }
-  const alt = swapMoment(st.segs, i, { ride: st.ride, clips: st.clips, banned: st.banned, seed: st.seed + i * 7919 + st.banned.length });
+  const alt = swapMoment(st.segs, i, { ride: st.ride, clips: st.clips, banned: st.banned, seed: st.seed + i * 7919 + st.banned.length, picture: pictureMap() });
   if (!alt) return toast(L('No other moment left to swap in.', 'Yerine konacak başka an kalmadı.'));
   st.banned.push(s); st.segs[i] = alt;
   drawList(); selectClip(alt.clip, alt.start);
@@ -271,7 +364,7 @@ function addMoment() {
   const order = clipOrder(st.clips, true), key = x => order.indexOf(x.clip) * 1e7 + x.start;
   let at = st.segs.length;
   if (!auto || S.keepOrder) { at = st.segs.findIndex(x => key(x) > key(seg)); if (at < 0) at = st.segs.length; }
-  st.segs.splice(at, 0, seg);
+  st.segs.splice(at, 0, seg); st.edited = true;
   drawList();
   toast(L('Added to the clip list.', 'Klip listesine eklendi.'));
 }
@@ -313,13 +406,22 @@ function joinedNow() {
 async function doRender() {
   if (st.rendering) return;
   if (!window.MediaRecorder) return toast(L('This browser cannot record video. Use Chrome or Edge on a computer.', 'Bu tarayıcı video kaydedemiyor. Bilgisayarda Chrome veya Edge kullanın.'), 6000);
+  if (S.mode !== 'full') {
+    // the picture is still being looked at: wait for it, then check the picks for dark parts if it couldn't run
+    $('#renderBtn').disabled = true;
+    try {
+      if (st.scan) { toast(L('Finishing the look at your videos first…', 'Önce videolarınıza bakma işlemi bitiriliyor…')); await st.scan.job; }
+      if (!st.picture && st.segs.length) await skipDark();
+    } finally { $('#renderBtn').disabled = false; }
+  }
+  originals.stop();
   let segs;
   if (S.mode !== 'full') segs = st.segs.filter(x => !x.off).map(x => ({ ...x, label: segLabel(x) }));
   else {
     const a = parseTime($('#trimA').value) ?? 0, b = parseTime($('#trimB').value);
     segs = fullSegments(st.clips, a, b, !st.ride);
   }
-  if (!segs?.length) return toast(L('Nothing to render: check the sync.', 'Oluşturulacak bir şey yok: senkronizasyonu kontrol edin.'));
+  if (!segs?.length) return oops('Nothing to render: check the sync.', 'Oluşturulacak bir şey yok: senkronizasyonu kontrol edin.', 'RM-402');
   v.pause();
   const exact = canEncode();
   const mime = exact ? 'video/mp4' : pickMime(), ext = mime.includes('mp4') ? 'mp4' : 'webm';
@@ -344,6 +446,7 @@ async function doRender() {
       clips: st.clips, segments: segs, overlay: st.overlay, summary: s, stampMode: S.stamp, stampBox: STAMP_BOX,
       highlights: S.mode !== 'full', showTitle: S.showTitle, brand: true,
       musicUrl: st.music?.url, musicVol: +S.musicVol, camVol: +S.camVol, writable, signal: ac.signal,
+      card: S.mode !== 'full' && S.sumCard && dataOn() ? summaryData(st.ride, L, st.tz, { full: true }) : null, // ride summary card at the end of a reel
       layout: st.layout, title: $('#titleIn').value, date: titleDate(startSec),
       musicOffset: S.mode === 'auto' && st.beats?.offset ? st.beats.offset : 0,
     };
@@ -377,7 +480,7 @@ async function doRender() {
   } catch (e) {
     try { await writable?.abort(); } catch {}
     if (e.name === 'AbortError') toast(L('Render cancelled.', 'İptal edildi.'));
-    else { console.error(e); toast(`${L('Render failed', 'Oluşturma başarısız')}: ${e.message}`, 8000); }
+    else oops('The video could not be made. Try again, or use fewer or shorter clips.', 'Video oluşturulamadı. Tekrar deneyin ya da daha az veya daha kısa klip kullanın.', 'RM-401', e);
   } finally {
     st.rendering = null; prog.hidden = true; $('#renderBtn').disabled = false;
   }
@@ -470,7 +573,7 @@ function drawThumb(cv, look) {
 function drawStylePanel() {
   if (!st.ride) return;
   const p = S.ov, grid = $('#lookGrid');
-  const key = [st.rideFile, st.sport, S.maxHr, JSON.stringify({ ...p, look: 0 }), window.I18N?.lang].join('|');
+  const key = [st.rideFile, st.sport, S.maxHr, S.totalKg, JSON.stringify({ ...p, look: 0 }), window.I18N?.lang].join('|');
   if (grid.dataset.key !== key) {
     grid.innerHTML = LOOKS.map(([k, en, tr]) => `<button type="button" data-look="${k}"><canvas width="135" height="240"></canvas>${esc(L(en, tr))}</button>`).join('');
     $$('#lookGrid [data-look]').forEach(b => { drawThumb(b.querySelector('canvas'), b.dataset.look); b.onclick = () => setOv({ look: b.dataset.look }); });
@@ -510,7 +613,7 @@ function applyUI() {
   $('#keepOrder').checked = S.keepOrder; $('#showLabels').checked = S.showLabels; $('#showData').checked = S.showData;
   $('#hlLen').value = String(S.hlLen); $('#hlClip').value = String(S.hlClip);
   $('#maxHr').value = S.maxHr; $('#stampSel').value = S.stamp;
-  $('#musicVol').value = S.musicVol; $('#camVol').value = S.camVol; $('#showTitle').checked = S.showTitle;
+  $('#musicVol').value = S.musicVol; $('#camVol').value = S.camVol; $('#showTitle').checked = S.showTitle; $('#sumEnd').checked = S.sumCard; $('#totalKg').value = S.totalKg;
 }
 
 function bind() {
@@ -558,11 +661,13 @@ function bind() {
   $('#ovMapLook').onchange = e => setOv({ mapLook: e.target.value });
   $('#ovProf').onchange = e => setOv({ profile: e.target.checked });
   $('#ovGraph').onchange = e => setOv({ graph: e.target.checked });
-  $('#ovStyleReset').onclick = () => setOv({ ...DEFAULT_PREFS });
+  $('#ovStyleReset').onclick = () => setOv({ ...DEFAULT_PREFS, totalKg: +S.totalKg });
   $('#trimANow').onclick = () => ($('#trimA').value = fmt(joinedNow()));
   $('#trimBNow').onclick = () => ($('#trimB').value = fmt(joinedNow()));
   $('#titleIn').onchange = () => rebuildOverlay();
-  $('#sportSel').onchange = e => { st.sport = e.target.value; rebuildOverlay(); refreshHighlights(); if (dataOn()) drawStylePanel(); };
+  $('#sportSel').onchange = e => { st.sport = e.target.value; estimatePower(); refreshFiles(); rebuildOverlay(); refreshHighlights(); };
+  $('#totalKg').onchange = e => { S.totalKg = Math.min(160, Math.max(40, +e.target.value || 85)); e.target.value = S.totalKg; S.ov = { ...S.ov, totalKg: S.totalKg }; save(); estimatePower(); rebuildOverlay(); if (dataOn()) drawStylePanel(); };
+  $('#sumEnd').onchange = e => { S.sumCard = e.target.checked; save(); };
   $('#showTitle').onchange = e => { S.showTitle = e.target.checked; save(); };
   $('#maxHr').onchange = e => { S.maxHr = +e.target.value || 185; save(); rebuildOverlay(); if (dataOn()) drawStylePanel(); };
   $('#stampSel').onchange = e => { S.stamp = e.target.value; save(); rebuildOverlay(); };
@@ -571,13 +676,11 @@ function bind() {
   $('#musicBtn').onclick = () => $('#musicIn').click();
   $('#musicIn').onchange = e => {
     const f = e.target.files[0]; if (!f) return;
-    if (st.music) URL.revokeObjectURL(st.music.url);
-    st.music = { name: f.name, url: URL.createObjectURL(f) };
-    $('#musicName').textContent = f.name; $('#musicClear').hidden = false; e.target.value = '';
-    loadBeats();
+    e.target.value = '';
+    setMusic({ name: f.name, url: URL.createObjectURL(f) });
   };
   $('#musicClear').onclick = () => {
-    if (st.music) URL.revokeObjectURL(st.music.url); st.music = null; st.beats = null; $('#musicName').textContent = ''; $('#musicClear').hidden = true;
+    if (st.music) URL.revokeObjectURL(st.music.url); st.music = null; st.beats = null; originals.draw(); $('#musicName').textContent = ''; $('#musicClear').hidden = true;
     if (S.mode === 'auto') refreshHighlights(); else showBeat();
   };
   $('#renderBtn').onclick = doRender;
@@ -588,8 +691,21 @@ function bind() {
     if (e.code === 'ArrowLeft') v.currentTime -= 5;
     if (e.code === 'ArrowRight') v.currentTime += 5;
   });
-  window.I18N?.on(() => { fillSports(); refreshFiles(); refreshSync(); if (st.segs.length) drawList(); showBeat(); });
+  window.I18N?.on(() => { fillSports(); refreshFiles(); refreshSync(); if (st.segs.length) drawList(); showBeat(); refreshSumCard(); originals.draw(); });
 }
+
+/** the reel's music: the visitor's own file or one of the Reelmetry Originals */
+function setMusic(m) {
+  if (st.music) URL.revokeObjectURL(st.music.url);
+  st.music = m;
+  $('#musicName').textContent = m.name; $('#musicClear').hidden = false;
+  originals.stop(); loadBeats();
+}
+const originals = initOriginals({ L, onPick: setMusic, current: () => st.music?.url,
+  onError: e => oops('This track could not be played. Check the connection.', 'Bu parça çalınamadı. Bağlantıyı kontrol edin.', 'RM-701', e) });
+
+/** the video of just the ride card (no camera video needed) */
+const refreshSumCard = initSummaryVideo({ getRide: () => st.ride, getTz: () => st.tz, full: true, L, toast, oops });
 
 function fillSports() {
   const sel = $('#sportSel'), v = sel.value || st.sport;
