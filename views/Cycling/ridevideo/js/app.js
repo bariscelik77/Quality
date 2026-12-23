@@ -47,6 +47,8 @@ try { S = { ...DEF, ...JSON.parse(localStorage.getItem('ridevideo') || '{}') }; 
 // settings saved by an earlier version may hold Pro choices: bring them back to the free tier
 Object.assign(S, { mode: 'highlights', hlLen: FREE_LEN, showTitle: false, showLabels: false, place: {} });
 if (!FREE_CLIPS.includes(+S.hlClip)) S.hlClip = 5;
+/** the Pro panel stays folded, and the locked extras hidden, until the visitor has made a first video */
+function firstExport() { if (S.exported) return; S.exported = true; save(); document.body.classList.remove('calm'); $('#proCard').open = true; }
 const save = () => { try { localStorage.setItem('ridevideo', JSON.stringify(S)); } catch {} };
 
 // ---------- state ----------
@@ -58,9 +60,10 @@ const dataOn = () => !!st.ride && S.showData;
 const v = $('#srcVideo'), canvas = $('#preview'), ctx = canvas.getContext('2d');
 
 // ---------- files ----------
-async function addFiles(files) {
+async function addFiles(files, demo = false) {
   const vids = [...files].filter(f => f.type.startsWith('video/') || /\.(mp4|mov|mkv|avi)$/i.test(f.name));
   const gpx = [...files].find(f => ACTIVITY_EXT.test(f.name));
+  if (st.demo && !demo && (vids.length || gpx)) clearFiles(); // never mix the demo ride with the visitor's own files
   if (gpx) {
     try {
       st.ride = await loadRideFile(gpx); st.rideFile = gpx.name; st.sport = detectSport(st.ride.type); $('#sportSel').value = st.sport;
@@ -83,6 +86,41 @@ async function addFiles(files) {
   showViewer();
   if (vids.length) scanVideos();
   if (gpx) refreshSumCard();
+}
+
+/** back to the start screen, with nothing loaded */
+function clearFiles() {
+  st.rendering?.abort(); st.scan?.abort(); v.pause(); v.removeAttribute('src'); v.load();
+  st.clips.forEach(c => URL.revokeObjectURL(c.url));
+  Object.assign(st, { clips: [], ride: null, rideFile: '', offset: 0, cur: 0, overlay: null, layout: null, segs: [], banned: [], picture: null, darkSpots: new Map(), demo: false });
+  $('#titleIn').value = ''; $('#hlList').innerHTML = ''; $('#result').hidden = true;
+  $('#viewer').hidden = true; $('#drop').hidden = false;
+  showOffset(); refreshFiles(); refreshSumCard();
+}
+
+// ---------- demo ride (img/demo): goes through the same steps as the visitor's own files ----------
+const DEMO = { files: ['demo-clip-1.mp4', 'demo-clip-2.mp4', 'demo-clip-3.mp4', 'demo-ride.gpx'], bytes: 10122847 };
+async function loadDemo() {
+  if (st.loadingDemo) return;
+  const prog = $('#demoProg'), bar = prog.querySelector('.bar'), lbl = prog.querySelector('.lbl'), btn = $('#dropDemo');
+  st.loadingDemo = true; btn.disabled = true; prog.hidden = false;
+  let got = 0;
+  const show = () => { const p = Math.min(99, Math.round((got / DEMO.bytes) * 100)); bar.style.width = `${p}%`; lbl.textContent = L(`Loading the demo ride… ${p}%`, `Demo sürüş yükleniyor… %${p}`); };
+  show();
+  try {
+    const files = await Promise.all(DEMO.files.map(async name => {
+      const r = await fetch(`img/demo/${name}`);
+      if (!r.ok) throw new Error(`demo ${r.status}`);
+      const parts = [], rd = r.body.getReader();
+      for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); got += value.length; show(); }
+      return new File(parts, name, { type: name.endsWith('.mp4') ? 'video/mp4' : 'application/gpx+xml' });
+    }));
+    clearFiles();
+    await addFiles(files, true);
+    st.demo = !!st.clips.length; refreshFiles();
+    window.gtag?.('event', 'demo_ride'); // anonymous usage count, no personal data
+  } catch (e) { oops('The demo ride could not be loaded. Check your internet connection and try again.', 'Demo sürüş yüklenemedi. İnternet bağlantınızı kontrol edip tekrar deneyin.', 'RM-103', e); }
+  finally { st.loadingDemo = false; btn.disabled = false; prog.hidden = true; }
 }
 
 // ---------- looking at the picture (movement, camera turns, zooms, dark parts) ----------
@@ -187,6 +225,7 @@ function refreshFiles() {
   $('#fileList').innerHTML = rows.join('');
   const s = st.ride?.summary();
   $('#stats').hidden = !s;
+  $('#demoNote').hidden = !st.demo; $('#dropReady').hidden = !s || !!st.clips.length;
   $('#sportRow').hidden = !s;
   if (s) $('#stats').innerHTML = [
     [L('Distance', 'Mesafe'), `${s.km.toFixed(1)} km`], [L('Moving', 'Hareket'), fmtTime(s.moving)], [L('Climb', 'Tırmanış'), `${s.gain.toFixed(0)} m`],
@@ -446,6 +485,7 @@ async function doRender() {
           `Oluşturuluyor… %${Math.round(p * 100)} · ${left > 90 ? Math.round(left / 60) + ' dk' : Math.round(left) + ' sn'} kaldı`);
       } });
     }
+    firstExport();
     window.gtag?.('event', 'video_made', { mode: S.mode, shape: S.kind, seconds: Math.round(total) }); // anonymous usage count, no personal data
     if (out.saved) toast(L('Saved to the file you chose.', 'Seçtiğiniz dosyaya kaydedildi.'), 6000);
     else {
@@ -545,7 +585,10 @@ function applyUI() {
 }
 
 function bind() {
-  $('#vidBtn').onclick = $('#dropVid').onclick = () => $('#vidIn').click();
+  $('#vidBtn').onclick = () => $('#vidIn').click();
+  $('#dropAll').onclick = () => $('#allIn').click();
+  $('#allIn').onchange = e => { addFiles(e.target.files); e.target.value = ''; };
+  $('#dropDemo').onclick = loadDemo; $('#demoOff').onclick = clearFiles;
   $('#gpxBtn').onclick = $('#dropGpx').onclick = () => $('#gpxIn').click();
   $('#vidIn').onchange = e => { addFiles(e.target.files); e.target.value = ''; };
   $('#gpxIn').onchange = e => { addFiles(e.target.files); e.target.value = ''; };
@@ -596,7 +639,7 @@ function bind() {
 }
 
 /** the video of just the ride card (no camera video needed) */
-const refreshSumCard = initSummaryVideo({ getRide: () => st.ride, getTz: () => st.tz, full: false, L, toast, oops });
+const refreshSumCard = initSummaryVideo({ getRide: () => st.ride, getTz: () => st.tz, full: false, L, toast, oops, onDone: firstExport });
 
 function fillSports() {
   const sel = $('#sportSel'), v = sel.value || st.sport;
@@ -608,8 +651,10 @@ function init() {
   const mobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || !window.MediaRecorder || !('requestVideoFrameCallback' in HTMLVideoElement.prototype);
   $('#deviceNote').hidden = !mobile;
   $('#tzIn').value = st.tz;
+  document.body.classList.toggle('calm', !S.exported); $('#proCard').open = !!S.exported;
   fillSports();
   applyUI(); bind(); loadFonts().then(() => rebuildOverlay());
   requestAnimationFrame(loop);
+  if (location.hash === '#demo') loadDemo();
 }
 init();

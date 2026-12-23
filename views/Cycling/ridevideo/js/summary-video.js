@@ -9,7 +9,7 @@ const $ = s => document.querySelector(s);
 const SIZES = { vertical: [1080, 1920], landscape: [1920, 1080] };
 
 /** getRide() → the loaded ride or null; getTz() → camera time zone; returns refresh(), to call when files or language change */
-export function initSummaryVideo({ getRide, getTz, full, L, toast, oops }) {
+export function initSummaryVideo({ getRide, getTz, full, L, toast, oops, onDone }) {
   const card = $('#sumCard'), cv = $('#sumPreview'), g = cv.getContext('2d'), btn = $('#sumBtn'), prog = $('#sumProg'), out = $('#sumResult');
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let shape = 'vertical', data = null, seen = false, t0 = 0, busy = null, url = null;
@@ -50,6 +50,7 @@ export function initSummaryVideo({ getRide, getTz, full, L, toast, oops }) {
       a.textContent = L(`Download ${r.ext.toUpperCase()}`, `${r.ext.toUpperCase()} indir`);
       out.hidden = false;
       window.gtag?.('event', 'video_made', { mode: 'summary', shape, seconds: CARD_VIDEO_LEN }); // anonymous usage count, no personal data
+      onDone?.();
       toast(L('Your ride summary is ready.', 'Sürüş özetiniz hazır.'));
     } catch (e) {
       if (e.name === 'AbortError') toast(L('Cancelled.', 'İptal edildi.'));

@@ -89,7 +89,7 @@
   </div>
 </header>
 
-<div class="notice" id="deviceNote" hidden data-i18n="note">Rendering needs a laptop or desktop with <b>Chrome</b> or <b>Edge</b>. On this device you can look around, but not make videos.</div>
+<div class="notice" id="deviceNote" hidden data-i18n="note">Rendering needs a laptop or desktop with <b>Chrome</b> or <b>Edge</b>. On this device you can look around, but not make videos. On a phone, <a href="home.html#app">use the app</a>.</div>
 
 <main class="studio">
   <section class="stage">
@@ -97,18 +97,26 @@
       <div class="drop-inner">
         <h1 data-i18n="h1">Put your activity data <em>on the video</em></h1>
         <p data-i18n="lede">Add your action-camera clips and the activity file from your watch or sports app. The app syncs them, draws heart rate, speed or pace, distance and elevation on top, and makes a short highlight reel. Cycling, running, walking, skiing.</p>
-        <div class="btns">
-          <button class="btn btn-ride" id="dropVid" type="button" data-i18n="pickV">Choose videos</button>
-          <button class="btn btn-line" id="dropGpx" type="button" data-i18n="pickG">Choose activity file</button>
-        </div>
-        <p class="fine" data-i18n="drop">Or drop the files here. Everything stays on this device; nothing is uploaded.</p>
-        <ul class="tips">
-          <li data-i18n="t1">Activity file: <b>GPX, TCX or FIT</b> exported from Garmin Connect, Strava, Wahoo, Coros, Suunto, Polar or your watch app</li>
-          <li data-i18n="t2">Any camera or phone: the app finds when each clip was recorded from the video file itself, so no date stamp on the picture is needed</li>
-          <li data-i18n="t3">Several clips from one activity are fine; select them all</li>
-          <li data-i18n="t4">No activity file? Add just the videos: the app still makes a reel, without the numbers</li>
-          <li data-i18n="t5">No video? Add just the activity file: make a 6 second animated summary video of your ride</li>
+        <ul class="starts">
+          <li><div><h2 data-i18n="o1">Create my reel</h2><p data-i18n="o1p">Your videos plus the activity file. Up to 15 seconds, with your numbers on it.</p></div>
+            <button class="btn btn-ride" id="dropAll" type="button" data-i18n="o1b">Choose videos and file</button></li>
+          <li><div><h2 data-i18n="o2">Create a ride summary</h2><p data-i18n="o2p">Only the activity file. A 6 second animated card, no video needed.</p></div>
+            <button class="btn btn-line" id="dropGpx" type="button" data-i18n="pickG">Choose activity file</button></li>
+          <li><div><h2 data-i18n="o3">Try a demo ride</h2><p data-i18n="o3p">No files at hand? Make a reel from our sample ride (about 10 MB).</p></div>
+            <button class="btn btn-line" id="dropDemo" type="button" data-i18n="o3b">Open the demo ride</button></li>
         </ul>
+        <div class="progress" id="demoProg" hidden><div class="bar"></div><span class="lbl"></span></div>
+        <p class="ready" id="dropReady" role="status" hidden data-i18n="ready">Your activity file is ready. Make the ride summary in the side panel, or add your videos for a reel.</p>
+        <p class="fine" data-i18n="drop">Or drop the files here. Everything stays on this device; nothing is uploaded.</p>
+        <details class="tips">
+          <summary data-i18n="tH">Which files work?</summary>
+          <ul>
+            <li data-i18n="t1">Activity file: <b>GPX, TCX or FIT</b> exported from Garmin Connect, Strava, Wahoo, Coros, Suunto, Polar or your watch app</li>
+            <li data-i18n="t2">Any camera or phone: the app finds when each clip was recorded from the video file itself, so no date stamp on the picture is needed</li>
+            <li data-i18n="t3">Several clips from one activity are fine; select them all</li>
+            <li data-i18n="t4">No activity file? Add just the videos: the app still makes a reel, without the numbers</li>
+          </ul>
+        </details>
       </div>
     </div>
 
@@ -139,7 +147,9 @@
         <button class="btn small" id="gpxBtn" type="button" data-i18n="pickG">Choose activity file</button>
       </div>
       <input type="file" id="vidIn" accept="video/*" multiple hidden>
+      <input type="file" id="allIn" accept="video/*,.gpx,.tcx,.fit" multiple hidden>
       <input type="file" id="gpxIn" accept=".gpx,.tcx,.fit,application/gpx+xml,application/xml,text/xml" hidden>
+      <p class="fine demo-note" id="demoNote" hidden><span data-i18n="demoN">This is our demo ride: real footage and numbers, with the route shape and date changed.</span> <button class="link" id="demoOff" type="button" data-i18n="demoX">Use my own files</button></p>
       <ul class="files" id="fileList"></ul>
       <div class="progress" id="syncProg" hidden><div class="bar"></div><span class="lbl"></span></div>
       <div class="stats" id="stats" hidden></div>
@@ -295,8 +305,9 @@
         <a class="btn btn-ride" id="downloadLink" download>Download</a>
       </div>
     </div>
-    <div class="card pro-card" id="proCard">
-      <h3><img src="img/mark.svg" alt="" width="24" height="24"> <span>Reelmetry</span> <b class="pro big">PRO</b></h3>
+    <!-- Folded until the visitor has made a first video (js/app.js, firstExport). -->
+    <details class="card fold pro-card" id="proCard">
+      <summary><span data-i18n="pcT">What Reelmetry Pro adds</span> <b class="pro">PRO</b></summary>
       <p class="fine" data-i18n="pcLead">In the Reelmetry phone app, for Android and iPhone. Everything in the free version, plus:</p>
       <ul class="pro-list">
         <li data-i18n="pc1">11 overlay looks: twin arcs, cockpit dial, glass cards, broadcast and more</li>
@@ -312,7 +323,7 @@
         <a class="btn btn-ride" data-store="play" aria-disabled="true">Google Play: coming soon</a>
         <a class="btn btn-ride" data-store="apple" aria-disabled="true">App Store: coming soon</a>
       </div>
-    </div>
+    </details>
     <details class="card fold" id="joinCard" hidden>
       <summary><span data-i18n="jT">Tell us about you</span> <small data-i18n="jOpt">optional</small></summary>
       <p class="fine" data-i18n="jWhy">Reelmetry is free. A few words about you help me see who uses it and what to build next. You can skip this and still use everything.</p>
@@ -381,7 +392,12 @@
 window.I18N_TR = {
   navA: 'Nasıl çalışır', navB: 'Ücretsiz ve Pro', navC: 'Yardım', navD: 'Web editörü',
   svT: 'Sürüş özeti videosu', svV: 'Dikey 9:16', svL: 'Yatay 16:9', svBtn: 'Sürüş özeti videosunu hazırla',
-  svHow: 'Videoya gerek yok: etkinlik dosyanızdan hazırlanan, paylaşmaya hazır 6 saniyelik hareketli sürüş kartı.', t5: 'Video yok mu? Sadece etkinlik dosyasını ekleyin: 6 saniyelik hareketli bir sürüş özeti videosu yapın',
+  svHow: 'Videoya gerek yok: etkinlik dosyanızdan hazırlanan, paylaşmaya hazır 6 saniyelik hareketli sürüş kartı.',
+  o1: 'Reel’imi yap', o1p: 'Videolarınız ve etkinlik dosyanız. Üzerinde rakamlarınızla en fazla 15 saniye.', o1b: 'Videoları ve dosyayı seç',
+  o2: 'Sürüş özeti yap', o2p: 'Yalnızca etkinlik dosyası. 6 saniyelik hareketli kart, videoya gerek yok.',
+  o3: 'Demo sürüşü dene', o3p: 'Elinizde dosya yok mu? Örnek sürüşümüzden bir reel yapın (yaklaşık 10 MB).', o3b: 'Demo sürüşü aç',
+  ready: 'Etkinlik dosyanız hazır. Yan panelde sürüş özetini yapın ya da reel için videolarınızı ekleyin.',
+  tH: 'Hangi dosyalar olur?', demoN: 'Bu bizim demo sürüşümüz: görüntü ve rakamlar gerçek, rota şekli ve tarih değiştirildi.', demoX: 'Kendi dosyalarımı kullan', pcT: 'Reelmetry Pro neler ekler',
   pc7: 'Tam sürüş özeti: tırmanış profili, en yüksek hız, nabız ve rozetler',
   __title: 'Reelmetry: GPS, nabız ve hız verili sürüş videosu | Ücretsiz web uygulaması',
   updated: 'Son güncelleme: 23 Aralık 2026',
@@ -399,7 +415,7 @@ window.I18N_TR = {
   jUpd: 'Yeni özellikler hakkında bana e-posta gönderin (yılda en fazla birkaç kez)',
   jOk: 'Bu bilgilerin <a href="#privacy">gizlilik notunda</a> açıklandığı şekilde saklanmasını kabul ediyorum.',
   jDel: 'Bunun yerine bilgilerimi sil (kayıt olduğunuz e-postayı girin)', jSend: 'Gönder', pT: 'Gizlilik',
-  note: 'Video oluşturmak için <b>Chrome</b> veya <b>Edge</b> yüklü bir dizüstü ya da masaüstü bilgisayar gerekir. Bu cihazda göz atabilirsiniz ama video yapamazsınız.',
+  note: 'Video oluşturmak için <b>Chrome</b> veya <b>Edge</b> yüklü bir dizüstü ya da masaüstü bilgisayar gerekir. Bu cihazda göz atabilirsiniz ama video yapamazsınız. Telefonda <a href="home.html#app">uygulamayı kullanın</a>.',
   h1: 'Etkinlik verilerinizi <em>videoya ekleyin</em>',
   lede: 'Aksiyon kamerası kayıtlarınızı ve saatinizden ya da spor uygulamanızdan aldığınız etkinlik dosyasını ekleyin. Uygulama ikisini senkronize eder; nabız, hız veya tempo, mesafe ve rakımı görüntünün üzerine çizer, kısa bir öne çıkanlar videosu hazırlar. Bisiklet, koşu, yürüyüş, kayak.',
   pickV: 'Videoları seç', pickG: 'Etkinlik dosyası seç', sport: 'Spor (videoda gösterilecek değerleri belirler)',
