@@ -35,7 +35,7 @@ export function initSummaryVideo({ getRide, getTz, full, L, toast, oops }) {
   async function make() {
     if (busy || !data) return;
     const exact = canEncode();
-    if (!exact && !window.MediaRecorder) return oops('This browser cannot make videos. Use Chrome or Edge on a computer.', 'Bu tarayıcı video yapamıyor. Bilgisayarda Chrome veya Edge kullanın.', 'RM-601');
+    if (!exact && !window.MediaRecorder) return oops('This browser cannot make videos. Use Chrome or Edge on a computer.', 'Bu tarayıcı video yapamıyor. Bilgisayarda Chrome veya Edge kullanın.', 'RM-611');
     const ac = busy = new AbortController(), [W, H] = SIZES[shape], bar = prog.querySelector('.bar'), lbl = prog.querySelector('.lbl');
     const name = `${new Date((getRide().t0 + getTz() * 3600) * 1000).toISOString().slice(0, 10)}_ride_summary_${shape === 'landscape' ? '16x9' : 'reel'}`;
     data = summaryData(getRide(), L, getTz(), { full }); // the time zone may have changed since the file was added
@@ -53,7 +53,7 @@ export function initSummaryVideo({ getRide, getTz, full, L, toast, oops }) {
       toast(L('Your ride summary is ready.', 'Sürüş özetiniz hazır.'));
     } catch (e) {
       if (e.name === 'AbortError') toast(L('Cancelled.', 'İptal edildi.'));
-      else oops('The summary video could not be made. Please try again.', 'Özet videosu oluşturulamadı. Lütfen tekrar deneyin.', 'RM-602', e);
+      else oops('The summary video could not be made. Please try again.', 'Özet videosu oluşturulamadı. Lütfen tekrar deneyin.', 'RM-612', e);
     } finally { busy = null; prog.hidden = true; btn.disabled = false; if (seen) play(); }
   }
 
