@@ -4,6 +4,7 @@ import { summaryData, drawSummary, CARD_LEN, CARD_VIDEO_LEN } from './summary.js
 import { loadFonts } from './overlay.js';
 import { encodeVideo, canEncode } from './encode.js';
 import { renderVideo } from './render.js';
+import { keepAwake } from './awake.js';
 
 const $ = s => document.querySelector(s);
 const SIZES = { vertical: [1080, 1920], landscape: [1920, 1080] };
@@ -43,7 +44,7 @@ export function initSummaryVideo({ getRide, getTz, full, L, toast, oops, onDone 
     try {
       const job = { clips: [], segments: [], tracks: new Map(), layout: { W, H }, card: data, cardLen: CARD_VIDEO_LEN, camVol: 0, signal: ac.signal,
         onProgress: p => { bar.style.width = `${p * 100}%`; lbl.textContent = `${L('Making the video', 'Video hazırlanıyor')}… ${Math.round(p * 100)}%`; } };
-      const r = await (exact ? encodeVideo : renderVideo)(job);
+      const r = await keepAwake(() => (exact ? encodeVideo : renderVideo)(job));
       url = URL.createObjectURL(r.blob);
       $('#sumVideo').src = url;
       const a = $('#sumLink'); a.href = url; a.download = `${name}.${r.ext}`;

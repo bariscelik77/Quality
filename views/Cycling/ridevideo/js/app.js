@@ -9,6 +9,7 @@ import { autoEdit, spreadMoments, swapMoment, assignFx, rng } from './edit.js';
 import { FxComposer, FX_NAMES } from './fx.js';
 import { analyseBeats } from './beats.js';
 import { renderVideo, pickMime } from './render.js';
+import { keepAwake } from './awake.js';
 import { encodeVideo, prepareTracks, canEncode } from './encode.js';
 import { scanClip, brightnessAt, isDarkFrame } from './picture.js';
 import { summaryData } from './summary.js';
@@ -76,7 +77,10 @@ async function addFiles(files, demo = false) {
   }
   for (const f of vids) {
     if (st.clips.some(c => c.name === f.name && c.file.size === f.size)) continue;
-    try { st.clips.push(await probe(f)); } catch (e) { oops('One video could not be opened by this browser. Try an MP4 file.', 'Bir video bu tarayıcıda açılamadı. MP4 dosyası deneyin.', 'RM-201', e); }
+    try { st.clips.push(await probe(f)); } catch (e) {
+      if (e.noPicture) oops('This browser cannot play one of your videos (probably HEVC). Try Edge or Chrome on another computer, or film in H.264 (“Most compatible” on iPhone).', 'Bu tarayıcı videolarınızdan birini oynatamıyor (büyük olasılıkla HEVC). Başka bir bilgisayarda Edge veya Chrome deneyin ya da H.264 ile çekin (iPhone’da “En Uyumlu”).', 'RM-203', e);
+      else oops('One video could not be opened by this browser. Try an MP4 file.', 'Bir video bu tarayıcıda açılamadı. MP4 dosyası deneyin.', 'RM-201', e);
+    }
   }
   for (const c of st.clips) if (!c.cands) await findCandidates(c);
   fixEndTimes(st.clips); // phones that store when recording stopped (Samsung and most Android phones)
@@ -472,18 +476,18 @@ async function doRender() {
     const tracks = exact ? await prepareTracks(st.clips, segs) : null;
     let out;
     if (tracks) {
-      out = await encodeVideo({ ...job, tracks, onProgress: (p, note) => {
+      out = await keepAwake(() => encodeVideo({ ...job, tracks, onProgress: (p, note) => {
         bar.style.width = `${p * 100}%`;
         lbl.textContent = `${L('Rendering', 'Oluşturuluyor')}… ${Math.round(p * 100)}% · ${note || ''}`;
-      } });
+      } }));
     } else {
       if (exact) toast(L('This video format can’t be decoded directly; using real-time recording. Keep this tab in front.', 'Bu video biçimi doğrudan çözülemiyor; gerçek zamanlı kayıt kullanılıyor. Sekmeyi önde tutun.'), 7000);
-      out = await renderVideo({ ...job, onProgress: p => {
+      out = await keepAwake(() => renderVideo({ ...job, onProgress: p => {
         bar.style.width = `${p * 100}%`;
         const left = (1 - p) * total;
         lbl.textContent = L(`Rendering… ${Math.round(p * 100)}% · ${left > 90 ? Math.round(left / 60) + ' min' : Math.round(left) + ' s'} left`,
           `Oluşturuluyor… %${Math.round(p * 100)} · ${left > 90 ? Math.round(left / 60) + ' dk' : Math.round(left) + ' sn'} kaldı`);
-      } });
+      } }));
     }
     firstExport();
     window.gtag?.('event', 'video_made', { mode: S.mode, shape: S.kind, seconds: Math.round(total) }); // anonymous usage count, no personal data

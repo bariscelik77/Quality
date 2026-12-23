@@ -28,6 +28,8 @@ export async function probe(file) {
   v.src = URL.createObjectURL(file);
   await once(v, 'loadedmetadata');
   if (!v.videoWidth) await once(v, 'loadeddata');
+  // sound but no picture: usually HEVC (H.265), which not every browser can play
+  if (!v.videoWidth) { const url = v.src; v.removeAttribute('src'); v.load(); URL.revokeObjectURL(url); throw Object.assign(new Error('This browser cannot show the picture of this video.'), { noPicture: true }); }
   return { file, name: file.name, url: v.src, el: v, duration: v.duration, width: v.videoWidth, height: v.videoHeight,
            startLocal: null, source: '', startUtc: null };
 }
