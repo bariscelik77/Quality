@@ -44,7 +44,7 @@ function interp(grid, xs, ys) {
 }
 
 export function parseGPX(text) {
-  const doc = new DOMParser().parseFromString(text, 'application/xml');
+  const doc = new DOMParser().parseFromString(text.trimStart(), 'application/xml');
   if (doc.querySelector('parsererror')) throw new Error('This GPX file could not be read.');
   const byTag = (el, name) => [...el.getElementsByTagName('*')].find(e => e.localName === name);
   const trk = [...doc.getElementsByTagName('*')].find(e => e.localName === 'trk');
@@ -69,6 +69,8 @@ export function parseGPX(text) {
 }
 
 export function buildRide({ name, type = '', rows }) {
+  const hasPos = rows.some(r => Number.isFinite(r.lat) && Number.isFinite(r.lon)); // no: an indoor ride
+  if (hasPos) rows = rows.filter(r => Number.isFinite(r.lat) && Number.isFinite(r.lon));
   rows = rows.filter((r, i, a) => i === 0 || r.t > a[i - 1].t);
   if (rows.length < 10) throw new Error('The ride file has too few timed points.');
   const has = {};
@@ -81,16 +83,21 @@ export function buildRide({ name, type = '', rows }) {
   };
   const d = { t: grid, lat: col('lat'), lon: col('lon'), ele: has.ele ? col('ele') : new Float64Array(n), hr: col('hr'), cad: col('cad', true), power: col('power', true), temp: col('temp') };
 
-  // long gaps = paused
+  // long gaps = paused. Some devices only save a point every 10 to 60 s to spare the battery: there, a pause is a
+  // gap much longer than the usual one (same rule as the phone app)
+  const gaps = rows.slice(1).map((r, i) => r.t - rows[i].t).sort((a, b) => a - b);
+  const pauseAfter = Math.min(120, Math.max(10, 3 * gaps[gaps.length >> 1]));
   const paused = new Uint8Array(n);
   for (let i = 0; i < rows.length - 1; i++) {
     const gap = rows[i + 1].t - rows[i].t;
-    if (gap > 10) { const a = Math.floor(rows[i].t - t0) + 1; for (let k = a; k < a + gap - 1 && k < n; k++) paused[k] = 1; }
+    if (gap > pauseAfter) { const a = Math.floor(rows[i].t - t0) + 1; for (let k = a; k < a + gap - 1 && k < n; k++) paused[k] = 1; }
   }
+  // without GPS (indoor ride): the device's own speed, or else its distance
+  const devSpeed = !hasPos && rows.some(r => r.speed > 0) ? col('speed') : null, devDist = hasPos || devSpeed ? null : col('dist');
   const step = new Float64Array(n);
   for (let i = 1; i < n; i++) {
-    let s = hav(d.lat[i - 1], d.lon[i - 1], d.lat[i], d.lon[i]);
-    if (paused[i] || s > 30 || !Number.isFinite(s)) s = 0;
+    let s = hasPos ? hav(d.lat[i - 1], d.lon[i - 1], d.lat[i], d.lon[i]) : devSpeed ? devSpeed[i] : devDist[i] - devDist[i - 1];
+    if (paused[i] || s < 0 || s > 30 || !Number.isFinite(s)) s = 0;
     step[i] = s;
   }
   d.dist = new Float64Array(n);
@@ -105,6 +112,7 @@ export function buildRide({ name, type = '', rows }) {
   }
   d.grade = rolling(g, 5).map(v => Math.max(-30, Math.min(30, v)));
   d.moving = Uint8Array.from(d.speed, s => (s > 3 ? 1 : 0));
+  has.pos = hasPos;
   return new Ride(name, d, has, n, type);
 }
 
@@ -163,7 +171,7 @@ export class Ride {
 }
 
 export function parseTCX(text) {
-  const doc = new DOMParser().parseFromString(text, 'application/xml');
+  const doc = new DOMParser().parseFromString(text.trimStart(), 'application/xml'); // Strava's TCX files can start with spaces
   if (doc.querySelector('parsererror')) throw new Error('This TCX file could not be read.');
   const all = [...doc.getElementsByTagName('*')];
   const act = all.find(e => e.localName === 'Activity');
@@ -180,13 +188,16 @@ export function parseTCX(text) {
       else if (k === 'Value' && e.parentNode.localName === 'HeartRateBpm') r.hr = +txt;
       else if (k === 'Cadence' || k === 'RunCadence') r.cad = +txt;
       else if (k === 'Watts') r.power = +txt;
+      else if (k === 'Speed') r.speed = +txt;
+      else if (k === 'DistanceMeters') r.dist = +txt;
     }
-    if (Number.isFinite(r.t) && Number.isFinite(r.lat)) rows.push(r);
+    // indoor rides have no position: keep their points when they carry data
+    if (Number.isFinite(r.t) && ['lat', 'hr', 'cad', 'power', 'speed', 'dist'].some(k => Number.isFinite(r[k]))) rows.push(r);
   }
   return { name: 'Activity', type: act?.getAttribute('Sport') || '', rows };
 }
 
-// Minimal FIT decoder: record messages (time, position, altitude, HR, cadence, power, temperature) + sport.
+// Minimal FIT decoder: record messages (time, position, altitude, HR, cadence, power, temperature, speed, distance) + sport.
 const FIT_EPOCH = 631065600; // 1989-12-31 00:00 UTC
 const FIT_SPORTS = { 0: 'generic', 1: 'running', 2: 'cycling', 11: 'walking', 12: 'cross_country_skiing', 13: 'alpine_skiing', 14: 'snowboarding', 16: 'mountaineering', 17: 'hiking' };
 export function parseFIT(buf) {
@@ -235,8 +246,11 @@ export function parseFIT(buf) {
     if (ts != null && f[253] == null) { f[253] = ts; lastTs = ts; }
     if (d.glob === 12 && f[0] != null && !sport) sport = FIT_SPORTS[f[0]] || '';
     if (d.glob === 18 && f[5] != null && !sport) sport = FIT_SPORTS[f[5]] || '';
-    if (d.glob !== 20 || f[253] == null || f[0] == null || f[1] == null) continue;
-    const r = { t: f[253] + FIT_EPOCH, lat: f[0] * (180 / 2 ** 31), lon: f[1] * (180 / 2 ** 31) };
+    if (d.glob !== 20 || f[253] == null) continue;
+    const r = { t: f[253] + FIT_EPOCH };
+    if (f[0] != null && f[1] != null) { r.lat = f[0] * (180 / 2 ** 31); r.lon = f[1] * (180 / 2 ** 31); }
+    if (f[73] != null || f[6] != null) r.speed = (f[73] ?? f[6]) / 1000;
+    if (f[5] != null) r.dist = f[5] / 100;
     if (f[78] != null) r.ele = f[78] / 5 - 500; else if (f[2] != null) r.ele = f[2] / 5 - 500;
     if (f[3] != null) r.hr = f[3];
     if (f[4] != null) r.cad = f[4];

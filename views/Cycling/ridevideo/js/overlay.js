@@ -154,7 +154,8 @@ export class Overlay {
       this.prof = [pad, top + ms - 160, bw - 2 * pad - ms - 30, 160];
     }
     // free web version: no route map or climb profile (Reelmetry Pro); the numbers then use the whole band
-    this.showMap = this.style.map !== false; this.showProf = this.style.profile !== false;
+    this.showMap = this.style.map !== false && ride.has.pos !== false; // an indoor ride has no route
+    this.showProf = this.style.profile !== false;
     this.right = this.showProf ? this.prof[0] : this.showMap ? this.map[0] : bw;
     this.base = base;
     if (!this.showMap && !this.showProf) return;
