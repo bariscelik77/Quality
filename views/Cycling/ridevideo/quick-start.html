@@ -15,14 +15,14 @@
   <meta name="description" content="How to use Reelmetry on your phone: add a GPX, TCX or FIT ride file and your videos, check the sync, save a highlight reel with speed and heart rate on top, and share it.">
   <link rel="icon" href="img/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="img/icon-180.png">
-  <link rel="canonical" href="https://bariscelik77.github.io/Quality/views/Cycling/ridevideo/quick-start.html">
+  <link rel="canonical" href="https://reelmetry.pages.dev/help">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="Reelmetry">
   <meta property="og:title" content="Reelmetry quick start: make your first ride video in 5 steps">
   <meta property="og:description" content="Add your ride file and your videos, check the sync, save a highlight reel and share it.">
-  <meta property="og:url" content="https://bariscelik77.github.io/Quality/views/Cycling/ridevideo/quick-start.html">
-  <meta property="og:image" content="https://bariscelik77.github.io/Quality/assets/images/og-preview.png">
+  <meta property="og:url" content="https://reelmetry.pages.dev/help">
+  <meta property="og:image" content="https://reelmetry.pages.dev/img/home/share.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
@@ -44,14 +44,6 @@
     a { color: var(--green); }
     .wrap { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
 
-    /* header (same as the rest of the site) */
-    .site-top { position: sticky; top: 0; z-index: 30; background: rgba(255,255,255,.94); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); font-size: 16px; }
-    .site-top .wrap { display: flex; align-items: center; justify-content: space-between; height: 64px; gap: 16px; }
-    .site-brand { font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--ink); text-decoration: none; font-size: 15px; white-space: nowrap; }
-    .site-brand span { color: var(--green); }
-    .site-nav { display: flex; gap: 20px; margin-left: auto; }
-    .site-nav a { color: var(--ink-2); text-decoration: none; font-size: 14.5px; font-weight: 500; }
-    .site-nav a:hover, .site-nav a.active { color: var(--green); }
 
     /* hero */
     .hero { background: radial-gradient(1000px 480px at 85% -10%, #1f3a33 0%, transparent 60%), var(--night); color: #e9f0ee; }
@@ -158,16 +150,17 @@
     }
     @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
   </style>
+  <link rel="stylesheet" href="css/brand-top.css">
 </head>
 <body>
-<header class="site-top">
+<header class="site-top brand-top">
   <div class="wrap">
-    <a class="site-brand" href="../../../index.html">Baris <span>Celik</span></a>
-    <nav class="site-nav">
-      <a href="../../../index.html">Home</a>
-      <a href="../../../index.html#apps" data-apps-menu>My Apps</a>
-      <a href="./">Reelmetry</a>
-      <a href="quick-start.html" class="active" aria-current="page" data-i18n="nav">Quick start</a>
+    <a class="lockup" href="home.html" lang="en"><img src="img/mark.svg" alt="" width="32" height="32"><span>Reel<em>metry</em></span></a>
+    <nav class="menu">
+      <a href="home.html#how" data-i18n="navA">How it works</a>
+      <a href="home.html#pro" data-i18n="navB">Free and Pro</a>
+      <a class="keep" href="quick-start.html" aria-current="page" data-i18n="navC">Help</a>
+      <a href="index.html" data-i18n="navD">Web editor</a>
     </nav>
   </div>
 </header>
@@ -176,7 +169,6 @@
   <section class="hero">
     <div class="wrap">
       <div>
-        <div class="lockup" lang="en"><img src="img/mark.svg" alt="" width="34" height="34"><span>Reel<em>metry</em></span></div>
         <h1 data-i18n="h1">Make your first reel in <em>five steps</em></h1>
         <p data-i18n="lede">Give Reelmetry your ride and the videos you filmed. It matches them by time, puts your numbers on the picture and cuts the best moments into a short reel.</p>
         <!-- Store buttons: switched on in js/stores.js when the apps are public. -->
@@ -315,7 +307,7 @@
       <details><summary data-i18n="q4">Videos from Google Drive or OneDrive load slowly</summary><p data-i18n="q4a">Download them to your phone first, then choose them from there.</p></details>
       <div class="more">
         <p data-i18n="m1">Still stuck? See the <a href="https://sites.google.com/view/reelmetry/support" target="_blank" rel="noopener">support page</a> or write to <a href="mailto:bariscelik.apps@gmail.com">bariscelik.apps@gmail.com</a>.</p>
-        <p data-i18n="m2">On a computer? The <a href="./">free web version</a> works the same way in Chrome or Edge: add your files, check the sync and make the video.</p>
+        <p data-i18n="m2">On a computer? The <a href="index.html">free web version</a> works the same way in Chrome or Edge: add your files, check the sync and make the video.</p>
         <p class="note" data-i18n="m3">The app pictures on this page are simplified drawings with made-up ride data. Your phone may show more options.</p>
       </div>
     </div>
@@ -327,12 +319,13 @@
 <footer class="site-foot">
   <div class="wrap">
     <span>© 2026 Baris Celik</span>
-    <span><a href="../cycling.html#reelmetry" data-i18n="f1">What Reelmetry does</a> · <a href="https://sites.google.com/view/reelmetry" target="_blank" rel="noopener" data-i18n="f2">Privacy</a></span>
+    <span><a href="home.html" data-i18n="f1">What Reelmetry does</a> · <a href="https://sites.google.com/view/reelmetry" target="_blank" rel="noopener" data-i18n="f2">Privacy</a></span>
   </div>
 </footer>
 
 <script>
 window.I18N_TR = {
+  navA: 'Nasıl çalışır', navB: 'Ücretsiz ve Pro', navC: 'Yardım', navD: 'Web editörü',
   __title: 'Reelmetry hızlı başlangıç: ilk sürüş videonuz 5 adımda',
   updated: 'Son güncelleme: 23 Aralık 2026',
   nav: 'Hızlı başlangıç',
@@ -372,13 +365,12 @@ window.I18N_TR = {
   q3: 'Video, sürüşün yanlış yerinde duruyor', q3a: 'Senkronizasyon ekranında aşağıdaki <b>Camera clock</b> (kamera saati) bölümüne inin, artı ve eksi düğmeleriyle değiştirin. Kamera başka bir saat dilimine ayarlıysa bu işe yarar.',
   q4: 'Google Drive veya OneDrive’daki videolar yavaş yükleniyor', q4a: 'Önce telefonunuza indirin, sonra oradan seçin.',
   m1: 'Hâlâ çözülmedi mi? <a href="https://sites.google.com/view/reelmetry/support" target="_blank" rel="noopener">Destek sayfasına (İngilizce)</a> bakın veya <a href="mailto:bariscelik.apps@gmail.com">bariscelik.apps@gmail.com</a> adresine yazın.',
-  m2: 'Bilgisayarda mısınız? <a href="./">Ücretsiz web sürümü</a> Chrome veya Edge’de aynı şekilde çalışır: dosyalarınızı ekleyin, senkronizasyonu kontrol edin ve videoyu oluşturun.',
+  m2: 'Bilgisayarda mısınız? <a href="index.html">Ücretsiz web sürümü</a> Chrome veya Edge’de aynı şekilde çalışır: dosyalarınızı ekleyin, senkronizasyonu kontrol edin ve videoyu oluşturun.',
   m3: 'Uygulama şimdilik İngilizcedir; düğme adlarının Türkçesi parantez içindedir. Bu sayfadaki uygulama resimleri, örnek verilerle hazırlanmış sade çizimlerdir. Telefonunuzda daha fazla seçenek görebilirsiniz.',
   f1: 'Reelmetry ne yapıyor', f2: 'Gizlilik (İngilizce)'
 };
 </script>
 <script src="../../../assets/js/lang.js"></script>
-<script src="../../../assets/js/apps-menu.js"></script>
 <script src="js/stores.js"></script>
 </body>
 </html>

@@ -1,6 +1,7 @@
-// Google Play and App Store buttons, shared by the Reelmetry pages (index.html and ../cycling.html).
+// Google Play and App Store buttons, shared by the Reelmetry pages (home.html, index.html, quick-start.html and ../cycling.html).
 // LAUNCH SWITCH: when an app is public, set live to true here (App Store: also paste its link in url).
-// Every button with data-store="play" or data-store="apple" then changes from "coming soon" to a real link.
+// Every button with data-store="play" or data-store="apple" then changes from "coming soon" to a real link,
+// everything marked data-until="play" (testing, "coming soon") disappears and everything marked data-after="play" appears.
 (function () {
   var STORES = {
     play: { live: false, url: 'https://play.google.com/store/apps/details?id=com.reelmetry.app',
@@ -9,7 +10,10 @@
       soon: ['App Store: coming soon', 'App Store: yakında'], get: ['Download on the App Store', 'App Store’dan indirin'] }
   };
   var L = function (t) { return window.I18N ? window.I18N.L(t[0], t[1]) : t[0]; };
+  function isLive(k) { return STORES[k].live && !!STORES[k].url; }
   function label() {
+    [].forEach.call(document.querySelectorAll('[data-until]'), function (e) { e.hidden = isLive(e.getAttribute('data-until')); });
+    [].forEach.call(document.querySelectorAll('[data-after]'), function (e) { e.hidden = !isLive(e.getAttribute('data-after')); });
     [].forEach.call(document.querySelectorAll('[data-store]'), function (a) {
       var s = STORES[a.getAttribute('data-store')], live = s.live && !!s.url;
       a.textContent = L(live ? s.get : s.soon);

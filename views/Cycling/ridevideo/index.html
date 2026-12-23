@@ -15,14 +15,14 @@
 <meta name="description" content="Reelmetry turns your bike ride video and a GPX, TCX or FIT file (Strava, Garmin, Wahoo) into a highlight reel with live stats on top: speed, heart rate, distance and elevation. Free in your browser; Android and iPhone apps coming soon.">
   <link rel="icon" href="img/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="img/icon-180.png">
-  <link rel="canonical" href="https://reelmetry.pages.dev/">
+  <link rel="canonical" href="https://reelmetry.pages.dev/editor">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Reelmetry">
   <meta property="og:title" content="Reelmetry: ride video with GPS, heart rate and speed overlay | Free web app">
   <meta property="og:description" content="Reelmetry turns your bike ride video and a GPX, TCX or FIT file (Strava, Garmin, Wahoo) into a highlight reel with live stats on top: speed, heart rate, distance and elevation. Free in your browser; Android and iPhone apps coming soon.">
-  <meta property="og:url" content="https://reelmetry.pages.dev/">
-  <meta property="og:image" content="https://bariscelik77.github.io/Quality/assets/images/og-preview.png">
+  <meta property="og:url" content="https://reelmetry.pages.dev/editor">
+  <meta property="og:image" content="https://reelmetry.pages.dev/img/home/share.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
@@ -37,7 +37,7 @@
         "@id": "https://bariscelik77.github.io/Quality/views/Cycling/ridevideo/#webapp",
         "name": "Reelmetry",
         "alternateName": "Reelmetry web app",
-        "url": "https://reelmetry.pages.dev/",
+        "url": "https://reelmetry.pages.dev/editor",
         "description": "Free browser app that syncs a ride video with a GPX, TCX or FIT activity file and makes a short highlight reel with speed, heart rate, distance and elevation on top. Videos stay on your device.",
         "applicationCategory": "MultimediaApplication",
         "applicationSubCategory": "Sports video editor",
@@ -74,16 +74,17 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Barlow:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/brand-top.css">
 </head>
 <body>
-<header class="site-top">
+<header class="site-top brand-top">
   <div class="wrap">
-    <a class="site-brand" href="../../../index.html">Baris <span>Celik</span></a>
-    <nav class="site-nav">
-      <a href="../../../index.html">Home</a>
-      <a href="../../Knowledge/knowledge.html" class="hide-sm">Knowledge</a>
-      <a href="../../../index.html#apps" data-apps-menu>My Apps</a>
-      <a href="./" class="active" aria-current="page">Reelmetry</a>
+    <a class="lockup" href="home.html" lang="en"><img src="img/mark.svg" alt="" width="32" height="32"><span>Reel<em>metry</em></span></a>
+    <nav class="menu">
+      <a href="home.html#how" data-i18n="navA">How it works</a>
+      <a href="home.html#pro" data-i18n="navB">Free and Pro</a>
+      <a class="keep" href="quick-start.html" data-i18n="navC">Help</a>
+      <a href="index.html" aria-current="page" data-i18n="navD">Web editor</a>
     </nav>
   </div>
 </header>
@@ -94,7 +95,6 @@
   <section class="stage">
     <div class="drop" id="drop">
       <div class="drop-inner">
-        <div class="brand-lockup" lang="en"><img src="img/mark.svg" alt="" width="44" height="44"><span>Reel<em>metry</em></span></div>
         <h1 data-i18n="h1">Put your activity data <em>on the video</em></h1>
         <p data-i18n="lede">Add your action-camera clips and the activity file from your watch or sports app. The app syncs them, draws heart rate, speed or pace, distance and elevation on top, and makes a short highlight reel. Cycling, running, walking, skiing.</p>
         <div class="btns">
@@ -355,7 +355,7 @@
       </div>
     </details>
 
-    <p class="fine about"><span data-i18n="about">More about Reelmetry and Reelmetry Pro:</span> <a href="../cycling.html#reelmetry" data-i18n="aboutL">What Reelmetry does</a> · <a href="../cycling.html#beta" data-i18n="betaL">Test the Android app</a> · <a href="https://bariscelik77.github.io/Quality/views/Cycling/ridevideo/quick-start.html" data-i18n="qsL">Phone app quick start</a> · <a href="#privacy" data-i18n="pT">Privacy</a></p>
+    <p class="fine about"><span data-i18n="about">More about Reelmetry and Reelmetry Pro:</span> <a href="home.html" data-i18n="aboutL">What Reelmetry does</a> · <a href="home.html#app" data-i18n="betaL">Test the Android app</a> · <a href="quick-start.html" data-i18n="qsL">Phone app quick start</a> · <a href="#privacy" data-i18n="pT">Privacy</a></p>
   </aside>
 </main>
 
@@ -379,6 +379,7 @@
 
 <script>
 window.I18N_TR = {
+  navA: 'Nasıl çalışır', navB: 'Ücretsiz ve Pro', navC: 'Yardım', navD: 'Web editörü',
   svT: 'Sürüş özeti videosu', svV: 'Dikey 9:16', svL: 'Yatay 16:9', svBtn: 'Sürüş özeti videosunu hazırla',
   svHow: 'Videoya gerek yok: etkinlik dosyanızdan hazırlanan, paylaşmaya hazır 6 saniyelik hareketli sürüş kartı.', t5: 'Video yok mu? Sadece etkinlik dosyasını ekleyin: 6 saniyelik hareketli bir sürüş özeti videosu yapın',
   pc7: 'Tam sürüş özeti: tırmanış profili, en yüksek hız, nabız ve rozetler',
@@ -436,7 +437,6 @@ window.I18N_TR = {
 };
 </script>
 <script src="../../../assets/js/lang.js"></script>
-<script src="../../../assets/js/apps-menu.js"></script>
 <script type="module" src="js/app.js"></script>
 <script src="js/signup.js"></script>
 <script src="js/stores.js"></script>
