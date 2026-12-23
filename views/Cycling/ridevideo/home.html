@@ -176,6 +176,9 @@
     footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px 32px; }
     footer nav { display: flex; flex-wrap: wrap; gap: 4px 22px; }
     footer a { color: var(--ink-2); display: inline-block; padding: 6px 0; }
+    /* Strava's own badge; its two pictures are kept here so visitors' browsers don't call Strava */
+    footer .strava-follow { align-self: center; padding: 5px 10px 5px 30px; border-radius: 3px; background: #FC5200 url(img/home/strava-echelon.png) 10px center no-repeat; color: #fff; font: 11px/1.55 Helvetica, Arial, sans-serif; white-space: nowrap; text-decoration: none; }
+    footer .strava-follow img { display: inline; margin-left: 2px; vertical-align: text-bottom; }
     footer .updated { flex: 1 0 100%; text-align: right; font-size: 14px; }
 
     @media (max-width: 900px) {
@@ -396,6 +399,7 @@
       <a href="https://www.instagram.com/reelmetry/" target="_blank" rel="noopener">Instagram</a>
     </nav>
     <span data-i18n="by">Made by <a href="https://bariscelik77.github.io/Quality/">Baris Celik</a>, an independent developer.</span>
+    <a class="strava-follow" href="https://strava.com/athletes/14002136" target="_blank" rel="noopener"><span data-i18n="sf">Follow me on</span> <img src="img/home/strava-word.png" alt="Strava" width="51" height="13"></a>
     <div class="updated" data-i18n="updated">Last updated: 23 Dec 2026</div>
   </div>
 </footer>
@@ -459,6 +463,7 @@ window.I18N_TR = {
   q6: 'Nabız neden görünmüyor?', q6a: 'Reelmetry yalnızca etkinlik dosyanızda olanı gösterir. Saatiniz veya bandınız nabzı kaydetmediyse ya da dışa aktarmada yoksa gösterilemez.',
   q7: 'Nasıl yardım alırım?', q7a: '<a href="quick-start.html">Hızlı başlangıca</a> ve <a href="https://sites.google.com/view/reelmetry/support" target="_blank" rel="noopener">destek sayfasına</a> bakın ya da <a href="mailto:bariscelik.apps@gmail.com">bariscelik.apps@gmail.com</a> adresine yazın.',
   fQ: 'Hızlı başlangıç', fS: 'Destek', fP: 'Web gizliliği', fA: 'Uygulama gizliliği',
+  sf: 'Beni takip edin:',
   by: 'Bağımsız geliştirici <a href="https://bariscelik77.github.io/Quality/">Baris Celik</a> tarafından yapıldı.'
 };
 </script>
