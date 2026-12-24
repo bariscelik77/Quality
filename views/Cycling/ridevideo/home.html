@@ -40,7 +40,8 @@
     "about": {"@id": "https://bariscelik77.github.io/Quality/views/Cycling/ridevideo/#webapp"}
   }
   </script>
-  <link rel="preload" as="image" href="img/home/poster.webp">
+  <link rel="preload" as="image" href="img/film/film-wide.webp" media="(min-aspect-ratio: 1/1)">
+  <link rel="preload" as="image" href="img/film/film-tall.webp" media="(max-aspect-ratio: 999/1000)">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Barlow:wght@600;700&display=swap" rel="stylesheet">
@@ -79,6 +80,43 @@
     /* what a visitor's device can use: set on <html> by the script in the page. Without it everything shows. */
     [data-device="desktop"] .for-phone, [data-device="android"] .for-desktop, [data-device="ios"] .for-desktop,
     [data-device="android"] .for-ios, [data-device="ios"] .for-android, [data-device="desktop"] .for-ios { display: none !important; }
+
+    /* ---------- opening film: wide on wide screens, tall on tall ones, never taller than the window ---------- */
+    .film { padding: 0; background: #020407; }
+    .film .stage { position: relative; margin: 0 auto; width: min(100%, calc((100vh - var(--hdr, 60px)) * 16 / 9)); aspect-ratio: 16 / 9; overflow: hidden; container-type: inline-size; }
+    @supports (height: 100svh) { .film .stage { width: min(100%, calc((100svh - var(--hdr, 60px)) * 16 / 9)); } }
+    .film img, .film video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+    .film video { opacity: 0; }
+    .film .on video { opacity: 1; }
+    .film .go { position: absolute; left: 6.15%; bottom: 6%; min-height: 44px; border-radius: 100px; }
+    .film .hold { position: absolute; right: 4.2%; bottom: 6%; width: 46px; height: 46px; border-radius: 50%; border: 1px solid rgba(255,255,255,.4); background: rgba(10,16,21,.66); color: #fff; cursor: pointer; display: grid; place-items: center; }
+    .film .hold:hover { background: #282e37; }
+    .film .hold svg { width: 20px; height: 20px; fill: currentColor; }
+    @media (max-aspect-ratio: 999/1000) {
+      .film .stage { aspect-ratio: 9 / 16; width: min(100%, calc((100vh - var(--hdr, 60px)) * 9 / 16)); }
+      @supports (height: 100svh) { .film .stage { width: min(100%, calc((100svh - var(--hdr, 60px)) * 9 / 16)); } }
+      .film .go { left: 50%; bottom: 5%; transform: translateX(-50%); white-space: nowrap; }
+      .film .hold { right: 5%; bottom: 14%; }
+    }
+
+    /* ---------- short reels about Reelmetry ---------- */
+    .reels { background: var(--night); color: #fff; }
+    .reels .intro { color: #c2cfca; }
+    .clips { list-style: none; margin: 40px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 300px)); gap: 40px; }
+    .clip { position: relative; aspect-ratio: 9 / 16; border-radius: 18px; overflow: hidden; background: #05090a; }
+    .clip video { width: 100%; height: 100%; object-fit: cover; }
+    .clip button { position: absolute; inset: 0; margin: auto; width: 68px; height: 68px; border: 0; border-radius: 50%; background: var(--ride); color: var(--on-ride); cursor: pointer; display: grid; place-items: center; }
+    .clip button:hover { background: #ff9058; }
+    .clip svg { width: 26px; height: 26px; margin-left: 4px; fill: currentColor; }
+    .clips h3 { margin: 16px 0 2px; }
+    .clips p { color: #c2cfca; font-size: 15px; }
+
+    /* ---------- the maker ---------- */
+    .maker .wrap { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 48px; align-items: center; }
+    .maker { border-top: 1px solid var(--line); }
+    .maker img { width: 100%; height: auto; border-radius: 16px; }
+    footer .labs { display: inline-flex; align-items: center; gap: 10px; color: var(--ink-2); }
+    footer .labs img { border-radius: 7px; }
 
     /* ---------- hero ---------- */
     .hero { background: linear-gradient(90deg, rgba(12,20,18,.82), rgba(12,20,18,.5) 45%, transparent 70%), var(--night) url(img/home/road-wide.webp) 50% 60% / cover no-repeat; color: #fff; padding: 64px 0 72px; }
@@ -188,7 +226,7 @@
       .hero .reel { max-width: 290px; width: 100%; margin: 0 auto; }
       .steps, .also { grid-template-columns: minmax(0, 1fr); gap: 28px; }
       .also { margin-top: 40px; }
-      .shapes, .app .wrap, .faq { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+      .shapes, .app .wrap, .faq, .maker .wrap { grid-template-columns: minmax(0, 1fr); gap: 28px; }
       .shapes { margin-top: 52px; }
       .works > div, .works dd { grid-template-columns: minmax(0, 1fr); }
       .app .steps2 { grid-column: 1; grid-row: auto; }
@@ -201,8 +239,8 @@
       .hero .btn { flex: 1 1 auto; }
       .status { margin-top: 14px; }
       /* pictures side by side in a row you can swipe */
-      .trio, .looks { display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; margin-left: -18px; margin-right: -18px; padding: 0 18px 12px; scroll-padding: 18px; -webkit-overflow-scrolling: touch; }
-      .trio li { flex: 0 0 68%; scroll-snap-align: start; }
+      .trio, .looks, .clips { display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; margin-left: -18px; margin-right: -18px; padding: 0 18px 12px; scroll-padding: 18px; -webkit-overflow-scrolling: touch; }
+      .trio li, .clips li { flex: 0 0 68%; scroll-snap-align: start; }
       .looks li { flex: 0 0 44%; scroll-snap-align: start; }
       /* the comparison becomes one block per line */
       table, tbody, tr, th, td { display: block; width: auto !important; }
@@ -238,6 +276,17 @@
 </header>
 
 <main>
+  <!-- Opening film and reels: made by Prof in ChatGPT, compressed for the web. js/home.js loads the film that fits the screen. -->
+  <section class="film" aria-label="Reelmetry film" data-i18n-attr="aria-label:fL">
+    <div class="stage" id="stage">
+      <picture><source media="(max-aspect-ratio: 999/1000)" srcset="img/film/film-tall.webp"><img src="img/film/film-wide.webp" width="1920" height="1080" fetchpriority="high" alt="A cyclist rides along a glowing line that rises into a mountain wave" data-i18n-attr="alt:fI"></picture>
+      <video id="film" muted loop playsinline webkit-playsinline disablepictureinpicture preload="none" tabindex="-1" aria-hidden="true"></video>
+      <a class="btn btn-ride go for-desktop" href="index.html" data-i18n="fGo">Make a reel for free</a>
+      <a class="btn btn-ride go for-phone" href="#app" data-i18n="fApp">Explore the apps</a>
+      <button type="button" class="hold" id="hold" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path/></svg></button>
+    </div>
+  </section>
+
   <section class="hero">
     <div class="wrap">
       <div>
@@ -281,6 +330,19 @@
         <img src="img/home/wide.webp" width="1280" height="720" loading="lazy" alt="Two riders on open ground in a wide 16:9 frame" data-i18n-attr="alt:wI">
         <div><h3 data-i18n="wH">Vertical or wide</h3><p data-i18n="wP">Save as 9:16 for Instagram Reels and Shorts, or 16:9 for YouTube.</p></div>
       </div>
+    </div>
+  </section>
+
+  <!-- These two reels say "Android in testing, iPhone coming soon" at the end, so they disappear at launch (js/stores.js). -->
+  <section class="reels" id="reels">
+    <div class="wrap">
+      <h2 data-i18n="vH">Reelmetry in motion</h2>
+      <p class="intro" data-i18n="vP">Short films, with sound.</p>
+      <ul class="clips">
+        <li><div class="clip"><video src="img/film/reel-heartbeat.mp4" poster="img/film/reel-heartbeat.webp" preload="none" playsinline webkit-playsinline width="720" height="1280" aria-label="Film: a glowing heartbeat line leads a cyclist through a mountain wave" data-i18n-attr="aria-label:v1v"></video><button type="button" aria-label="Play: Your ride has a pulse" data-i18n-attr="aria-label:v1b"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l16 9-16 9z"/></svg></button></div><h3 data-i18n="v1">Your ride has a pulse</h3><p data-i18n="v1p">15 seconds</p></li>
+        <li data-until="play"><div class="clip"><video src="img/film/reel-every-ride.mp4" poster="img/film/reel-every-ride.webp" preload="none" playsinline webkit-playsinline width="720" height="1280" aria-label="Film: a drawn bicycle, then real ride clips with heart rate and speed on the picture" data-i18n-attr="aria-label:v2v"></video><button type="button" aria-label="Play: Every ride, every heartbeat" data-i18n-attr="aria-label:v2b"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l16 9-16 9z"/></svg></button></div><h3 data-i18n="v2">Every ride, every heartbeat</h3><p data-i18n="v2p">15 seconds</p></li>
+        <li data-until="play"><div class="clip"><video src="img/film/reel-web-live.mp4" poster="img/film/reel-web-live.webp" preload="none" playsinline webkit-playsinline width="720" height="1280" aria-label="Film: real ride clips with ride data, shown in the web editor" data-i18n-attr="aria-label:v3v"></video><button type="button" aria-label="Play: Live on the web" data-i18n-attr="aria-label:v3b"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l16 9-16 9z"/></svg></button></div><h3 data-i18n="v3">Live on the web</h3><p data-i18n="v3p">18 seconds</p></li>
+      </ul>
     </div>
   </section>
 
@@ -386,6 +448,13 @@
       </div>
     </div>
   </section>
+
+  <section class="maker" id="maker">
+    <div class="wrap">
+      <img src="img/film/borevo-labs.webp" width="1400" height="780" loading="lazy" alt="Borevo Labs. Building digital products for everyday life.">
+      <div><h2 data-i18n="mH">Developed by Borevo Labs</h2><p class="intro" data-i18n="mP">Borevo Labs builds digital products for everyday life. Reelmetry is one of them.</p></div>
+    </div>
+  </section>
 </main>
 
 <footer>
@@ -398,16 +467,17 @@
       <a href="https://sites.google.com/view/reelmetry" target="_blank" rel="noopener" data-i18n="fA">App privacy</a>
       <a href="https://www.instagram.com/reelmetry/" target="_blank" rel="noopener">Instagram</a>
     </nav>
+    <span class="labs"><img src="img/film/borevo-icon.webp" width="32" height="32" alt=""><span data-i18n="labs">Developed by Borevo Labs</span></span>
     <span data-i18n="by">Made by <a href="https://bariscelik77.github.io/Quality/">Baris Celik</a>, an independent developer.</span>
     <a class="strava-follow" href="https://strava.com/athletes/14002136" target="_blank" rel="noopener"><span data-i18n="sf">Follow me on</span> <img src="img/home/strava-word.png" alt="Strava" width="51" height="13"></a>
-    <div class="updated" data-i18n="updated">Last updated: 23 Dec 2026</div>
+    <div class="updated" data-i18n="updated">Last updated: 24 Dec 2026</div>
   </div>
 </footer>
 
 <script>
 window.I18N_TR = {
   __title: 'Reelmetry: sürüşünüzü reel videosuna dönüştürün',
-  updated: 'Son güncelleme: 23 Aralık 2026',
+  updated: 'Son güncelleme: 24 Aralık 2026',
   navA: 'Nasıl çalışır', navB: 'Ücretsiz ve Pro', navC: 'Yardım', navD: 'Web editörü',
   h1: 'Sürüşünüz artık bir reel.',
   lede: 'Sürüş videolarınızı ve etkinlik dosyanızı ekleyin. Reelmetry en iyi anları bulur; hız, nabız, mesafe ve yüksekliği görüntünün üzerine yazar.',
@@ -464,6 +534,12 @@ window.I18N_TR = {
   q7: 'Nasıl yardım alırım?', q7a: '<a href="quick-start.html">Hızlı başlangıca</a> ve <a href="https://sites.google.com/view/reelmetry/support" target="_blank" rel="noopener">destek sayfasına</a> bakın ya da <a href="mailto:bariscelik.apps@gmail.com">bariscelik.apps@gmail.com</a> adresine yazın.',
   fQ: 'Hızlı başlangıç', fS: 'Destek', fP: 'Web gizliliği', fA: 'Uygulama gizliliği',
   sf: 'Beni takip edin:',
+  fL: 'Reelmetry filmi', fI: 'Bir bisikletçi, dağ dalgasına yükselen parlak bir çizgi boyunca sürüyor', fGo: 'Ücretsiz reel yapın', fApp: 'Uygulamaları keşfedin',
+  vH: 'Hareket halinde Reelmetry', vP: 'Kısa filmler, sesli.',
+  v1: 'Sürüşünüzün bir nabzı var', v1p: '15 saniye', v1b: 'Oynat: Sürüşünüzün bir nabzı var', v1v: 'Film: parlak bir nabız çizgisi bisikletçiyi dağ dalgasının içinden geçirir',
+  v2: 'Her sürüş, her kalp atışı', v2p: '15 saniye', v2b: 'Oynat: Her sürüş, her kalp atışı', v2v: 'Film: çizim bir bisiklet, ardından üzerinde nabız ve hız olan gerçek sürüş görüntüleri',
+  v3: 'Web’de yayında', v3p: '18 saniye', v3b: 'Oynat: Web’de yayında', v3v: 'Film: web editöründe sürüş verileriyle gerçek sürüş görüntüleri',
+  mH: 'Borevo Labs tarafından geliştirildi', mP: 'Borevo Labs günlük yaşam için dijital ürünler geliştirir. Reelmetry bunlardan biri.', labs: 'Geliştiren: Borevo Labs',
   by: 'Bağımsız geliştirici <a href="https://bariscelik77.github.io/Quality/">Baris Celik</a> tarafından yapıldı.'
 };
 </script>
