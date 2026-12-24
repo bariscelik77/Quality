@@ -15,6 +15,7 @@ import { encodeVideo, prepareTracks, canEncode } from './encode.js';
 import { scanClip, brightnessAt, isDarkFrame } from './picture.js';
 import { summaryData } from './summary.js';
 import { initSummaryVideo } from './summary-video.js';
+import { initGoHome } from './go-home.js';
 import { initOriginals } from './originals.js';
 import { ProOverlay, LOOKS, PLACES, MAP_LOOKS, GAUGES, FIELDS, FIELD_TR, DEFAULT_PREFS, hasPlace, gaugesFor, gaugeFor, applyPrefs, proPreset, shows, loadLookFonts } from './looks.js';
 
@@ -443,7 +444,7 @@ async function doRender() {
   }
   const ac = new AbortController(); st.rendering = ac;
   const prog = $('#renProg'), bar = prog.querySelector('.bar'), lbl = prog.querySelector('.lbl');
-  prog.hidden = false; bar.style.width = '0'; $('#renderBtn').disabled = true; $('#result').hidden = true;
+  prog.hidden = false; bar.style.width = '0'; $('#renderBtn').disabled = true; $('#result').hidden = true; goHome.hide();
   const total = segs.reduce((a, x) => a + x.dur, 0);
   try {
     const job = {
@@ -472,6 +473,7 @@ async function doRender() {
       } }));
     }
     window.gtag?.('event', 'video_made', { mode: S.mode, shape: S.kind, seconds: Math.round(total) }); // anonymous usage count, no personal data
+    goHome.show(!out.saved);
     if (out.saved) toast(L('Saved to the file you chose.', 'Seçtiğiniz dosyaya kaydedildi.'), 6000);
     else {
       const url = URL.createObjectURL(out.blob);
@@ -707,6 +709,8 @@ function setMusic(m) {
 }
 const originals = initOriginals({ L, onPick: setMusic, current: () => st.music?.url,
   onError: e => oops('This track could not be played. Check the connection.', 'Bu parça çalınamadı. Bağlantıyı kontrol edin.', 'RM-701', e) });
+
+const goHome = initGoHome({ home: '#homeLink', download: '#downloadLink', L, toast });
 
 /** the video of just the ride card (no camera video needed) */
 const refreshSumCard = initSummaryVideo({ getRide: () => st.ride, getTz: () => st.tz, full: true, L, toast, oops });
