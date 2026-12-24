@@ -1,4 +1,4 @@
-// Reelmetry homepage (home.html): the sample reel, the Instagram browser tip and campaign tags.
+// Reelmetry homepage (home.html): the opening film, the sample reel, the short reels, the Instagram browser tip and campaign tags.
 (function () {
   var $ = function (id) { return document.getElementById(id); };
   var L = I18N.L;
@@ -16,7 +16,7 @@
     sound.setAttribute('aria-label', v.muted ? L('Turn sound on', 'Sesi aç') : L('Turn sound off', 'Sesi kapat'));
   }
   function play() { var p = v.play(); if (p) p.catch(show); }
-  function playAloud() { byHand = false; v.muted = false; try { v.currentTime = 0; } catch (e) {} var p = v.play(); if (p) p.catch(function () { v.muted = true; play(); }); }
+  function playAloud() { byHand = false; hush(v); v.muted = false; try { v.currentTime = 0; } catch (e) {} var p = v.play(); if (p) p.catch(function () { v.muted = true; play(); }); }
   ['play', 'pause', 'volumechange'].forEach(function (e) { v.addEventListener(e, show); });
   big.addEventListener('click', playAloud);
   pause.addEventListener('click', function () { byHand = true; v.pause(); big.focus({ preventScroll: true }); });
@@ -37,6 +37,39 @@
     else if (!on && !v.paused) v.pause();
   }, { threshold: 0.35 }).observe(v);
   I18N.on(show); show();
+
+  // opening film: silent, wide or tall to fit the screen, only the one that is needed is downloaded
+  var film = $('film'), stage = $('stage'), hold = $('hold'), tall = matchMedia('(max-aspect-ratio: 999/1000)');
+  var filmOn = auto, filmSeen = true;
+  function filmShow() {
+    hold.querySelector('path').setAttribute('d', film.paused ? PLAY : PAUSE);
+    hold.setAttribute('aria-label', film.paused ? L('Play the film', 'Filmi oynat') : L('Pause the film', 'Filmi duraklat'));
+  }
+  function filmRun() {
+    if (!filmOn || !filmSeen || document.hidden) { film.pause(); return; }
+    var src = tall.matches ? 'img/film/film-tall.mp4' : 'img/film/film-wide.mp4';
+    if (film.getAttribute('src') !== src) { stage.classList.remove('on'); film.src = src; film.muted = true; }
+    var p = film.play(); if (p) p.catch(filmShow);
+  }
+  film.addEventListener('playing', function () { stage.classList.add('on'); filmShow(); });
+  film.addEventListener('pause', filmShow);
+  film.addEventListener('error', function () { stage.classList.remove('on'); filmShow(); });
+  hold.addEventListener('click', function () { filmOn = film.paused; filmRun(); });
+  if (tall.addEventListener) tall.addEventListener('change', filmRun);
+  document.addEventListener('visibilitychange', filmRun);
+  if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { filmSeen = es[es.length - 1].isIntersecting; filmRun(); }).observe(stage);
+  hold.hidden = false; I18N.on(filmShow); filmShow();
+
+  // short reels: play with sound on a click, one at a time
+  var clips = [].slice.call(document.querySelectorAll('.clip'));
+  function hush(but) { clips.forEach(function (c) { var o = c.querySelector('video'); if (o !== but) o.pause(); }); }
+  clips.forEach(function (c) {
+    var m = c.querySelector('video'), b = c.querySelector('button');
+    b.addEventListener('click', function () { m.controls = true; b.hidden = true; m.play().catch(function () { b.hidden = false; }); m.focus({ preventScroll: true }); });
+    m.addEventListener('play', function () { hush(m); if (!v.muted) v.muted = true; b.hidden = true; });
+    m.addEventListener('ended', function () { m.controls = false; b.hidden = false; m.load(); });
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { if (!es[es.length - 1].isIntersecting) m.pause(); }).observe(c);
+  });
 
   // Google's group and Play pages need the visitor's own sign-in, which in-app browsers don't have
   if (/Instagram|FBAN|FBAV|Line\/|TikTok|musical_ly/i.test(navigator.userAgent)) $('inapp').hidden = false;
