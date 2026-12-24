@@ -90,13 +90,15 @@
     .film .on video { opacity: 1; }
     .film .go { position: absolute; left: 6.15%; bottom: 6%; min-height: 44px; border-radius: 100px; }
     .film .hold { position: absolute; right: 4.2%; bottom: 6%; width: 46px; height: 46px; border-radius: 50%; border: 1px solid rgba(255,255,255,.4); background: rgba(10,16,21,.66); color: #fff; cursor: pointer; display: grid; place-items: center; }
-    .film .hold:hover { background: #282e37; }
-    .film .hold svg { width: 20px; height: 20px; fill: currentColor; }
+    .film .hold:hover, .film .loud:hover { background: #282e37; }
+    .film .loud { position: absolute; right: calc(4.2% + 58px); bottom: 6%; min-height: 46px; padding: 8px 18px 8px 14px; border-radius: 100px; border: 1px solid rgba(255,255,255,.4); background: rgba(10,16,21,.66); color: #fff; font: 600 15px/1.2 "Inter", "Segoe UI", system-ui, sans-serif; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; }
+    .film .hold svg, .film .loud svg { width: 20px; height: 20px; fill: currentColor; }
     @media (max-aspect-ratio: 999/1000) {
       .film .stage { aspect-ratio: 9 / 16; width: min(100%, calc((100vh - var(--hdr, 60px)) * 9 / 16)); }
       @supports (height: 100svh) { .film .stage { width: min(100%, calc((100svh - var(--hdr, 60px)) * 9 / 16)); } }
       .film .go { left: 50%; bottom: 5%; transform: translateX(-50%); white-space: nowrap; }
       .film .hold { right: 5%; bottom: 14%; }
+      .film .loud { right: calc(5% + 56px); bottom: 14%; }
     }
 
     /* ---------- short reels about Reelmetry ---------- */
@@ -283,6 +285,7 @@
       <video id="film" muted loop playsinline webkit-playsinline disablepictureinpicture preload="none" tabindex="-1" aria-hidden="true"></video>
       <a class="btn btn-ride go for-desktop" href="index.html" data-i18n="fGo">Make a reel for free</a>
       <a class="btn btn-ride go for-phone" href="#app" data-i18n="fApp">Explore the apps</a>
+      <button type="button" class="loud" id="loud" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path/></svg><span></span></button>
       <button type="button" class="hold" id="hold" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path/></svg></button>
     </div>
   </section>
@@ -545,6 +548,6 @@ window.I18N_TR = {
 </script>
 <script src="../../../assets/js/lang.js"></script>
 <script src="js/stores.js"></script>
-<script src="js/home.js"></script>
+<script src="js/home.js?v=2"></script>
 </body>
 </html>
