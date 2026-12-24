@@ -5,6 +5,7 @@ import { loadFonts } from './overlay.js';
 import { encodeVideo, canEncode } from './encode.js';
 import { renderVideo } from './render.js';
 import { keepAwake } from './awake.js';
+import { initGoHome } from './go-home.js';
 
 const $ = s => document.querySelector(s);
 const SIZES = { vertical: [1080, 1920], landscape: [1920, 1080] };
@@ -14,6 +15,7 @@ export function initSummaryVideo({ getRide, getTz, full, L, toast, oops, onDone 
   const card = $('#sumCard'), cv = $('#sumPreview'), g = cv.getContext('2d'), btn = $('#sumBtn'), prog = $('#sumProg'), out = $('#sumResult');
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let shape = 'vertical', data = null, seen = false, t0 = 0, busy = null, url = null;
+  const goHome = initGoHome({ home: '#sumHome', download: '#sumLink', L, toast });
 
   const draw = t => { const [W, H] = SIZES[shape]; g.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0); drawSummary(g, data, t, W, H); };
   const loop = now => {
@@ -31,7 +33,7 @@ export function initSummaryVideo({ getRide, getTz, full, L, toast, oops, onDone 
     t0 = performance.now();
     if (data) draw(still ? CARD_LEN : 0);
   }
-  function clearResult() { out.hidden = true; $('#sumVideo').removeAttribute('src'); if (url) URL.revokeObjectURL(url); url = null; }
+  function clearResult() { out.hidden = true; goHome.hide(); $('#sumVideo').removeAttribute('src'); if (url) URL.revokeObjectURL(url); url = null; }
 
   async function make() {
     if (busy || !data) return;
@@ -49,7 +51,7 @@ export function initSummaryVideo({ getRide, getTz, full, L, toast, oops, onDone 
       $('#sumVideo').src = url;
       const a = $('#sumLink'); a.href = url; a.download = `${name}.${r.ext}`;
       a.textContent = L(`Download ${r.ext.toUpperCase()}`, `${r.ext.toUpperCase()} indir`);
-      out.hidden = false;
+      out.hidden = false; goHome.show();
       window.gtag?.('event', 'video_made', { mode: 'summary', shape, seconds: CARD_VIDEO_LEN }); // anonymous usage count, no personal data
       onDone?.();
       toast(L('Your ride summary is ready.', 'Sürüş özetiniz hazır.'));

@@ -171,6 +171,7 @@
         <video id="sumVideo" controls playsinline></video>
         <a class="btn btn-ride" id="sumLink" download>Download</a>
       </div>
+      <a class="btn home-link" id="sumHome" href="home.html" hidden data-i18n="goHome">Back to home</a>
     </div>
 
     <div class="card" id="syncCard" hidden>
@@ -304,6 +305,7 @@
         <video id="resultVideo" controls playsinline></video>
         <a class="btn btn-ride" id="downloadLink" download>Download</a>
       </div>
+      <a class="btn home-link" id="homeLink" href="home.html" hidden data-i18n="goHome">Back to home</a>
     </div>
     <!-- Folded until the visitor has made a first video (js/app.js, firstExport). -->
     <details class="card fold pro-card" id="proCard">
@@ -384,7 +386,7 @@
     </div>
   </div>
 </div>
-<div class="updated" data-i18n="updated">Last updated: 23 Dec 2026</div>
+<div class="updated" data-i18n="updated">Last updated: 24 Dec 2026</div>
 <style>.updated { position: fixed; right: 12px; bottom: 10px; z-index: 40; font: 600 12px/1.2 Inter, system-ui, sans-serif; color: #5b6b66; background: rgba(255,255,255,.88); border: 1px solid rgba(0,0,0,.08); border-radius: 999px; padding: 5px 10px; pointer-events: none; box-shadow: 0 1px 3px rgba(0,0,0,.08); }</style>
 <video id="srcVideo" playsinline preload="auto" hidden></video>
 
@@ -400,7 +402,7 @@ window.I18N_TR = {
   tH: 'Hangi dosyalar olur?', demoN: 'Bu bizim demo sürüşümüz: görüntü ve rakamlar gerçek, rota şekli ve tarih değiştirildi.', demoX: 'Kendi dosyalarımı kullan', pcT: 'Reelmetry Pro neler ekler',
   pc7: 'Tam sürüş özeti: tırmanış profili, en yüksek hız, nabız ve rozetler',
   __title: 'Reelmetry: GPS, nabız ve hız verili sürüş videosu | Ücretsiz web uygulaması',
-  updated: 'Son güncelleme: 23 Aralık 2026',
+  updated: 'Son güncelleme: 24 Aralık 2026',
   pcLead: 'Android ve iPhone için Reelmetry telefon uygulamasında. Ücretsiz sürümdeki her şey, artı:',
   pc1: '11 veri katmanı görünümü: ikiz yaylar, kokpit kadranı, cam kartlar, yayın ve daha fazlası',
   pc2: 'Videoda rota haritası, tırmanış profili, güç, kadans, eğim ve nabız bölgeleri',
@@ -432,7 +434,7 @@ window.I18N_TR = {
   fullNote: 'Tüm sürüşler biraz zaman alır; ilerleme çubuğu kalan süreyi gösterir. Önce dosyanın nereye kaydedileceğini seçersiniz.',
   title: 'Başlık', showT: 'Başta başlık kartı', maxhr: 'Maksimum nabız', stamp: 'Videoya basılı tarih',
   stZ: 'Yakınlaştırıp gizle', stO: 'Yok ya da olduğu gibi bırak', sound: 'Ses', music: 'Arka plan müziği…', remove: 'kaldır',
-  mvol: 'Müzik sesi', cvol: 'Kamera sesi (rüzgâr, yol)', render: 'Videoyu oluştur', cancel: 'İptal',
+  mvol: 'Müzik sesi', cvol: 'Kamera sesi (rüzgâr, yol)', render: 'Videoyu oluştur', cancel: 'İptal', goHome: 'Ana ekrana dön',
   rt: 'Her kare tam olarak işlenir, video takılmaz. İşlem bitene kadar bu sekmeyi açık tutun.',
   about: 'Reelmetry ve Reelmetry Pro hakkında daha fazlası:', aboutL: 'Reelmetry ne yapıyor', betaL: 'Android uygulamasını test edin', qsL: 'Telefon uygulaması için hızlı başlangıç',
   t4: 'Etkinlik dosyanız yok mu? Sadece videoları ekleyin: uygulama yine reel hazırlar, rakamlar olmadan',
