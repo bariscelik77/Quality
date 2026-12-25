@@ -4,7 +4,7 @@ import { SPORTS, detectSport, presetStyle } from './fields.js';
 import { probe, findCandidates, readStampCandidate, resolveSync, applySync, fixEndTimes, STAMP_BOX } from './sync.js';
 import { Overlay, makeLayout, sourceCrop, loadFonts, fmtTime } from './overlay.js';
 import { clipOrder } from './highlights.js';
-import { pickMoments } from './moments.js';
+import { pickReel } from './moments.js';
 import { FxComposer } from './fx.js';
 import { renderVideo, pickMime } from './render.js';
 import { keepAwake } from './awake.js';
@@ -19,7 +19,7 @@ const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const L = (en, tr) => (window.I18N ? window.I18N.L(en, tr) : en);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const fmt = t => fmtTime(t).replace(/^0(\d:)/, '$1');
+const fmt = t => fmtTime(t + 0.02).replace(/^0(\d:)/, '$1');
 let toastT;
 const toast = (m, ms = 3500) => { const el = $('#toast'); el.textContent = m; el.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), ms); };
 
@@ -27,7 +27,7 @@ const toast = (m, ms = 3500) => { const el = $('#toast'); el.textContent = m; el
 const oops = (en, tr, code, e) => { if (e) console.warn(`[${code}]`, e); toast(`${L(en, tr)} (${L('ref', 'kod')} ${code})`, 7000); };
 
 // ---------- free web version (matches the phone apps' free tier; the rest is Reelmetry Pro in the phone apps) ----------
-const FREE_LEN = 15; // seconds of highlight reel
+const FREE_LEN = 15; // seconds of the whole reel, Activity story included
 const FREE_CLIPS = [3, 5]; // "short" or "longer" clips
 const FREE_SMALL = ['dist', 'elev']; // speed or pace and heart rate are the big numbers
 /** free overlay: speed/pace, heart rate, distance, elevation; no map, climb profile or power */
@@ -251,25 +251,28 @@ function rebuildOverlay() {
 }
 
 // ---------- highlights / auto edit ----------
-/** longest highlight video allowed: the synced footage (all footage without an activity file), and never more than 10 minutes */
+/** the reel length is the whole video: the moments plus the Activity story at the end (Prof, 25 Dec 2026; as in the phone app) */
+const storyLen = () => (dataOn() ? CARD_LEN : 0);
+/** seconds of moments: what the story leaves free, or all the synced footage (all footage without an activity file) when that is less */
 const LEN_CAP = FREE_LEN; // longer reels are Reelmetry Pro
 function maxLen() {
   const cov = st.ride
     ? st.clips.reduce((a, c) => a + c.duration * (c.noStats ? 1 : covered(c, st.ride)), 0)
     : st.clips.reduce((a, c) => a + c.duration, 0);
-  return Math.max(3, Math.min(LEN_CAP, Math.floor(cov)));
+  return Math.max(3, Math.min(LEN_CAP - storyLen(), Math.floor(cov)));
 }
 
 /** the line under the reel length */
 function showMax() {
   if (!st.clips.length) return;
   const mx = maxLen(), cuts = st.segs.reduce((t, x) => t + x.dur, 0), end = endCard() ? CARD_LEN : 0;
-  if (cuts && mx >= LEN_CAP) {
+  const short = mx < LEN_CAP - end; // the footage does not fill the reel
+  if (cuts && !short) {
     $('#hlMax').textContent = L(`Actual ${fmt(cuts + end)}${end ? ` (${fmt(cuts)} moments + ${fmt(end)} Activity story)` : ''}.`, `Gerçek ${fmt(cuts + end)}${end ? ` (${fmt(cuts)} anlar + ${fmt(end)} Etkinlik hikâyesi)` : ''}.`);
     return;
   }
-  $('#hlMax').textContent = mx < LEN_CAP ? L(`The reel is ${mx} s: ${st.ride ? 'that is all the synced footage' : 'that is all the footage'}.`,
-    `Reel ${mx} sn: ${st.ride ? 'senkronize görüntünün tamamı bu kadar' : 'görüntünün tamamı bu kadar'}.`) : '';
+  $('#hlMax').textContent = short && cuts ? L(`The reel is ${Math.round(cuts + end)} s: ${st.ride ? 'that is all the synced footage' : 'that is all the footage'}.`,
+    `Reel ${Math.round(cuts + end)} sn: ${st.ride ? 'senkronize görüntünün tamamı bu kadar' : 'görüntünün tamamı bu kadar'}.`) : '';
 }
 
 /** picks the clips again (settings changed, files changed, or "Shuffle") */
@@ -280,7 +283,7 @@ function refreshHighlights() {
   const len = maxLen();
   showMax();
   try {
-    st.segs = pickMoments({ ride: st.ride, clips: st.clips, len, clipLen: +S.hlClip, sport: st.sport, seed: st.seed, picture: pictureMap(),
+    st.segs = pickReel({ ride: st.ride, clips: st.clips, len, clipLen: +S.hlClip, sport: st.sport, seed: st.seed, picture: pictureMap(),
       auto: null });
     if (!st.segs.length) throw new Error('too short');
     drawList(); showMax();
@@ -439,7 +442,7 @@ function bind() {
     const i = P.segs.indexOf(st.segs[+li.dataset.i]);
     if (i >= 0) P.seek(P.offsets[i] + 0.01);
   };
-  $('#showData').onchange = e => { S.showData = e.target.checked; save(); rebuildOverlay(); refreshFiles(); studio.P.load(); };
+  $('#showData').onchange = e => { S.showData = e.target.checked; save(); rebuildOverlay(); refreshFiles(); refreshHighlights(); };
   $('#sportSel').onchange = e => { st.sport = e.target.value; rebuildOverlay(); refreshHighlights(); };
   $('#maxHr').onchange = e => { S.maxHr = +e.target.value || 185; save(); rebuildOverlay(); };
   $('#stampSel').onchange = e => { S.stamp = e.target.value; save(); rebuildOverlay(); };
