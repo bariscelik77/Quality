@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <!-- Visitors on the old GitHub address go to Reelmetry's own address, which shows this same file. -->
+  <script>if (location.hostname === 'bariscelik77.github.io') location.replace('https://reelmetry.pages.dev/' + location.search + location.hash);</script>
   <!-- Reelmetry homepage. Shown at https://reelmetry.pages.dev/ (see server/web-address in reelmetry-mobile).
        The editor is index.html, shown at /editor. The quick start is shown at /help. -->
   <!-- Google tag (gtag.js) -->
@@ -37,7 +39,7 @@
     "name": "Reelmetry",
     "url": "https://reelmetry.pages.dev/",
     "inLanguage": ["en", "tr"],
-    "about": {"@id": "https://bariscelik77.github.io/Quality/views/Cycling/ridevideo/#webapp"}
+    "about": {"@id": "https://reelmetry.pages.dev/#webapp"}
   }
   </script>
   <link rel="preload" as="image" href="img/film/film-wide.webp" media="(min-aspect-ratio: 1/1)">
@@ -217,8 +219,6 @@
     footer nav { display: flex; flex-wrap: wrap; gap: 4px 22px; }
     footer a { color: var(--ink-2); display: inline-block; padding: 6px 0; }
     /* Strava's own badge; its two pictures are kept here so visitors' browsers don't call Strava */
-    footer .strava-follow { align-self: center; padding: 5px 10px 5px 30px; border-radius: 3px; background: #FC5200 url(img/home/strava-echelon.png) 10px center no-repeat; color: #fff; font: 11px/1.55 Helvetica, Arial, sans-serif; white-space: nowrap; text-decoration: none; }
-    footer .strava-follow img { display: inline; margin-left: 2px; vertical-align: text-bottom; }
     footer .updated { flex: 1 0 100%; text-align: right; font-size: 14px; }
 
     @media (max-width: 900px) {
@@ -266,6 +266,7 @@
 <body>
 <header class="site-top brand-top">
   <div class="wrap">
+    <img class="maker" src="img/film/borevo-icon.webp" width="32" height="32" alt="Borevo Labs" title="Borevo Labs">
     <a class="lockup" href="home.html" lang="en"><img src="img/mark.svg" alt="" width="32" height="32"><span>Reel<em>metry</em></span></a>
     <nav class="menu">
       <a href="#how" data-i18n="navA">How it works</a>
@@ -278,7 +279,7 @@
 </header>
 
 <main>
-  <!-- Opening film and reels: made by Prof in ChatGPT, compressed for the web. js/home.js loads the film that fits the screen. -->
+  <!-- Opening film and reels: compressed for the web. js/home.js loads the film that fits the screen. -->
   <section class="film" aria-label="Reelmetry film" data-i18n-attr="aria-label:fL">
     <div class="stage" id="stage">
       <picture><source media="(max-aspect-ratio: 999/1000)" srcset="img/film/film-tall.webp"><img src="img/film/film-wide.webp" width="1920" height="1080" fetchpriority="high" alt="A cyclist rides along a glowing line that rises into a mountain wave" data-i18n-attr="alt:fI"></picture>
@@ -447,7 +448,7 @@
         <details><summary data-i18n="q4">What do I get at the end?</summary><p data-i18n="q4a">A video file on your device, vertical 9:16 or wide 16:9, ready to post. In Chrome and Edge it is an MP4.</p></details>
         <details><summary data-i18n="q5">The numbers don't match the picture. What now?</summary><p data-i18n="q5a">Camera clocks are often a little off. Move the sync slider until the numbers fit, for example when you stop at a light. If they are off by whole hours, change the camera's time zone. The <a href="quick-start.html">quick start</a> shows this for the phone app.</p></details>
         <details><summary data-i18n="q6">Heart rate is missing. Why?</summary><p data-i18n="q6a">Reelmetry shows only what is in your activity file. If your watch or strap didn't record heart rate, or the export left it out, it can't be shown.</p></details>
-        <details><summary data-i18n="q7">How do I get help?</summary><p data-i18n="q7a">See the <a href="quick-start.html">quick start</a> and the <a href="https://sites.google.com/view/reelmetry/support" target="_blank" rel="noopener">support page</a>, or write to <a href="mailto:bariscelik.apps@gmail.com">bariscelik.apps@gmail.com</a>.</p></details>
+        <details><summary data-i18n="q7">How do I get help?</summary><p data-i18n="q7a">See the <a href="quick-start.html">quick start</a> and the <a href="https://reelmetry.pages.dev/support" target="_blank" rel="noopener">support page</a>, or write to <a href="mailto:bariscelik.apps@gmail.com">bariscelik.apps@gmail.com</a>.</p></details>
       </div>
     </div>
   </section>
@@ -465,22 +466,20 @@
     <nav>
       <a href="index.html" data-i18n="navD">Web editor</a>
       <a href="quick-start.html" data-i18n="fQ">Quick start</a>
-      <a href="https://sites.google.com/view/reelmetry/support" target="_blank" rel="noopener" data-i18n="fS">Support</a>
+      <a href="https://reelmetry.pages.dev/support" target="_blank" rel="noopener" data-i18n="fS">Support</a>
       <a href="index.html#privacy" data-i18n="fP">Web privacy</a>
-      <a href="https://sites.google.com/view/reelmetry" target="_blank" rel="noopener" data-i18n="fA">App privacy</a>
+      <a href="https://reelmetry.pages.dev/app-privacy" target="_blank" rel="noopener" data-i18n="fA">App privacy</a>
       <a href="https://www.instagram.com/reelmetry/" target="_blank" rel="noopener">Instagram</a>
     </nav>
     <span class="labs"><img src="img/film/borevo-icon.webp" width="32" height="32" alt=""><span data-i18n="labs">Developed by Borevo Labs</span></span>
-    <span data-i18n="by">Made by <a href="https://bariscelik77.github.io/Quality/">Baris Celik</a>, an independent developer.</span>
-    <a class="strava-follow" href="https://strava.com/athletes/14002136" target="_blank" rel="noopener"><span data-i18n="sf">Follow me on</span> <img src="img/home/strava-word.png" alt="Strava" width="51" height="13"></a>
-    <div class="updated" data-i18n="updated">Last updated: 24 Dec 2026</div>
+    <div class="updated" data-i18n="updated">Last updated: 25 Dec 2026</div>
   </div>
 </footer>
 
 <script>
 window.I18N_TR = {
   __title: 'Reelmetry: sürüşünüzü reel videosuna dönüştürün',
-  updated: 'Son güncelleme: 24 Aralık 2026',
+  updated: 'Son güncelleme: 25 Aralık 2026',
   navA: 'Nasıl çalışır', navB: 'Ücretsiz ve Pro', navC: 'Yardım', navD: 'Web editörü',
   h1: 'Sürüşünüz artık bir reel.',
   lede: 'Sürüş videolarınızı ve etkinlik dosyanızı ekleyin. Reelmetry en iyi anları bulur; hız, nabız, mesafe ve yüksekliği görüntünün üzerine yazar.',
@@ -534,16 +533,14 @@ window.I18N_TR = {
   q4: 'Sonunda elimde ne olur?', q4a: 'Cihazınızda, paylaşmaya hazır, 9:16 dikey veya 16:9 yatay bir video dosyası. Chrome ve Edge’de MP4 olarak kaydedilir.',
   q5: 'Rakamlar görüntüyle uyuşmuyor. Ne yapmalıyım?', q5a: 'Kamera saatleri çoğu zaman biraz şaşar. Rakamlar oturana kadar senkron çubuğunu kaydırın; örneğin ışıkta durduğunuz ana bakın. Fark tam saatlerse kameranın saat dilimini değiştirin. <a href="quick-start.html">Hızlı başlangıç</a> bunu telefon uygulaması için gösterir.',
   q6: 'Nabız neden görünmüyor?', q6a: 'Reelmetry yalnızca etkinlik dosyanızda olanı gösterir. Saatiniz veya bandınız nabzı kaydetmediyse ya da dışa aktarmada yoksa gösterilemez.',
-  q7: 'Nasıl yardım alırım?', q7a: '<a href="quick-start.html">Hızlı başlangıca</a> ve <a href="https://sites.google.com/view/reelmetry/support" target="_blank" rel="noopener">destek sayfasına</a> bakın ya da <a href="mailto:bariscelik.apps@gmail.com">bariscelik.apps@gmail.com</a> adresine yazın.',
+  q7: 'Nasıl yardım alırım?', q7a: '<a href="quick-start.html">Hızlı başlangıca</a> ve <a href="https://reelmetry.pages.dev/support" target="_blank" rel="noopener">destek sayfasına</a> bakın ya da <a href="mailto:bariscelik.apps@gmail.com">bariscelik.apps@gmail.com</a> adresine yazın.',
   fQ: 'Hızlı başlangıç', fS: 'Destek', fP: 'Web gizliliği', fA: 'Uygulama gizliliği',
-  sf: 'Beni takip edin:',
   fL: 'Reelmetry filmi', fI: 'Bir bisikletçi, dağ dalgasına yükselen parlak bir çizgi boyunca sürüyor', fGo: 'Ücretsiz reel yapın', fApp: 'Uygulamaları keşfedin',
   vH: 'Hareket halinde Reelmetry', vP: 'Kısa filmler, sesli.',
   v1: 'Sürüşünüzün bir nabzı var', v1p: '15 saniye', v1b: 'Oynat: Sürüşünüzün bir nabzı var', v1v: 'Film: parlak bir nabız çizgisi bisikletçiyi dağ dalgasının içinden geçirir',
   v2: 'Her sürüş, her kalp atışı', v2p: '15 saniye', v2b: 'Oynat: Her sürüş, her kalp atışı', v2v: 'Film: çizim bir bisiklet, ardından üzerinde nabız ve hız olan gerçek sürüş görüntüleri',
   v3: 'Web’de yayında', v3p: '18 saniye', v3b: 'Oynat: Web’de yayında', v3v: 'Film: web editöründe sürüş verileriyle gerçek sürüş görüntüleri',
-  mH: 'Borevo Labs tarafından geliştirildi', mP: 'Borevo Labs günlük yaşam için dijital ürünler geliştirir. Reelmetry bunlardan biri.', labs: 'Geliştiren: Borevo Labs',
-  by: 'Bağımsız geliştirici <a href="https://bariscelik77.github.io/Quality/">Baris Celik</a> tarafından yapıldı.'
+  mH: 'Borevo Labs tarafından geliştirildi', mP: 'Borevo Labs günlük yaşam için dijital ürünler geliştirir. Reelmetry bunlardan biri.', labs: 'Geliştiren: Borevo Labs'
 };
 </script>
 <script src="../../../assets/js/lang.js"></script>
