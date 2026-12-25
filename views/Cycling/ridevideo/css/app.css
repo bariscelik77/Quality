@@ -71,6 +71,8 @@ a { color: var(--green); }
 .viewer { flex: 1; display: flex; flex-direction: column; gap: 12px; min-height: 0; }
 .canvas-wrap { flex: 1; min-height: 240px; display: flex; align-items: center; justify-content: center; overflow: hidden; }
 .canvas-wrap canvas { max-width: 100%; max-height: 100%; border-radius: 12px; box-shadow: 0 30px 60px rgba(0,0,0,.45), 0 0 0 1px rgba(255,255,255,.06); background: #000; }
+/* one column: a tall reel must not push the buttons under it far down the page */
+@media (max-width: 1000px) { .canvas-wrap canvas { max-height: 60vh; } }
 .transport { display: flex; align-items: center; gap: 12px; }
 .transport input[type=range] { flex: 1; accent-color: var(--ride); }
 .time { font-variant-numeric: tabular-nums; font-size: 13px; color: #9fb2ac; min-width: 110px; }
@@ -85,6 +87,16 @@ a { color: var(--green); }
 .panel .seg button.on { background: var(--ink); color: #fff; }
 .seg.wide { display: flex; margin-bottom: 12px; }
 .seg.wide button { flex: 1; padding: 8px; }
+/* video format picker (side panel, visible before any file is loaded) */
+.fmt { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
+.fmt button { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 4px; border: 1.5px solid var(--line); border-radius: 10px; background: none; color: var(--ink-2); font-size: 12.5px; cursor: pointer; }
+.fmt button b { color: var(--ink); font-size: 13.5px; }
+.fmt button:hover { border-color: var(--ink-3); }
+.fmt button.on { border-color: var(--ride); background: rgba(239,106,44,.12); }
+.fmt .shape { box-sizing: border-box; height: 32px; width: 18px; border: 2px solid currentColor; border-radius: 4px; margin-bottom: 5px; }
+.fmt .shape.wide { width: 44px; height: 25px; margin: 3px 0 9px; background: currentColor; }
+.fmt .shape.fit { background: linear-gradient(transparent 32%, currentColor 32% 68%, transparent 68%); }
+.fmt .shape.fill { background: currentColor; }
 #clipSel { background: var(--night-2); color: #e9f0ee; border: 1px solid var(--night-line); border-radius: 8px; padding: 5px 8px; font-size: 13px; }
 
 /* panel */
