@@ -107,6 +107,16 @@
         <select id="sportSel" style="display:block;width:100%;margin-top:4px"></select></label>
     </div>
 
+    <div class="card" id="fmtCard">
+      <h3 data-i18n="fmtT">Video format</h3>
+      <div class="fmt" role="group" aria-label="Video format">
+        <button type="button" data-kind="landscape"><i class="shape wide"></i><b>YouTube</b><span data-i18n="fmtW">16:9, wide</span></button>
+        <button type="button" data-kind="vertical-fit"><i class="shape fit"></i><b>Reel 9:16</b><span data-i18n="fmtF">Full picture</span></button>
+        <button type="button" data-kind="vertical-crop"><i class="shape fill"></i><b>Reel 9:16</b><span data-i18n="fmtC">Fill the screen</span></button>
+      </div>
+      <p class="fine" data-i18n="fmtHow">Full picture keeps the whole view and blurs the space above and below. Fill cuts the sides so the video covers the whole phone screen. You can change this until you make the video.</p>
+    </div>
+
     <div class="card" id="sumCard" hidden>
       <h3 data-i18n="svT">Ride summary video</h3>
       <p class="fine" data-i18n="svHow">No video needed: a 6 second animated card of your ride with the climb profile, all your numbers and badges.</p>
@@ -311,7 +321,7 @@
 </main>
 
 <div class="toast" id="toast" role="status"></div>
-<div class="updated" data-i18n="updated">Last updated: 24 Dec 2026</div>
+<div class="updated" data-i18n="updated">Last updated: 25 Dec 2026</div>
 <style>.updated { position: fixed; right: 12px; bottom: 10px; z-index: 40; font: 600 12px/1.2 Inter, system-ui, sans-serif; color: #5b6b66; background: rgba(255,255,255,.88); border: 1px solid rgba(0,0,0,.08); border-radius: 999px; padding: 5px 10px; pointer-events: none; box-shadow: 0 1px 3px rgba(0,0,0,.08); }</style>
 <video id="srcVideo" playsinline preload="auto" hidden></video>
 
@@ -322,7 +332,7 @@ window.I18N_TR = {
   sumEnd: 'Sürüş özetiyle bitir (4 saniyelik hareketli kart)', kg: 'Sürücü + bisiklet ağırlığı (kg)', kgNote: 'Bu dosyada güç ölçer yok; güç, hız, eğim ve ağırlıktan tahmin edilir ve “est.” ile gösterilir.',
   orT: 'Reelmetry Originals: 12 hazır parça', orNote: 'Reelmetry için bestelendi. Videolarınızda ücretsiz kullanabilirsiniz.', hlHow: 'Her video reelden adil bir pay alır. Klipler hız, nabız ve tırmanışa ek olarak görüntüdeki hareket, kamera dönüşleri ve zoom’a göre seçilir; karanlık kısımlar çıkarılır.',
   __title: 'Reelmetry Pro | Baris Celik',
-  updated: 'Son güncelleme: 24 Aralık 2026', brand: 'Reelmetry Pro: tüm özellikler açık. Reelmetry logosu köşede kalır.',
+  updated: 'Son güncelleme: 25 Aralık 2026', brand: 'Reelmetry Pro: tüm özellikler açık. Reelmetry logosu köşede kalır.',
   jT: 'Bize kendinizden bahsedin', jOpt: 'isteğe bağlı',
   jWhy: 'Reelmetry ücretsizdir. Kendinizle ilgili birkaç kelime, kimlerin kullandığını ve sırada ne yapılması gerektiğini görmeme yardımcı olur. Bu adımı atlayıp her şeyi yine kullanabilirsiniz.',
   jName: 'Ad', jHandle: 'Strava veya Instagram (isteğe bağlı)', jMail: 'E-posta',
@@ -337,6 +347,8 @@ window.I18N_TR = {
   t1: 'Etkinlik dosyası: Garmin Connect, Strava, Wahoo, Coros, Suunto, Polar veya saat uygulamanızdan dışa aktarılan <b>GPX, TCX veya FIT</b>',
   t2: 'Her kamera veya telefon olur: uygulama her klibin ne zaman çekildiğini video dosyasının kendisinden bulur, görüntüde tarih damgası gerekmez',
   t3: 'Bir etkinliğe ait birden fazla klip olabilir; hepsini seçin',
+  fmtT: 'Video biçimi', fmtW: '16:9, yatay', fmtF: 'Tam görüntü', fmtC: 'Ekranı doldur',
+  fmtHow: 'Tam görüntü, karenin tamamını korur; üstteki ve alttaki boşluğu bulanık doldurur. Ekranı doldur, yanları keser ve video telefon ekranının tamamını kaplar. Videoyu hazırlayana kadar değiştirebilirsiniz.',
   kFit: 'Reel 9:16 · tam görüntü', kCrop: 'Reel 9:16 · doldur',
   s1: 'Dosyalar', s2: 'Senkronizasyon', s3: 'Videoyu oluştur',
   tz: 'Kamera saat dilimi (UTC ±s)', fine: 'İnce ayar (saniye): rakamlar görüntüyle eşleşene kadar kaydırın',
