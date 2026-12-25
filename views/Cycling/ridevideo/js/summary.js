@@ -15,29 +15,50 @@ const easeOut = x => 1 - (1 - clamp01(x)) ** 3;
 const easeInOut = x => { const t = clamp01(x); return t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2; };
 const orange = a => `rgba(255,122,61,${a})`, white = a => `rgba(255,255,255,${a})`;
 
+/** everything the card can show: [key, English, Turkish, Pro only, is it in this ride?] (the on/off list of the Activity story) */
+export const STORY_ITEMS = [
+  ['date', 'Date', 'Tarih', false, () => true],
+  ['route', 'Route', 'Rota', false, r => r.d.lat.some(Number.isFinite)],
+  ['dist', 'Distance', 'Mesafe', false, () => true],
+  ['time', 'Moving time', 'Hareket süresi', false, () => true],
+  ['speed', 'Average speed', 'Ortalama hız', false, () => true],
+  ['gain', 'Ascent', 'Tırmanış', false, r => r.has.ele],
+  ['profile', 'Elevation profile', 'Yükseklik profili', true, r => r.has.ele],
+  ['top', 'Top speed', 'En yüksek hız', true, () => true],
+  ['hr', 'Average heart rate', 'Ortalama nabız', true, r => r.has.hr],
+  ['maxHr', 'Highest heart rate', 'En yüksek nabız', true, r => r.has.hr],
+  ['power', 'Average power', 'Ortalama güç', true, r => r.has.power && !r.powerEstimated],
+  ['badges', 'Badges', 'Rozetler', true, () => true],
+];
+
 /**
  * What the card shows, worked out once from the ride.
  * L(en, tr) picks the page language; tz = hours to add to UTC for the ride's local date.
+ * items: { key: false } leaves that part out (keys of STORY_ITEMS); title replaces the ride's own name.
  */
-export function summaryData(ride, L, tz = 0, { full = false } = {}) {
+export function summaryData(ride, L, tz = 0, { full = false, items = {}, title = null } = {}) {
+  const on = k => items[k] !== false;
   const s = ride.summary(), int = v => String(Math.round(v));
   const hm = sec => { const m = Math.floor(sec / 60); return m >= 60 ? `${Math.floor(m / 60)}${L('h', 'sa')} ${String(m % 60).padStart(2, '0')}${L('m', 'dk')}` : `${m}${L('m', 'dk')}`; };
   const dec = d => v => v.toFixed(d);
   const stats = [
-    { label: L('DISTANCE', 'MESAFE'), value: s.km, unit: 'km', fmt: dec(1) },
-    { label: L('MOVING TIME', 'HAREKET SÜRESİ'), value: s.moving, unit: '', fmt: hm },
-    { label: L('AVG SPEED', 'ORT. HIZ'), value: s.avgSpeed, unit: 'km/h', fmt: dec(1) },
+    { key: 'dist', label: L('DISTANCE', 'MESAFE'), value: s.km, unit: 'km', fmt: dec(1) },
+    { key: 'time', label: L('MOVING TIME', 'HAREKET SÜRESİ'), value: s.moving, unit: '', fmt: hm },
+    { key: 'speed', label: L('AVG SPEED', 'ORT. HIZ'), value: s.avgSpeed, unit: 'km/h', fmt: dec(1) },
   ];
-  if (ride.has.ele) stats.push({ label: L('ELEVATION GAIN', 'TIRMANIŞ'), value: s.gain, unit: 'm', fmt: int });
+  if (ride.has.ele) stats.push({ key: 'gain', label: L('ELEVATION GAIN', 'TIRMANIŞ'), value: s.gain, unit: 'm', fmt: int });
   if (full) {
-    stats.push({ label: L('MAX SPEED', 'MAKS. HIZ'), value: s.maxSpeed, unit: 'km/h', fmt: dec(1) });
-    if (s.avgHr > 0) stats.push({ label: L('AVG HEART RATE', 'ORT. NABIZ'), value: s.avgHr, unit: 'bpm', fmt: int });
-    if (s.maxHr > 0) stats.push({ label: L('MAX HEART RATE', 'MAKS. NABIZ'), value: s.maxHr, unit: 'bpm', fmt: int });
-    if (stats.length % 2 && ride.has.power && !ride.powerEstimated) { // an even number keeps the columns tidy
+    stats.push({ key: 'top', label: L('MAX SPEED', 'MAKS. HIZ'), value: s.maxSpeed, unit: 'km/h', fmt: dec(1) });
+    if (s.avgHr > 0) stats.push({ key: 'hr', label: L('AVG HEART RATE', 'ORT. NABIZ'), value: s.avgHr, unit: 'bpm', fmt: int });
+    if (s.maxHr > 0) stats.push({ key: 'maxHr', label: L('MAX HEART RATE', 'MAKS. NABIZ'), value: s.maxHr, unit: 'bpm', fmt: int });
+    // left to itself, power only joins when it makes the number of values even (tidy columns)
+    if ((items.power ?? stats.length % 2) && ride.has.power && !ride.powerEstimated) {
       const p = [...ride.d.power].filter(Number.isFinite);
-      if (p.length) stats.push({ label: L('AVG POWER', 'ORT. GÜÇ'), value: p.reduce((a, b) => a + b, 0) / p.length, unit: 'W', fmt: int });
+      if (p.length) stats.push({ key: 'power', label: L('AVG POWER', 'ORT. GÜÇ'), value: p.reduce((a, b) => a + b, 0) / p.length, unit: 'W', fmt: int });
     }
   }
+
+  const shown = stats.filter(x => on(x.key));
 
   const t = new Date((ride.t0 + tz * 3600) * 1000);
   const days = L('SUN MON TUE WED THU FRI SAT', 'PAZ PZT SAL ÇAR PER CUM CMT').split(' ');
@@ -51,7 +72,7 @@ export function summaryData(ride, L, tz = 0, { full = false } = {}) {
     if (!Number.isFinite(d.lat[i]) || !Number.isFinite(d.lon[i])) continue;
     la0 = Math.min(la0, d.lat[i]); la1 = Math.max(la1, d.lat[i]); lo0 = Math.min(lo0, d.lon[i]); lo1 = Math.max(lo1, d.lon[i]);
   }
-  if (Number.isFinite(la0)) {
+  if (on('route') && Number.isFinite(la0)) {
     const k = Math.cos(((la0 + la1) / 2) * Math.PI / 180);
     const sx = Math.max((lo1 - lo0) * k, 1e-9), sy = Math.max(la1 - la0, 1e-9), sc = 1 / Math.max(sx, sy);
     const ox = (1 - sx * sc) / 2, oy = (1 - sy * sc) / 2, step = Math.max(1, Math.floor(n / 300));
@@ -62,7 +83,7 @@ export function summaryData(ride, L, tz = 0, { full = false } = {}) {
   }
   // climb profile as 0..1 heights over distance, 120 steps (Pro)
   const profile = [];
-  if (full && ride.has.ele && d.dist[n - 1] > 0) {
+  if (full && on('profile') && ride.has.ele && d.dist[n - 1] > 0) {
     let e0 = Infinity, e1 = -Infinity, j = 0;
     for (const e of d.ele) if (Number.isFinite(e)) { e0 = Math.min(e0, e); e1 = Math.max(e1, e); }
     for (let k = 0; k <= 120 && Number.isFinite(e0); k++) {
@@ -70,7 +91,7 @@ export function summaryData(ride, L, tz = 0, { full = false } = {}) {
       profile.push(e1 - e0 < 1 ? 0.5 : ((Number.isFinite(d.ele[j]) ? d.ele[j] : e0) - e0) / (e1 - e0));
     }
   }
-  return { full, profile, badges: full ? rideBadges(s, L) : [], date, title: ride.name || '', stats, route, your: L('YOUR RIDE', 'SÜRÜŞÜNÜZ'), made: L('MADE WITH', ''), after: L('', 'İLE YAPILDI') };
+  return { full, profile, badges: full && on('badges') ? rideBadges(s, L) : [], date: on('date') ? date : '', title: title ?? ride.name ?? '', stats: shown, route, your: L('YOUR RIDE', 'SÜRÜŞÜNÜZ'), made: L('MADE WITH', ''), after: L('', 'İLE YAPILDI') };
 }
 
 /** achievement badges for the Pro card (at most three, best first; same rules as the phone app) */
@@ -102,32 +123,39 @@ export function drawSummary(g, data, t, W, H) {
   g.fillStyle = bg; g.fillRect(0, 0, W, H);
 
   const cols = !portrait && data.stats.length > 4 ? 3 : 2, rows = Math.ceil(data.stats.length / cols), bottom = H - 16 * u;
-  const badgeH = data.badges.length ? 8 * u : 0, hasProfile = data.profile.length > 0;
+  const badgeH = data.badges.length ? 8 * u : 0, hasProfile = data.profile.length > 0, hasRoute = data.route.length > 1;
   let routeBox, statsBox, head, rowH;
   if (portrait) {
-    head = [8 * u, 14 * u]; rowH = 16 * u;
-    const top = bottom - rows * rowH - badgeH;
+    head = [8 * u, 14 * u]; rowH = (rows > 4 ? 13.4 : 16) * u;
+    const top = hasRoute ? bottom - rows * rowH - badgeH : (hasProfile ? 66 : 46) * u; // without a route the numbers move up
+    if (!hasRoute) rowH = Math.min(24 * u, (bottom - top - badgeH) / Math.max(rows, 1));
     statsBox = { x: 8 * u, y: top, w: W - 16 * u };
-    routeBox = { x: 10 * u, y: 36 * u, w: W - 20 * u, h: top - (hasProfile ? 20 : 6) * u - 36 * u };
+    routeBox = hasRoute ? { x: 10 * u, y: 36 * u, w: W - 20 * u, h: top - (hasProfile ? 20 : 6) * u - 36 * u } : { x: 8 * u, y: 36 * u, w: W - 16 * u, h: 0 };
   } else {
-    routeBox = { x: 6 * u, y: 10 * u, w: W * 0.44, h: (hasProfile ? 66 : 78) * u };
-    head = [W * 0.5 + 4 * u, 12 * u];
+    const left = hasRoute || hasProfile ? W * 0.5 + 4 * u : 8 * u; // nothing to draw on the left: the numbers take the whole width
+    routeBox = { x: 6 * u, y: (hasRoute ? 10 : 36) * u, w: W * 0.44, h: hasRoute ? (hasProfile ? 66 : 78) * u : 0 };
+    head = [left, 12 * u];
     const top = 36 * u;
     rowH = Math.min(16 * u, (bottom - top - badgeH) / Math.max(rows, 1));
-    statsBox = { x: W * 0.5 + 4 * u, y: top, w: W - 6 * u - (W * 0.5 + 4 * u) };
+    statsBox = { x: left, y: top, w: W - 6 * u - left };
   }
   const valueSize = Math.min(8.2 * u, rowH - 6.5 * u);
   const rc = [routeBox.x + routeBox.w / 2, routeBox.y + routeBox.h / 2], rs = Math.min(routeBox.w, routeBox.h);
+  if (hasRoute) {
   const glow = g.createRadialGradient(rc[0], rc[1], 0, rc[0], rc[1], rs * 0.7);
   glow.addColorStop(0, orange(0.16)); glow.addColorStop(1, orange(0));
   g.fillStyle = glow; g.beginPath(); g.arc(rc[0], rc[1], rs * 0.7, 0, Math.PI * 2); g.fill();
+  }
 
   // header slides in from the left
   const hp = easeOut(t / 0.6);
   g.save(); g.translate(-6 * u * (1 - hp), 0);
   text(g, data.your, 3 * u, orange(hp), { weight: 800, spacing: 0.6 * u }).draw(head[0], head[1]);
-  text(g, data.date, 6.4 * u, white(hp), { weight: 800 }).draw(head[0], head[1] + 4.6 * u);
-  text(g, data.title, 3 * u, white(0.6 * hp), { weight: 500, maxW: W - head[0] - 6 * u }).draw(head[0], head[1] + 12.4 * u);
+  const headW = W - head[0] - 6 * u;
+  if (data.date) {
+    text(g, data.date, 6.4 * u, white(hp), { weight: 800 }).draw(head[0], head[1] + 4.6 * u);
+    text(g, data.title, 3 * u, white(0.6 * hp), { weight: 500, maxW: headW }).draw(head[0], head[1] + 12.4 * u);
+  } else text(g, data.title, 6.4 * u, white(hp), { weight: 800, maxW: headW }).draw(head[0], head[1] + 4.6 * u); // no date: the title takes its place
   g.restore();
 
   // route: faint full line, then the orange line drawing itself with a glowing dot
@@ -152,7 +180,7 @@ export function drawSummary(g, data, t, W, H) {
 
   // climb profile (Pro): fills left to right with the route
   if (hasProfile) {
-    const x = routeBox.x, y = routeBox.y + routeBox.h + 4 * u, w = routeBox.w, h = 11 * u, last = data.profile.length - 1;
+    const x = routeBox.x, y = routeBox.y + routeBox.h + 4 * u, w = routeBox.w, h = (hasRoute ? 11 : portrait ? 20 : 30) * u, last = data.profile.length - 1;
     const line = new Path2D(), area = new Path2D();
     data.profile.forEach((p, i) => { const px = x + (w * i) / last, py = y + h - h * (0.1 + 0.9 * p); i ? line.lineTo(px, py) : line.moveTo(px, py); });
     area.addPath(line); area.lineTo(x + w, y + h); area.lineTo(x, y + h); area.closePath();

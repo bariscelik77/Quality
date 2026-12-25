@@ -1,48 +1,66 @@
-// "Ride summary video": a 6 second video of just the animated ride card, made from the activity file alone,
+// "Activity story": a 6 second video of just the animated ride card, made from the activity file alone,
 // no camera video needed (port of the phone app 0.9.21). Used by the free page (basic card) and the Pro page (full card).
-import { summaryData, drawSummary, CARD_LEN, CARD_VIDEO_LEN } from './summary.js';
+// The on/off list decides what the card shows; a reel that ends with the card shows the same.
+import { summaryData, drawSummary, CARD_LEN, CARD_VIDEO_LEN, STORY_ITEMS } from './summary.js';
 import { loadFonts } from './overlay.js';
 import { encodeVideo, canEncode } from './encode.js';
 import { renderVideo } from './render.js';
 import { keepAwake } from './awake.js';
 import { initGoHome } from './go-home.js';
 
-const $ = s => document.querySelector(s);
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const SIZES = { vertical: [1080, 1920], landscape: [1920, 1080] };
 
-/** getRide() → the loaded ride or null; getTz() → camera time zone; returns refresh(), to call when files or language change */
-export function initSummaryVideo({ getRide, getTz, full, L, toast, oops, onDone }) {
-  const card = $('#sumCard'), cv = $('#sumPreview'), g = cv.getContext('2d'), btn = $('#sumBtn'), prog = $('#sumProg'), out = $('#sumResult');
+/**
+ * getRide() → the loaded ride or null; getTz() → camera time zone; items = the saved on/off choices, changed here;
+ * getTitle(), setTitle(text); changed() after any choice.
+ */
+export function initStory({ getRide, getTz, items, getTitle, setTitle, changed, full, L, toast, oops, onDone }) {
+  const cv = $('#sumPreview'), g = cv.getContext('2d'), prog = $('#sumProg'), out = $('#sumResult'), dlg = $('#storyDlg'), again = $('#sumAgain');
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let shape = 'vertical', data = null, seen = false, t0 = 0, busy = null, url = null;
+  let shape = 'vertical', data = null, on = false, t0 = 0, busy = null, url = null, running = false;
   const goHome = initGoHome({ home: '#sumHome', download: '#sumLink', L, toast });
 
-  const draw = t => { const [W, H] = SIZES[shape]; g.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0); drawSummary(g, data, t, W, H); };
+  /** what the card shows now (also used for the card at the end of a reel) */
+  const card = () => { const r = getRide(); return r ? summaryData(r, L, getTz(), { full, items, title: getTitle() }) : null; };
+  const draw = t => { if (!data) return; const [W, H] = SIZES[shape]; g.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0); drawSummary(g, data, t, W, H); };
   const loop = now => {
-    if (!seen || !data) return;
-    if (!busy) draw(still ? CARD_LEN : ((now - t0) / 1000) % CARD_VIDEO_LEN); // rests while a video is being made
-    if (!still) requestAnimationFrame(loop);
+    if (!on || !data) { running = false; return; }
+    const t = (now - t0) / 1000;
+    draw(Math.min(t, CARD_LEN));
+    if (t < CARD_LEN) requestAnimationFrame(loop); else running = false; // then the finished card stays
   };
-  const play = () => { t0 = performance.now(); requestAnimationFrame(loop); };
-  new IntersectionObserver(e => { const was = seen; seen = e[e.length - 1].isIntersecting; if (seen && !was) play(); }).observe(cv);
+  function play() { t0 = performance.now(); if (!running) { running = true; requestAnimationFrame(loop); } }
 
   function setShape(s) {
     shape = s;
-    const [W, H] = SIZES[s]; cv.width = W / 3; cv.height = H / 3; cv.classList.toggle('wide', W > H);
-    document.querySelectorAll('[data-sum]').forEach(b => { b.classList.toggle('on', b.dataset.sum === s); b.setAttribute('aria-pressed', b.dataset.sum === s); });
-    t0 = performance.now();
-    if (data) draw(still ? CARD_LEN : 0);
+    const [W, H] = SIZES[s]; cv.width = W / 2; cv.height = H / 2;
+    $$('[data-sum]').forEach(b => { b.classList.toggle('on', b.dataset.sum === s); b.setAttribute('aria-pressed', b.dataset.sum === s); });
+    if (!running) draw(CARD_LEN);
+  }
+  function list() {
+    const r = getRide();
+    if (!r) return;
+    const stats = data.stats.map(x => x.key);
+    $('#storyItems').innerHTML = STORY_ITEMS.filter(x => x[4](r)).map(([k, en, tr, pro]) => {
+      const name = L(en, tr);
+      if (pro && !full) return `<button type="button" class="sw locked" data-pro><span>${name}</span><b class="pro">PRO</b></button>`;
+      const checked = items[k] ?? (k !== 'power' || stats.includes('power'));
+      return `<label class="sw"><span>${name}</span><input type="checkbox" role="switch" data-item="${k}"${checked ? ' checked' : ''}></label>`;
+    }).join('');
+    $$('#storyItems [data-item]').forEach(c => (c.onchange = () => { items[c.dataset.item] = c.checked; data = card(); draw(CARD_LEN); changed(); }));
   }
   function clearResult() { out.hidden = true; goHome.hide(); $('#sumVideo').removeAttribute('src'); if (url) URL.revokeObjectURL(url); url = null; }
 
   async function make() {
-    if (busy || !data) return;
+    if (!dlg.open) dlg.showModal();
+    if (busy || !getRide()) return;
     const exact = canEncode();
-    if (!exact && !window.MediaRecorder) return oops('This browser cannot make videos. Use Chrome or Edge on a computer.', 'Bu tarayıcı video yapamıyor. Bilgisayarda Chrome veya Edge kullanın.', 'RM-611');
+    if (!exact && !window.MediaRecorder) { dlg.close(); return oops('This browser cannot make videos. Use Chrome or Edge on a computer.', 'Bu tarayıcı video yapamıyor. Bilgisayarda Chrome veya Edge kullanın.', 'RM-611'); }
     const ac = busy = new AbortController(), [W, H] = SIZES[shape], bar = prog.querySelector('.bar'), lbl = prog.querySelector('.lbl');
-    const name = `${new Date((getRide().t0 + getTz() * 3600) * 1000).toISOString().slice(0, 10)}_ride_summary_${shape === 'landscape' ? '16x9' : 'reel'}`;
-    data = summaryData(getRide(), L, getTz(), { full }); // the time zone may have changed since the file was added
-    clearResult(); btn.disabled = true; prog.hidden = false; bar.style.width = '0';
+    const name = `${items.date === false ? '' : `${new Date((getRide().t0 + getTz() * 3600) * 1000).toISOString().slice(0, 10)}_`}activity_story_${shape === 'landscape' ? '16x9' : 'reel'}`;
+    data = card(); // the time zone may have changed since the file was added
+    clearResult(); again.hidden = true; prog.hidden = false; bar.style.width = '0'; dlg.dataset.busy = '1';
     try {
       const job = { clips: [], segments: [], tracks: new Map(), layout: { W, H }, card: data, cardLen: CARD_VIDEO_LEN, camVol: 0, signal: ac.signal,
         onProgress: p => { bar.style.width = `${p * 100}%`; lbl.textContent = `${L('Making the video', 'Video hazırlanıyor')}… ${Math.round(p * 100)}%`; } };
@@ -54,26 +72,32 @@ export function initSummaryVideo({ getRide, getTz, full, L, toast, oops, onDone 
       out.hidden = false; goHome.show();
       window.gtag?.('event', 'video_made', { mode: 'summary', shape, seconds: CARD_VIDEO_LEN }); // anonymous usage count, no personal data
       onDone?.();
-      toast(L('Your ride summary is ready.', 'Sürüş özetiniz hazır.'));
     } catch (e) {
-      if (e.name === 'AbortError') toast(L('Cancelled.', 'İptal edildi.'));
-      else oops('The summary video could not be made. Please try again.', 'Özet videosu oluşturulamadı. Lütfen tekrar deneyin.', 'RM-612', e);
-    } finally { busy = null; prog.hidden = true; btn.disabled = false; if (seen) play(); }
+      if (e.name === 'AbortError') { toast(L('Cancelled.', 'İptal edildi.')); dlg.close(); }
+      else { oops('The story could not be made. Please try again.', 'Hikâye oluşturulamadı. Lütfen tekrar deneyin.', 'RM-612', e); again.hidden = false; }
+    } finally { busy = null; delete dlg.dataset.busy; prog.hidden = true; }
   }
 
-  btn.onclick = make;
   $('#sumCancel').onclick = () => busy?.abort();
-  document.querySelectorAll('[data-sum]').forEach(b => (b.onclick = () => setShape(b.dataset.sum)));
+  $('#sumPlay').onclick = play; again.onclick = make;
+  $('#storyTitle').oninput = e => { setTitle(e.target.value); data = card(); draw(CARD_LEN); };
+  $('#storyTitle').onchange = () => changed();
+  $$('[data-sum]').forEach(b => (b.onclick = () => setShape(b.dataset.sum)));
   setShape(shape);
 
-  return async function refresh() {
-    const ride = getRide();
-    card.hidden = !ride;
-    if (!ride) return;
-    await loadFonts();
-    const first = !data;
-    data = summaryData(ride, L, getTz(), { full });
-    if (!busy) clearResult();
-    if (first || seen) play();
+  return {
+    card, make,
+    show(v) { const was = on; on = v; if (on && !was) { $('#storyTitle').value = getTitle() ?? ''; data = card(); list(); setShape(shape); still ? draw(CARD_LEN) : play(); } },
+    /** call when the file, the time zone or the language changed */
+    async refresh() {
+      const r = getRide();
+      data = card();
+      if (!r) return;
+      $('#storyFile').textContent = r.fileName || '';
+      $('#storyTitle').value = getTitle() ?? '';
+      list();
+      await loadFonts();
+      if (on && !running) draw(CARD_LEN);
+    },
   };
 }

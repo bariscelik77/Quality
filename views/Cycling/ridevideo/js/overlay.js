@@ -18,7 +18,7 @@ export async function loadFonts() {
 }
 
 /** turn the camera picture by 0, 90, 180 or 270 degrees clockwise (set by the Pro page; the free page keeps 0) */
-export const camera = { rot: 0 };
+export const camera = { rot: 0, pan: 0.5 }; // pan: which part of a wide picture fills the 9:16 frame (0 = left edge, 1 = right edge)
 let rotCanvas = null;
 function rotated(v) {
   const w = v.videoWidth || v.width, h = v.videoHeight || v.height, side = camera.rot % 180 !== 0;
@@ -103,12 +103,12 @@ export function drawCamera(g, v, L, crop) {
   if (camera.rot) v = rotated(v);
   const [cx, cy, cw, ch] = crop, { W, H } = L;
   if (L.kind === 'landscape') {
-    // a turned picture fills the 16:9 frame without stretching (cut top and bottom)
-    if (camera.rot && ch * W > cw * H) { const h2 = (cw * H) / W; g.drawImage(v, cx, cy + (ch - h2) / 2, cw, h2, 0, 0, W, H); return; }
+    // a turned picture fills the 16:9 frame without stretching (cut top and bottom); so does a picture taller than 16:9
+    if (ch * W > cw * H * 1.01) { const h2 = (cw * H) / W; g.drawImage(v, cx, cy + (ch - h2) / 2, cw, h2, 0, 0, W, H); return; }
     g.drawImage(v, cx, cy, cw, ch, 0, 0, W, H); return;
   }
   if (L.kind === 'vertical-crop') {
-    const w = (ch * W) / H, x = cx + (cw - w) / 2;
+    const w = (ch * W) / H, x = cx + (cw - w) * (cw > w ? camera.pan : 0.5);
     g.drawImage(v, x, cy, w, ch, 0, 0, W, H); return;
   }
   // vertical-fit: soft blurred cover background (drawn tiny, then scaled up) + the whole picture in the middle

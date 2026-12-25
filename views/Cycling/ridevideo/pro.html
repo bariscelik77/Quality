@@ -23,8 +23,9 @@
 <link rel="stylesheet" href="css/looks.css">
 <link rel="stylesheet" href="css/pro-theme.css">
 <link rel="stylesheet" href="css/brand-top.css">
+<link rel="stylesheet" href="css/studio.css">
 </head>
-<body class="gated">
+<body class="gated" data-view="start">
 <div class="gate" id="gate">
   <div class="gate-box">
     <div class="pro-head"><img src="img/mark.svg" alt="" width="34" height="34"> <b class="pro big">PRO</b></div>
@@ -35,150 +36,159 @@
     <p class="fine"><a href="./" data-i18n="gFree">Open the free version</a></p>
   </div>
 </div>
-<header class="site-top brand-top">
+<header class="site-top brand-top app-top">
   <div class="wrap">
-    <img class="maker" src="img/film/borevo-icon.webp" width="32" height="32" alt="Borevo Labs" title="Borevo Labs">
+    <img class="maker only-start" src="img/film/borevo-icon.webp" width="32" height="32" alt="Borevo Labs" title="Borevo Labs">
     <a class="lockup" href="home.html" lang="en"><img src="img/mark.svg" alt="" width="32" height="32"><span>Reel<em>metry</em></span> <b class="pro">PRO</b></a>
+    <details class="proj" id="proj" hidden>
+      <summary><span id="projName"></span></summary>
+      <div class="pop">
+        <button type="button" data-go="reel" data-i18n="goReel">Video reel</button>
+        <button type="button" data-go="story" data-i18n="goStory">Activity story</button>
+        <hr>
+        <button type="button" id="resetBtn" data-i18n="reset">Start again with other files</button>
+      </div>
+    </details>
     <nav class="menu">
-      <a href="home.html#how" data-i18n="navA">How it works</a>
-      <a href="quick-start.html" data-i18n="navC">Help</a>
-      <a href="index.html" data-i18n="navD">Web editor</a>
-      <button class="link" type="button" id="gOut" hidden data-i18n="gOut">Sign out</button>
+      <a class="only-start" href="home.html#how" data-i18n="navA">How it works</a>
+      <a class="only-start" href="index.html" data-i18n="navD">Web editor</a>
+      <button type="button" class="help" data-help data-i18n="navC">Help</button>
+      <button class="help" type="button" id="gOut" hidden data-i18n="gOut">Sign out</button>
     </nav>
+    <button class="btn btn-ride" id="exportBtn" type="button" hidden>Export video</button>
   </div>
 </header>
 
 <div class="notice" id="deviceNote" hidden data-i18n="note">Rendering needs a laptop or desktop with <b>Chrome</b> or <b>Edge</b>. On this device you can look around, but not make videos.</div>
 
 <main class="studio">
-  <section class="stage">
-    <div class="drop" id="drop">
-      <div class="drop-inner">
-        <div class="brand-lockup" lang="en"><img src="img/mark.svg" alt="" width="44" height="44"><span>Reel<em>metry</em></span> <b class="pro big">PRO</b></div>
-        <h1 data-i18n="h1">Put your activity data <em>on the video</em></h1>
-        <p data-i18n="lede">Add your action-camera clips and the activity file from your watch or sports app. The app syncs them, draws heart rate, speed or pace, elevation and the route on top, and makes a highlight reel or the full video. Cycling, running, walking, skiing.</p>
-        <div class="btns">
-          <button class="btn btn-ride" id="dropVid" type="button" data-i18n="pickV">Choose videos</button>
-          <button class="btn btn-line" id="dropGpx" type="button" data-i18n="pickG">Choose activity file</button>
-        </div>
-        <p class="fine" data-i18n="drop">Or drop the files here. Everything stays on this device; nothing is uploaded.</p>
-        <ul class="tips">
-          <li data-i18n="t1">Activity file: <b>GPX, TCX or FIT</b> exported from Garmin Connect, Strava, Wahoo, Coros, Suunto, Polar or your watch app</li>
-          <li data-i18n="t2">Any camera or phone: the app finds when each clip was recorded from the video file itself, so no date stamp on the picture is needed</li>
-          <li data-i18n="t3">Several clips from one activity are fine; select them all</li>
-          <li data-i18n="t4">No activity file? Add just the videos: the app still makes a reel, without the numbers</li>
-          <li data-i18n="t5">No video? Add just the activity file: make a 6 second animated summary video of your ride</li>
-        </ul>
-      </div>
-    </div>
+  <!-- 1. First screen: what would you like to make? -->
+  <section class="start" id="drop">
+    <h1 data-i18n="h1">What would you like to make?</h1>
+    <p class="lead" data-i18n="lede">Choose a starting point or drop your files here.</p>
+    <ul class="tiles">
+      <li>
+        <div class="art" style="background-image:url(img/home/wide.webp)"></div>
+        <h2 data-i18n="goReel">Video reel</h2>
+        <p data-i18n="o1p">Your videos, with or without your ride data on them.</p>
+        <button class="btn btn-ride" id="dropAll" type="button" data-i18n="o1b">Choose videos</button>
+      </li>
+      <li>
+        <div class="art story"><svg viewBox="0 0 120 80" aria-hidden="true"><path d="M12 50 24 45 30 36 40 34 47 24 58 26 68 14 82 19 88 30 104 36 100 48 84 52 76 64 62 68 50 58 36 62 26 54Z"/><circle cx="12" cy="50" r="3.4"/></svg><div><small data-i18n="artA">YOUR RIDE</small><b>29.3 km</b><span data-i18n="artB">1 h 53 min</span></div></div>
+        <h2 data-i18n="goStory">Activity story</h2>
+        <p data-i18n="o2p">No video needed: your route and numbers, moving for 6 seconds.</p>
+        <button class="btn" id="dropGpx" type="button" data-i18n="pickG">Choose activity file</button>
+      </li>
+    </ul>
+    <p class="kinds"><span data-i18n="kinds">Activity files: GPX, FIT or TCX. You can pick them together with your videos.</span></p>
+    
+    <p class="fine" data-i18n="drop">Everything stays on this device; nothing is uploaded.</p>
+  </section>
 
-    <div class="viewer" id="viewer" hidden>
-      <div class="canvas-wrap"><canvas id="preview" width="1280" height="720"></canvas></div>
-      <div class="transport">
-        <button class="icon" id="playBtn" type="button" aria-label="Play">▶</button>
-        <span class="time" id="timeLbl">0:00 / 0:00</span>
-        <input type="range" id="scrub" min="0" max="1000" value="0" step="1" aria-label="Seek">
-      </div>
-      <div class="row wrap-row">
-        <div class="seg" role="group" aria-label="Shape">
-          <button type="button" data-kind="landscape">YouTube 16:9</button>
-          <button type="button" data-kind="vertical-fit" data-i18n="kFit">Reel 9:16 · full picture</button>
-          <button type="button" data-kind="vertical-crop" data-i18n="kCrop">Reel 9:16 · fill</button>
-        </div>
+  <!-- 2. Video reel: the preview on the left, four tools on the right -->
+  <section class="stage">
+    <div class="viewer" id="viewer">
+      <div class="topline">
+        <div class="status" id="status" role="status"></div>
         <button class="btn small" id="rotBtn" type="button" title="Rotate the video 90° clockwise"><span aria-hidden="true">⟳</span> <span data-i18n="rot">Rotate</span> <b id="rotLbl"></b></button>
-        <select id="clipSel" aria-label="Clip" hidden></select>
+        <div class="seg" role="group" aria-label="Video format">
+          <button type="button" data-fmt="wide">16:9</button>
+          <button type="button" data-fmt="tall">9:16</button>
+        </div>
+        <button class="full" id="fullBtn" type="button" aria-label="Full screen" data-i18n-attr="aria-label:full;title:full" title="Full screen"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4"/></svg></button>
       </div>
-      <div class="now" id="nowLbl"></div>
+      <div class="canvas-wrap">
+        <canvas id="preview" width="1280" height="720"></canvas>
+        <div class="framing" id="framing" hidden>
+          <b data-i18n="frT">Portrait framing</b>
+          <div class="seg" role="group" aria-label="Portrait framing">
+            <button type="button" data-kind="vertical-fit" data-i18n="frFit">Fit</button>
+            <button type="button" data-kind="vertical-crop" data-i18n="frFill">Fill</button>
+          </div>
+          <label id="panRow"><span data-i18n="frDrag">Drag the picture to move it</span> <input type="range" id="panIn" min="0" max="1" step="0.01" value="0.5"></label>
+        </div>
+      </div>
+      <div class="now" id="nowLbl" hidden></div>
+      <div class="transport">
+        <button class="play" id="playBtn" type="button" aria-label="Play"><svg viewBox="0 0 20 20" aria-hidden="true"><path class="a" d="M5 3.2v13.6L16.5 10z"/><path class="b" d="M4.5 3h4v14h-4zM11.5 3h4v14h-4z"/></svg></button>
+        <span class="time" id="timeLbl">0:00 / 0:00</span>
+        <span class="cuts" id="cutInfo"></span>
+      </div>
+      <div class="strip" id="strip" role="slider" tabindex="0" aria-label="Place in the reel" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0" data-i18n-attr="aria-label:stripL"></div>
+      <div class="src-bar" id="srcBar" hidden>
+        <input type="range" id="scrub" min="0" max="1000" value="0" step="1" aria-label="Seek">
+        <span class="nm"><span data-i18n="srcT">Original clip:</span> <b id="srcName"></b></span>
+        <button class="btn small btn-ride" id="addHere" type="button" data-i18n="addHere">Add this moment</button>
+        <button class="btn small" id="srcBack" type="button" data-i18n="srcBack">Back to the reel</button>
+      </div>
     </div>
   </section>
 
   <aside class="panel">
-    <!-- One step at a time, so everything fits on one screen (js/tabs.js) -->
-    <nav class="tabs" aria-label="Steps">
-      <button type="button" data-tab="files" class="on" data-i18n="tFiles">Files</button>
-      <button type="button" data-tab="sync" data-i18n="tSync">Sync</button>
-      <button type="button" data-tab="clips" data-i18n="tClips">Clips</button>
-      <button type="button" data-tab="look" data-i18n="tLook">Look</button>
-      <button type="button" data-tab="sound" data-i18n="tSound">Sound</button>
-      <button type="button" data-tab="summary" data-i18n="tSum">Ride summary</button>
-      <button type="button" data-tab="done" hidden data-i18n="tDone">Your video</button>
-      <button type="button" data-tab="info" data-i18n="tInfo">About</button>
+    <nav class="tabs" aria-label="Tools">
+      <button type="button" data-tab="files" data-i18n="tFiles">Files</button>
+      <button type="button" data-tab="moments" data-i18n="tMoments">Moments</button>
+      <button type="button" data-tab="overlays" data-i18n="tOver">Overlays</button>
+      <button type="button" data-tab="audio" data-i18n="tAudio">Audio</button>
     </nav>
     <div class="tab-body">
-    <section class="tab cols" id="tab-files">
-      <div class="card">
-      <h3><span data-i18n="s1">Files</span></h3>
+    <section class="tab" id="tab-files">
+      <h2 data-i18n="s1">Files and timing</h2>
+      <p class="sub" id="rideLine"></p>
+      
+      <ul class="files" id="fileList"></ul>
       <div class="row">
-        <button class="btn small" id="vidBtn" type="button" data-i18n="pickV">Choose videos</button>
+        <button class="btn small" id="vidBtn" type="button" data-i18n="addV">+ Add videos</button>
         <button class="btn small" id="gpxBtn" type="button" data-i18n="pickG">Choose activity file</button>
       </div>
-      <input type="file" id="vidIn" accept="video/*" multiple hidden>
-      <input type="file" id="gpxIn" accept=".gpx,.tcx,.fit,application/gpx+xml,application/xml,text/xml" hidden>
-      <ul class="files" id="fileList"></ul>
       <div class="progress" id="syncProg" hidden><div class="bar"></div><span class="lbl"></span></div>
-      <div class="stats" id="stats" hidden></div>
-      <label class="full" id="sportRow" hidden><span data-i18n="sport">Sport (sets which numbers are shown)</span>
-        <select id="sportSel" style="display:block;width:100%;margin-top:4px"></select></label>
-    </div>
-      <div>
-      <div class="card" id="fmtCard">
-      <h3 data-i18n="fmtT">Video format</h3>
-      <div class="fmt" role="group" aria-label="Video format">
-        <button type="button" data-kind="landscape"><i class="shape wide"></i><b>YouTube</b><span data-i18n="fmtW">16:9, wide</span></button>
-        <button type="button" data-kind="vertical-fit"><i class="shape fit"></i><b>Reel 9:16</b><span data-i18n="fmtF">Full picture</span></button>
-        <button type="button" data-kind="vertical-crop"><i class="shape fill"></i><b>Reel 9:16</b><span data-i18n="fmtC">Fill the screen</span></button>
+      <div id="adjust" hidden>
+        <h3 id="adjName"></h3>
+        <dl class="kv">
+          <dt><label for="adjTime" data-i18n="adjCam">Camera time (start)</label></dt><dd><input type="text" id="adjTime" placeholder="2026-01-31 08:00:00"></dd>
+          <dt data-i18n="adjWin">Activity window</dt><dd id="adjWin"></dd>
+        </dl>
+        <label class="full"><span data-i18n="fine">Move all clips until the numbers match the picture</span> <b id="offLbl">+0.0 s</b>
+          <input type="range" id="offIn" min="-30" max="30" step="0.5" value="0"></label>
+        <div class="row two">
+          <label><span data-i18n="shiftMin">Move by minutes</span> <input type="number" id="offMin" step="1" value="0"></label>
+          <label><span data-i18n="tz">Camera time zone (UTC)</span> <input type="number" id="tzIn" step="0.5" min="-12" max="14"></label>
+        </div>
+        <div class="row" id="stampRow" hidden><button class="btn small" id="stampBtn" type="button" title="For cameras that print the date and time in the corner" data-i18n-attr="title:stampNote" data-i18n="stampBtn">Read the date printed on the video</button></div>
+        <div class="row">
+          <button class="btn small btn-ride" id="adjDone" type="button" data-i18n="adjDone">Done</button>
+          <button class="btn small" id="adjKeep" type="button" hidden></button>
+        </div>
       </div>
-      <p class="fine" data-i18n="fmtHow">Full picture keeps the whole view and blurs the space above and below. Fill cuts the sides so the video covers the whole phone screen. You can change this until you make the video.</p>
-      <label><span data-i18n="stamp">Date printed on the video</span>
+      <div id="fileInfo">
+        <label class="full" id="sportRow" hidden><span data-i18n="sport">Sport (sets which numbers are shown)</span> <select id="sportSel"></select></label>
+        <label class="full"><span data-i18n="stamp">Date printed on the video</span>
           <select id="stampSel">
             <option value="off" data-i18n="stO">None, or leave it</option>
             <option value="zoom" data-i18n="stZ">Zoom to hide it</option>
           </select></label>
-    </div>
-      <div class="card" id="titleCard" hidden>
-          <label class="full"><span data-i18n="title">Title</span> <input type="text" id="titleIn"></label>
-          <div class="checks">
-            <label class="chk"><input type="checkbox" id="showTitle" checked> <span data-i18n="showT">Title card at the start</span></label>
-            <label class="chk" id="sumEndRow"><input type="checkbox" id="sumEnd" checked> <span data-i18n="sumEnd">End with ride summary (a 4 second animated card)</span></label>
-          </div>
+        <button class="link" type="button" id="toStory" data-go="story" data-i18n="toStory">Make an Activity story from this ride</button>
+      </div>
+    </section>
+    <section class="tab" id="tab-moments" hidden>
+      <h2 data-i18n="momT">Your highlights</h2>
+      <p class="sub" id="momSub"></p>
+        <div class="seg wide" role="group" aria-label="Kind of video">
+          <button type="button" data-mode="highlights" data-i18n="mH">Highlights</button>
+          <button type="button" data-mode="auto" data-i18n="mA">Auto edit</button>
+          <button type="button" data-mode="full" data-i18n="mF">Full video</button>
         </div>
-      </div>
-    </section>
-    <section class="tab" id="tab-sync" hidden>
-      <div class="card" id="syncCard">
-      <h3><span data-i18n="s2">Sync</span></h3>
-      <table class="clips" id="clipTable"></table>
-      <div class="row">
-        <label><span data-i18n="tz">Camera time zone (UTC ±h)</span> <input type="number" id="tzIn" step="0.5" min="-12" max="14" style="width:80px"></label>
-      </div>
-      <p class="fine" data-i18n="syncHow">Start times come from each video file. If a clip is off, type its start time, or shift everything below until the numbers match the picture.</p>
-      <details class="sync-more">
-      <summary data-i18n="syncMore">Numbers don't match the picture? Adjust the sync</summary>
-      <div class="row">
-        <label><span data-i18n="shiftMin">Shift (minutes)</span> <input type="number" id="offMin" step="1" value="0" style="width:80px"></label>
-        <b id="offLbl">+0.0 s</b>
-      </div>
-      <label class="full"><span data-i18n="fine">Fine-tune (seconds): move until the numbers match the picture</span>
-        <input type="range" id="offIn" min="-30" max="30" step="0.5" value="0"></label>
-      <div class="row" id="stampRow" hidden>
-        <button class="btn small" id="stampBtn" type="button" data-i18n="stampBtn">Read the date printed on the video</button>
-        <span class="fine" data-i18n="stampNote">For cameras that print the date and time in the corner</span>
-      </div>
-      </details>
-    </div>
-    </section>
-    <section class="tab" id="tab-clips" hidden>
-      <div class="card">
-        <div class="seg wide" role="group">
-        <button type="button" data-mode="highlights" data-i18n="mH">Highlights</button>
-        <button type="button" data-mode="auto" data-i18n="mA">Auto edit</button>
-        <button type="button" data-mode="full" data-i18n="mF">Full video</button>
-      </div>
-        <p class="fine nodata" id="noDataNote" hidden data-i18n="noData">No activity file, so the video shows no numbers. Add a GPX, TCX or FIT file any time to put the data on it.</p>
-        <div id="hlOpts" class="cols">
-          <div>
-        <div id="autoOpts" hidden>
-          <p class="fine" data-i18n="autoHow">The app picks the moments, cuts them short and adds transitions, zoom and shake: a fast, Instagram-style reel. Add music under Sound and the cuts land on its beat.</p>
+        <div id="hlOpts">
+          <div class="line"><b data-i18n="len">Reel length</b> <label><span data-i18n="custom">Custom</span> <input type="number" id="hlLen" min="5" max="600" step="1" value="60"> <span data-i18n="sec">s</span></label></div>
+          <div class="seg wide" role="group" aria-label="Reel length">
+            <button type="button" data-len="15">15 s</button><button type="button" data-len="30">30 s</button><button type="button" data-len="60">60 s</button><button type="button" data-len="90">90 s</button>
+          </div>
+          <p class="fine" id="hlMax"></p>
+          <div class="line" id="eachRow"><label for="hlClip" data-i18n="each">Length of each moment</label>
+            <span><select id="hlClip"><option>0.5</option><option>0.75</option><option>1</option><option>1.5</option><option>2</option><option>3</option><option>4</option><option selected>5</option><option>6</option><option>8</option><option>10</option></select> <span data-i18n="sec">s</span></span></div>
+          <details id="autoOpts" class="fold" hidden>
+            <summary data-i18n="autoT">Auto edit settings</summary>
+        <p class="fine" data-i18n="autoHow">The app picks the moments, cuts them short and adds transitions, zoom and shake: a fast, Instagram-style reel. Add music under Audio and the cuts land on its beat.</p>
           <div class="row">
             <label><span data-i18n="pace">Clip lengths</span>
               <select id="paceSel">
@@ -207,28 +217,12 @@
             <label class="chk"><input type="checkbox" id="keepOrder" checked> <span data-i18n="ord">Keep time order</span></label>
             <label class="chk"><input type="checkbox" id="showLabels"> <span data-i18n="labs">Moment labels (e.g. “Top speed”)</span></label>
           </div>
-          <div class="row">
-            <button class="btn small" id="reroll" type="button" data-i18n="reroll">Shuffle the edit</button>
-            <span class="fine" id="beatInfo"></span>
-          </div>
-        </div>
-        <div class="row">
-          <label><span data-i18n="len">Length</span>
-            <input type="number" id="hlLen" min="5" max="600" step="1" value="60" style="width:80px"> s</label>
-          <label id="eachRow"><span data-i18n="each">Each clip</span>
-            <select id="hlClip"><option>0.5</option><option>0.75</option><option>1</option><option>1.5</option><option>2</option><option>3</option><option>4</option><option selected>5</option><option>6</option><option>8</option><option>10</option></select> s</label>
-        </div>
-        <p class="fine" id="hlMax"></p>
-          </div>
-          <div>
-        <p class="fine" data-i18n="hlHow">Every video gets a fair share of the reel. Clips are picked by speed, heart rate and climbs, plus movement, camera turns and zooms in the picture; dark parts are left out.</p>
-        <div class="progress" id="scanProg" hidden><div class="bar"></div><span class="lbl"></span></div>
-        <ol class="hl" id="hlList"></ol>
-        <div class="row hl-tools">
-          <button class="link" type="button" id="addMoment" data-i18n="addM">+ add the moment at the playhead</button>
-          <span class="fine" data-i18n="hlTip">Click a clip to see it. ✕ drops it, ↻ swaps it for another moment.</span>
-        </div>
-          </div>
+            <p class="fine" id="beatInfo"></p>
+          </details>
+          <div class="line"><b data-i18n="selT">Selected moments</b> <button class="link" id="reroll" type="button" data-i18n="reroll">Shuffle</button><button class="link" id="repick" type="button" hidden data-i18n="repick">Pick again for me</button></div>
+          <div class="progress" id="scanProg" hidden><div class="bar"></div><span class="lbl"></span></div>
+          <ol class="hl" id="hlList"></ol>
+          <button class="btn add" type="button" id="addMoment" data-i18n="addM">+ Add a moment</button>
         </div>
         <div id="fullOpts" hidden>
         <div class="row">
@@ -238,98 +232,137 @@
           <button class="link" type="button" id="trimBNow" data-i18n="ph">use playhead</button>
         </div>
         <p class="fine" data-i18n="fullNote">Full rides take a while; the progress bar shows the time left. You choose where to save the file first.</p>
-      </div>
-      </div>
+        </div>
     </section>
-    <section class="tab" id="tab-look" hidden>
-      <div class="card">
-        <div class="row"><div class="checks" id="dataChkRow">
-        <label class="chk"><input type="checkbox" id="showData" checked> <span data-i18n="showD">Show the activity data on the video</span></label>
+    <section class="tab" id="tab-overlays" hidden>
+      <h2 data-i18n="tOver">Overlays</h2>
+      <p class="fine nodata" id="noDataNote" hidden data-i18n="noData">No activity file, so the video shows no numbers. Add a GPX, TCX or FIT file any time to put the data on it.</p>
+      <label class="sw" id="dataChkRow"><span data-i18n="showD">Show the activity data on the video</span><input type="checkbox" role="switch" id="showData" checked></label>
+      <div class="seg wide" id="ovSeg" role="group" aria-label="Overlay settings">
+        <button type="button" data-ov="look" class="on" data-i18n="ovLook">Look</button>
+        <button type="button" data-ov="stats" data-i18n="ovNums">Stats</button>
+        <button type="button" data-ov="map" data-i18n="ovMore">Map and size</button>
+        <button type="button" data-ov="title" data-i18n="ovEnds">Title and end</button>
       </div>
-        <label><span data-i18n="maxhr">Max heart rate</span> <input type="number" id="maxHr" min="120" max="230" style="width:80px"></label></div>
-        <div id="ovStyle" class="cols">
-          <div>
-        <span class="lbl-inline" data-i18n="ovLook">Look</span>
+      <div id="ovStyle">
+        <div data-ovp="look">
         <div class="looks" id="lookGrid" role="group" aria-label="Look"></div>
         <p class="fine" id="lookHelp"></p>
         <div class="row" id="placeRow"><span class="lbl-inline" data-i18n="ovPos">Position</span> <div class="seg" id="placeSeg" role="group"></div></div>
-        <div id="kgRow" hidden>
-        <label><span data-i18n="kg">Rider + bike weight (kg)</span> <input type="number" id="totalKg" min="40" max="160" step="1" value="85" style="width:80px"></label>
-        <p class="fine" data-i18n="kgNote">No power meter in this file, so power is estimated from speed, slope and weight, and marked “est.”.</p>
-      </div>
-          </div>
-          <div>
-        <span class="lbl-inline" data-i18n="ovNums">Numbers</span>
-        <p class="fine" id="numsHelp"></p>
-        <div class="nums" id="numList"></div>
-        <div class="checks">
-          <label class="chk"><input type="checkbox" id="ovMap"> <span data-i18n="ovMapT">Route map</span></label>
-          <select id="ovMapLook" aria-label="Map style"></select>
-          <label class="chk" id="ovProfRow"><input type="checkbox" id="ovProf"> <span data-i18n="ovProfT">Climb profile</span></label>
-          <label class="chk" id="ovGraphRow"><input type="checkbox" id="ovGraph"> <span data-i18n="ovGraphT">Live graph (last 2 min)</span></label>
         </div>
-        <button class="link" type="button" id="ovStyleReset" data-i18n="ovStyleReset">Reset the overlay style</button>
-        <div id="ovPlace">
-        <label class="full"><span data-i18n="ovSize">Size</span> <input type="range" id="ovSize" min="0.5" max="1.3" step="0.05" value="1"></label>
-        <div class="row">
-          <span class="fine" data-i18n="ovDrag">Drag the numbers on the preview to move them (the mouse wheel also resizes).</span>
-          <button class="link" type="button" id="ovReset" data-i18n="ovReset">reset</button>
-        </div>
-      </div>
+        <div data-ovp="stats" hidden>
+          <p class="fine" id="numsHelp"></p>
+          <div class="nums" id="numList"></div>
+          <div class="line"><label for="maxHr" data-i18n="maxhr">Your max heart rate</label> <input type="number" id="maxHr" min="120" max="230"></div>
+          <div id="kgRow" hidden>
+            <div class="line"><label for="totalKg" data-i18n="kg">Rider + bike weight (kg)</label> <input type="number" id="totalKg" min="40" max="160" step="1" value="85"></div>
+            <p class="fine" data-i18n="kgNote">No power meter in this file, so power is estimated from speed, slope and weight, and marked “est.”.</p>
           </div>
         </div>
+        <div data-ovp="map" hidden>
+          <label class="sw"><span data-i18n="ovMapT">Route map</span><select id="ovMapLook" aria-label="Map style"></select><input type="checkbox" role="switch" id="ovMap"></label>
+          <label class="sw" id="ovProfRow"><span data-i18n="ovProfT">Climb profile</span><input type="checkbox" role="switch" id="ovProf"></label>
+          <label class="sw" id="ovGraphRow"><span data-i18n="ovGraphT">Live graph (last 2 min)</span><input type="checkbox" role="switch" id="ovGraph"></label>
+          <div id="ovPlace">
+            <label class="full"><span data-i18n="ovSize">Size of the numbers</span> <input type="range" id="ovSize" min="0.5" max="1.3" step="0.05" value="1"></label>
+            <p class="fine"><span data-i18n="ovDrag">Drag the numbers on the preview to move them (the mouse wheel also resizes).</span> <button class="link" type="button" id="ovReset" data-i18n="ovReset">reset</button></p>
+          </div>
+          <button class="link" type="button" id="ovStyleReset" data-i18n="ovStyleReset">Reset the overlay style</button>
+        </div>
       </div>
+        <div data-ovp="title" id="titleCard" hidden>
+          <label class="full"><span data-i18n="title">Title</span> <input type="text" id="titleIn"></label>
+          <label class="sw"><span data-i18n="showT">Title card at the start</span><input type="checkbox" role="switch" id="showTitle" checked></label>
+          <label class="sw" id="sumEndRow"><span data-i18n="sumEnd">End with the Activity story (4 s)</span><input type="checkbox" role="switch" id="sumEnd" checked></label>
+          <button class="link" type="button" data-go="story" data-i18n="pickStory">Choose what the story shows</button>
+        </div>
       <p class="fine" data-i18n="brand">Reelmetry Pro: all features unlocked. The Reelmetry logo stays in the corner.</p>
     </section>
-    <section class="tab" id="tab-sound" hidden>
-      <div class="card cols">
-        <div>
-          <div class="row">
-            <button class="btn small" id="musicBtn" type="button" data-i18n="music">Background music…</button>
-            <span class="fine" id="musicName"></span>
-            <button class="link" id="musicClear" type="button" hidden data-i18n="remove">remove</button>
-          </div>
-          <input type="file" id="musicIn" accept="audio/*" hidden>
-          <label class="full"><span data-i18n="mvol">Music volume</span> <input type="range" id="musicVol" min="0" max="1.2" step="0.05" value="0.7"></label>
-          <label class="full"><span data-i18n="cvol">Camera sound (wind, road)</span> <input type="range" id="camVol" min="0" max="1.2" step="0.05" value="0.4"></label>
-        </div>
-        <details class="originals" open>
-        <summary data-i18n="orT">Reelmetry Originals: 12 ready tracks</summary>
+    <section class="tab" id="tab-audio" hidden>
+      <h2 data-i18n="tAudio">Audio</h2>
+      <div class="track"><span class="nm" id="musicName"></span><button class="link" id="musicClear" type="button" hidden data-i18n="remove">Remove</button></div>
+      <input type="file" id="musicIn" accept="audio/*" hidden>
+      <label class="full vol"><span data-i18n="mvol">Music</span> <b id="musicPct"></b> <input type="range" id="musicVol" min="0" max="1.2" step="0.05" value="0.7"></label>
+      <label class="full vol"><span data-i18n="cvol">Camera sound</span> <b id="camPct"></b> <input type="range" id="camVol" min="0" max="1.2" step="0.05" value="0.4"></label>
+      <div class="line"><b data-i18n="orT">Music library</b> <button class="btn small" id="musicBtn" type="button" data-i18n="music">Use my music</button></div>
+      <div class="originals">
         <div class="seg" id="origMoods" role="group" aria-label="Mood"></div>
         <ul id="origList"></ul>
         <p class="fine" data-i18n="orNote">Composed for Reelmetry. Free to use in your videos.</p>
-      </details>
       </div>
     </section>
-    <section class="tab" id="tab-summary" hidden>
-      <div class="card" id="sumCard" hidden>
-      <h3 data-i18n="svT">Ride summary video</h3>
-      <p class="fine" data-i18n="svHow">No video needed: a 6 second animated card of your ride with the climb profile, all your numbers and badges.</p>
-      <div class="seg" role="group" aria-label="Shape">
-        <button type="button" data-sum="vertical" data-i18n="svV">Vertical 9:16</button>
-        <button type="button" data-sum="landscape" data-i18n="svL">Landscape 16:9</button>
-      </div>
-      <canvas id="sumPreview" width="360" height="640" role="img" aria-label="Ride summary"></canvas>
-      <button class="btn btn-ride big" id="sumBtn" type="button" data-i18n="svBtn">Make the ride summary video</button>
-      <div class="progress" id="sumProg" hidden><div class="bar"></div><span class="lbl"></span><button class="link" id="sumCancel" type="button" data-i18n="cancel">Cancel</button></div>
-      <div id="sumResult" hidden>
-        <video id="sumVideo" controls playsinline></video>
-        <a class="btn btn-ride" id="sumLink" download>Download</a>
-      </div>
-      <a class="btn home-link" id="sumHome" href="pro.html" hidden data-i18n="goHome">Back to home</a>
     </div>
-    </section>
-    <section class="tab cols" id="tab-done" hidden>
-      <div class="card">
-        <div id="result" hidden>
-        <video id="resultVideo" controls playsinline></video>
-        <a class="btn btn-ride" id="downloadLink" download>Download</a>
+  </aside>
+
+  <!-- 3. Activity story: the ride card on its own, no video tools -->
+  <section class="story" id="storyView">
+    <div class="stage">
+      <div class="topline">
+        <div class="status"><svg class="st ok" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.2"/><path d="M6.4 10.3l2.5 2.5 4.8-5.3"/></svg><b class="ok" id="storyFile"></b></div>
+        <div class="seg" role="group" aria-label="Video format">
+          <button type="button" data-sum="landscape">16:9</button>
+          <button type="button" data-sum="vertical">9:16</button>
+        </div>
       </div>
-        <a class="btn home-link" id="homeLink" href="pro.html" hidden data-i18n="goHome">Back to home</a>
-      </div>
-    </section>
-    <section class="tab" id="tab-info" hidden>
-      <details class="card fold" id="privacy">
+      <div class="canvas-wrap"><canvas id="sumPreview" width="540" height="960" role="img" aria-label="Activity story"></canvas></div>
+    </div>
+    <aside class="panel">
+      <h2 data-i18n="goStory">Activity story</h2>
+      <p class="sub" data-i18n="svHow">6 seconds, animated route and numbers</p>
+      <label class="full"><span data-i18n="stTitle">Story title</span> <input type="text" id="storyTitle" maxlength="80"></label>
+      <div class="sw-list" id="storyItems"></div>
+      <button class="btn add" id="sumPlay" type="button" data-i18n="stPlay">Play 6-second preview</button>
+      <p class="more"><button class="link" type="button" id="storyFileBtn" data-i18n="stOther">Another activity file</button> <button class="link" type="button" id="storyVidBtn" data-i18n="stVid">Add videos to make a reel</button></p>
+    </aside>
+  </section>
+
+  <input type="file" id="vidIn" accept="video/*" multiple hidden>
+  <input type="file" id="allIn" accept="video/*,.gpx,.tcx,.fit" multiple hidden>
+  <input type="file" id="gpxIn" accept=".gpx,.tcx,.fit,application/gpx+xml,application/xml,text/xml" hidden>
+  
+</main>
+
+<!-- Export windows -->
+<dialog id="exportDlg" aria-labelledby="exT">
+  <button type="button" class="x" data-close aria-label="Close">✕</button>
+  <h2 id="exT" data-i18n="exT">Export video</h2>
+  <dl class="kv" id="exSum"></dl>
+  <p class="fine nodata" id="exWarn" hidden></p>
+  <button class="btn btn-ride big" id="renderBtn" type="button" data-i18n="render">Make the video</button>
+  <div class="progress" id="renProg" hidden><div class="bar"></div><span class="lbl"></span><button class="link" id="renCancel" type="button" data-i18n="cancel">Cancel</button></div>
+  <p class="fine" data-i18n="rt">It is made on this computer. Keep this tab open until it finishes.</p>
+  <div id="result" hidden>
+    <video id="resultVideo" controls playsinline></video>
+    <a class="btn btn-ride big" id="downloadLink" download>Download</a>
+  </div>
+  <a class="btn home-link" id="homeLink" href="pro.html" hidden data-i18n="goHome">Back to home</a>
+</dialog>
+<dialog id="storyDlg" aria-labelledby="exS">
+  <button type="button" class="x" data-close aria-label="Close">✕</button>
+  <h2 id="exS" data-i18n="goStory">Activity story</h2>
+  <div class="progress" id="sumProg" hidden><div class="bar"></div><span class="lbl"></span><button class="link" id="sumCancel" type="button" data-i18n="cancel">Cancel</button></div>
+  <button class="btn btn-ride big" id="sumAgain" type="button" hidden data-i18n="again">Try again</button>
+  <div id="sumResult" hidden>
+    <video id="sumVideo" controls playsinline></video>
+    <a class="btn btn-ride big" id="sumLink" download>Download</a>
+  </div>
+  <a class="btn home-link" id="sumHome" href="pro.html" hidden data-i18n="goHome">Back to home</a>
+</dialog>
+<!-- Help: files, Pro, sign-up, privacy -->
+<dialog id="infoDlg" aria-labelledby="hlpT">
+  <button type="button" class="x" data-close aria-label="Close">✕</button>
+  <h2 id="hlpT" data-i18n="navC">Help</h2>
+  <ul class="tips">
+    <li data-i18n="t1">Activity file: <b>GPX, TCX or FIT</b> exported from Garmin Connect, Strava, Wahoo, Coros, Suunto, Polar or your watch app</li>
+    <li data-i18n="t2">Any camera or phone: the app finds when each clip was recorded from the video file itself, so no date stamp on the picture is needed</li>
+    <li data-i18n="t3">Several clips from one activity are fine; select them all</li>
+    <li data-i18n="t4">No activity file? Add just the videos: the app still makes a reel, without the numbers</li>
+    <li data-i18n="hlHow">How moments are chosen: every video gets a fair share of the reel. Speed, heart rate and climbs count, plus movement, camera turns and zooms in the picture; dark parts are left out</li>
+    <li data-i18n="t5">Numbers do not match the picture? Press <b>Check timing</b> above the preview and move the slider</li>
+  </ul>
+  
+  
+  <details class="card fold" id="privacy">
       <summary><span data-i18n="pT">Privacy</span></summary>
       <div class="privacy" data-lang="en">
         <p><b>Your videos and activity files never leave your device.</b> Everything is processed in this browser; nothing is uploaded. Your settings are saved only in this browser.</p>
@@ -348,73 +381,47 @@
         <p>Reelmetry, Borevo Labs tarafından yapılır. Web sürümü ücretsizdir.</p>
       </div>
     </details>
-      <p class="fine about"><span data-i18n="about">Private Pro page. The public free version:</span> <a href="./" data-i18n="aboutL">Reelmetry</a> · <a href="#privacy" data-i18n="pT">Privacy</a></p>
-    </section>
-    </div>
-    <div class="make" id="outCard" hidden>
-      <button class="btn btn-ride big" id="renderBtn" type="button" data-i18n="render">Render video</button>
-      <div class="progress" id="renProg" hidden><div class="bar"></div><span class="lbl"></span><button class="link" id="renCancel" type="button" data-i18n="cancel">Cancel</button></div>
-      <p class="fine" data-i18n="rt">Every frame is rendered exactly, so the video never stutters. Keep this tab open until it finishes.</p>
-    </div>
-  </aside>
-</main>
+  <p class="fine about"><span data-i18n="about">Private Pro page. The public free version:</span> <a href="./" data-i18n="aboutL">Reelmetry</a> · <a href="#privacy" data-i18n="pT">Privacy</a></p>
+</dialog>
 
 <div class="toast" id="toast" role="status"></div>
 <div class="updated" data-i18n="updated">Last updated: 25 Dec 2026</div>
-<style>.updated { position: fixed; right: 12px; bottom: 10px; z-index: 40; font: 600 12px/1.2 Inter, system-ui, sans-serif; color: #5b6b66; background: rgba(255,255,255,.88); border: 1px solid rgba(0,0,0,.08); border-radius: 999px; padding: 5px 10px; pointer-events: none; box-shadow: 0 1px 3px rgba(0,0,0,.08); }</style>
-<video id="srcVideo" playsinline preload="auto" hidden></video>
 
 <script>
 window.I18N_TR = {
-  svT: 'Sürüş özeti videosu', svV: 'Dikey 9:16', svL: 'Yatay 16:9', svBtn: 'Sürüş özeti videosunu hazırla',
-  svHow: 'Videoya gerek yok: tırmanış profili, tüm değerleriniz ve rozetlerle 6 saniyelik hareketli sürüş kartı.', t5: 'Video yok mu? Sadece etkinlik dosyasını ekleyin: 6 saniyelik hareketli bir sürüş özeti videosu yapın',
-  sumEnd: 'Sürüş özetiyle bitir (4 saniyelik hareketli kart)', kg: 'Sürücü + bisiklet ağırlığı (kg)', kgNote: 'Bu dosyada güç ölçer yok; güç, hız, eğim ve ağırlıktan tahmin edilir ve “est.” ile gösterilir.',
-  orT: 'Reelmetry Originals: 12 hazır parça', orNote: 'Reelmetry için bestelendi. Videolarınızda ücretsiz kullanabilirsiniz.', hlHow: 'Her video reelden adil bir pay alır. Klipler hız, nabız ve tırmanışa ek olarak görüntüdeki hareket, kamera dönüşleri ve zoom’a göre seçilir; karanlık kısımlar çıkarılır.',
-  __title: 'Reelmetry Pro | Borevo Labs',
-  navA: 'Nasıl çalışır', navC: 'Yardım', navD: 'Web editörü',
-  updated: 'Son güncelleme: 25 Aralık 2026', brand: 'Reelmetry Pro: tüm özellikler açık. Reelmetry logosu köşede kalır.',
-  jT: 'Bize kendinizden bahsedin', jOpt: 'isteğe bağlı',
-  jWhy: 'Reelmetry ücretsizdir. Kendinizle ilgili birkaç kelime, kimlerin kullandığını ve sırada ne yapılması gerektiğini görmeme yardımcı olur. Bu adımı atlayıp her şeyi yine kullanabilirsiniz.',
-  jName: 'Ad', jHandle: 'Strava veya Instagram (isteğe bağlı)', jMail: 'E-posta',
-  jUpd: 'Yeni özellikler hakkında bana e-posta gönderin (yılda en fazla birkaç kez)',
-  jOk: 'Bu bilgilerin <a href="#privacy">gizlilik notunda</a> açıklandığı şekilde saklanmasını kabul ediyorum.',
-  jDel: 'Bunun yerine bilgilerimi sil (kayıt olduğunuz e-postayı girin)', jSend: 'Gönder', pT: 'Gizlilik',
-  note: 'Video oluşturmak için <b>Chrome</b> veya <b>Edge</b> yüklü bir dizüstü ya da masaüstü bilgisayar gerekir. Bu cihazda göz atabilirsiniz ama video yapamazsınız.',
-  h1: 'Etkinlik verilerinizi <em>videoya ekleyin</em>',
-  lede: 'Aksiyon kamerası kayıtlarınızı ve saatinizden ya da spor uygulamanızdan aldığınız etkinlik dosyasını ekleyin. Uygulama ikisini senkronize eder; nabız, hız veya tempo, rakım ve rotayı görüntünün üzerine çizer, öne çıkanlar videosu ya da videonun tamamını hazırlar. Bisiklet, koşu, yürüyüş, kayak.',
-  pickV: 'Videoları seç', pickG: 'Etkinlik dosyası seç', sport: 'Spor (videoda gösterilecek değerleri belirler)',
-  drop: 'Ya da dosyaları buraya bırakın. Her şey bu cihazda kalır; hiçbir şey yüklenmez.',
+  svHow: '6 saniye, hareketli rota ve rakamlar', t5: 'Rakamlar görüntüyle uyuşmuyor mu? Önizlemenin üstündeki <b>Zamanı kontrol et</b> düğmesine basın ve kaydırıcıyı oynatın',
+  sumEnd: 'Etkinlik hikâyesiyle bitir (4 sn)', kg: 'Sürücü + bisiklet ağırlığı (kg)', kgNote: 'Bu dosyada güç ölçer yok; güç, hız, eğim ve ağırlıktan tahmin edilir ve “est.” ile gösterilir.',
+  orT: 'Müzik kitaplığı', orNote: 'Reelmetry için bestelendi. Videolarınızda ücretsiz kullanabilirsiniz.',
+  hlHow: 'Anlar nasıl seçilir: her video reelden adil bir pay alır. Hız, nabız ve tırmanışla birlikte görüntüdeki hareket, kamera dönüşleri ve zoom sayılır; karanlık kısımlar çıkarılır',
+  __title: 'Reelmetry Pro | Borevo Labs', navA: 'Nasıl çalışır', navC: 'Yardım', navD: 'Web editörü', updated: 'Son güncelleme: 25 Aralık 2026',
+  brand: 'Reelmetry Pro: tüm özellikler açık. Reelmetry logosu köşede kalır.', pT: 'Gizlilik',
+  note: 'Video oluşturmak için <b>Chrome</b> veya <b>Edge</b> yüklü bir dizüstü ya da masaüstü bilgisayar gerekir. Bu cihazda göz atabilirsiniz ama video yapamazsınız.', h1: 'Ne yapmak istersiniz?',
+  lede: 'Bir başlangıç noktası seçin ya da dosyalarınızı buraya bırakın.', pickG: 'Etkinlik dosyası seç', sport: 'Spor (videoda gösterilecek değerleri belirler)',
+  drop: 'Her şey bu cihazda kalır; hiçbir şey yüklenmez.',
   t1: 'Etkinlik dosyası: Garmin Connect, Strava, Wahoo, Coros, Suunto, Polar veya saat uygulamanızdan dışa aktarılan <b>GPX, TCX veya FIT</b>',
   t2: 'Her kamera veya telefon olur: uygulama her klibin ne zaman çekildiğini video dosyasının kendisinden bulur, görüntüde tarih damgası gerekmez',
-  t3: 'Bir etkinliğe ait birden fazla klip olabilir; hepsini seçin',
-  tFiles: 'Dosyalar', tSync: 'Senkron', tClips: 'Klipler', tLook: 'Görünüm', tSound: 'Ses', tSum: 'Sürüş özeti', tDone: 'Videonuz', tInfo: 'Hakkında',
-  fmtT: 'Video biçimi', fmtW: '16:9, yatay', fmtF: 'Tam görüntü', fmtC: 'Ekranı doldur',
-  fmtHow: 'Tam görüntü, karenin tamamını korur; üstteki ve alttaki boşluğu bulanık doldurur. Ekranı doldur, yanları keser ve video telefon ekranının tamamını kaplar. Videoyu hazırlayana kadar değiştirebilirsiniz.',
-  kFit: 'Reel 9:16 · tam görüntü', kCrop: 'Reel 9:16 · doldur',
-  s1: 'Dosyalar', s2: 'Senkronizasyon', s3: 'Videoyu oluştur',
-  tz: 'Kamera saat dilimi (UTC ±s)', fine: 'İnce ayar (saniye): rakamlar görüntüyle eşleşene kadar kaydırın',
-  syncHow: 'Başlangıç saatleri her video dosyasından alınır. Bir klip kaymışsa başlangıç saatini yazın ya da rakamlar görüntüyle eşleşene kadar aşağıdan kaydırın.',
-  shiftMin: 'Kaydır (dakika)', stampBtn: 'Videoya basılı tarihi oku', stampNote: 'Köşeye tarih ve saat basan kameralar için',
-  mH: 'Öne çıkanlar', mF: 'Tüm video', len: 'Uzunluk', each: 'Her klip', from: 'Başlangıç', to: 'bitiş', ph: 'oynatma noktası',
-  fullNote: 'Tüm sürüşler biraz zaman alır; ilerleme çubuğu kalan süreyi gösterir. Önce dosyanın nereye kaydedileceğini seçersiniz.',
-  title: 'Başlık', showT: 'Başta başlık kartı', maxhr: 'Maksimum nabız', stamp: 'Videoya basılı tarih',
-  stZ: 'Yakınlaştırıp gizle', stO: 'Yok ya da olduğu gibi bırak', sound: 'Ses', music: 'Arka plan müziği…', remove: 'kaldır',
-  mvol: 'Müzik sesi', cvol: 'Kamera sesi (rüzgâr, yol)', render: 'Videoyu oluştur', cancel: 'İptal', goHome: 'Ana ekrana dön',
-  rt: 'Her kare tam olarak işlenir, video takılmaz. İşlem bitene kadar bu sekmeyi açık tutun.',
-  about: 'Özel Pro sayfası. Herkese açık ücretsiz sürüm:', aboutL: 'Reelmetry',
-  t4: 'Etkinlik dosyanız yok mu? Sadece videoları ekleyin: uygulama yine reel hazırlar, rakamlar olmadan',
+  t3: 'Bir etkinliğe ait birden fazla klip olabilir; hepsini seçin', tFiles: 'Dosyalar', s1: 'Dosyalar ve zaman', tz: 'Kamera saat dilimi (UTC)',
+  fine: 'Rakamlar görüntüyle eşleşene kadar tüm klipleri kaydırın', shiftMin: 'Dakika kaydır', stampBtn: 'Videoya basılı tarihi oku', stampNote: 'Köşeye tarih ve saat basan kameralar için',
+  mH: 'Öne çıkanlar', mF: 'Tüm video', len: 'Reel uzunluğu', each: 'Her anın uzunluğu', from: 'Başlangıç', to: 'bitiş', ph: 'oynatma noktası',
+  fullNote: 'Tüm sürüşler biraz zaman alır; ilerleme çubuğu kalan süreyi gösterir. Önce dosyanın nereye kaydedileceğini seçersiniz.', title: 'Başlık', showT: 'Başta başlık kartı',
+  maxhr: 'Maksimum nabzınız', stamp: 'Videoya basılı tarih', stZ: 'Yakınlaştırıp gizle', stO: 'Yok ya da olduğu gibi bırak', music: 'Kendi müziğim', remove: 'Kaldır', mvol: 'Müzik',
+  cvol: 'Kamera sesi', render: 'Videoyu oluştur', cancel: 'İptal', goHome: 'Ana ekrana dön', rt: 'Video bu bilgisayarda hazırlanır. Bitene kadar bu sekmeyi açık tutun.',
+  about: 'Özel Pro sayfası. Herkese açık ücretsiz sürüm:', aboutL: 'Reelmetry', t4: 'Etkinlik dosyanız yok mu? Sadece videoları ekleyin: uygulama yine reel hazırlar, rakamlar olmadan',
   mA: 'Otomatik kurgu', noData: 'Etkinlik dosyası yok, bu yüzden videoda rakam görünmez. Verileri eklemek için istediğiniz zaman GPX, TCX veya FIT dosyası ekleyin.',
   autoHow: 'Uygulama anları seçer, kısa keser ve geçiş, zoom ve sarsıntı ekler: hızlı, Instagram tarzı bir reel. Ses bölümünden müzik ekleyin, kesmeler müziğin ritmine oturur.',
-  pace: 'Klip uzunlukları', pS: 'Hızlı karışım: 0,5 / 0,75 / 1 sn', pC: 'Daha sakin: 1 / 1,5 / 2 sn',
-  trans: 'Geçişler', trN: 'Geçiş yok', trM: 'Az, yalnızca yerinde',
-  pF05: 'Hepsi 0,5 sn', pF075: 'Hepsi 0,75 sn', pF1: 'Hepsi 1 sn', pF15: 'Hepsi 1,5 sn', pF2: 'Hepsi 2 sn',
-  syncMore: 'Rakamlar görüntüyle uyuşmuyor mu? Senkronizasyonu ayarlayın', trF: 'Hızlı geçiş', trL: 'Flaş', trZ: 'Zoom vuruşu', trW: 'Hızlı kaydırma', trC: 'Düz kesme',
-  fxZ: 'Yakınlaş ve uzaklaş', fxS: 'Hareketli anlarda sarsıntı', ord: 'Zaman sırasını koru', labs: 'An etiketleri (ör. “En yüksek hız”)',
-  reroll: 'Kurguyu karıştır', addM: '+ oynatma noktasındaki anı ekle', hlTip: 'Görmek için bir klibe tıklayın. ✕ çıkarır, ↻ başka bir anla değiştirir.',
-  ovH: 'Veri katmanı', showD: 'Etkinlik verilerini videoda göster', ovSize: 'Boyut',
-  gT: 'Reelmetry Pro', gWhy: 'Bu sayfa özeldir. Devam etmek için Google ile giriş yapın.', gFree: 'Ücretsiz sürümü aç', gOut: 'Çıkış yap',
-  ovLook: 'Görünüm', ovPos: 'Konum', ovNums: 'Değerler', ovMapT: 'Rota haritası', ovProfT: 'Tırmanış profili', rot: 'Döndür', ovGraphT: 'Canlı grafik (son 2 dk)', ovStyleReset: 'Veri katmanı stilini sıfırla',
-  ovDrag: 'Taşımak için önizlemedeki rakamları sürükleyin (fare tekerleği boyutu da değiştirir).', ovReset: 'sıfırla'
+  pace: 'Klip uzunlukları', pS: 'Hızlı karışım: 0,5 / 0,75 / 1 sn', pC: 'Daha sakin: 1 / 1,5 / 2 sn', trans: 'Geçişler', trN: 'Geçiş yok', trM: 'Az, yalnızca yerinde', pF05: 'Hepsi 0,5 sn',
+  pF075: 'Hepsi 0,75 sn', pF1: 'Hepsi 1 sn', pF15: 'Hepsi 1,5 sn', pF2: 'Hepsi 2 sn', trF: 'Hızlı geçiş', trL: 'Flaş', trZ: 'Zoom vuruşu', trW: 'Hızlı kaydırma', trC: 'Düz kesme',
+  fxZ: 'Yakınlaş ve uzaklaş', fxS: 'Hareketli anlarda sarsıntı', ord: 'Zaman sırasını koru', labs: 'An etiketleri (ör. “En yüksek hız”)', reroll: 'Karıştır', addM: '+ An ekle',
+  showD: 'Etkinlik verilerini videoda göster', ovSize: 'Rakamların boyutu', gT: 'Reelmetry Pro', gWhy: 'Bu sayfa özeldir. Devam etmek için Google ile giriş yapın.', gFree: 'Ücretsiz sürümü aç',
+  gOut: 'Çıkış yap', ovLook: 'Görünüm', ovPos: 'Konum', ovNums: 'Değerler', ovMapT: 'Rota haritası', ovProfT: 'Tırmanış profili', rot: 'Döndür', ovGraphT: 'Canlı grafik (son 2 dk)',
+  ovStyleReset: 'Veri katmanı stilini sıfırla', ovDrag: 'Taşımak için önizlemedeki rakamları sürükleyin (fare tekerleği boyutu da değiştirir).', ovReset: 'sıfırla', goReel: 'Video reel',
+  goStory: 'Etkinlik hikâyesi', reset: 'Başka dosyalarla yeniden başla', o1p: 'Videolarınız; üzerinde sürüş verileriniz olsun ya da olmasın.', o1b: 'Videoları seç', artA: 'SÜRÜŞÜNÜZ',
+  artB: '1 sa 53 dk', o2p: 'Videoya gerek yok: rotanız ve rakamlarınız 6 saniye boyunca hareket eder.', kinds: 'Etkinlik dosyaları: GPX, FIT veya TCX. Videolarınızla birlikte seçebilirsiniz.',
+  full: 'Tam ekran', frT: 'Dikey çerçeve', frFit: 'Sığdır', frFill: 'Doldur', frDrag: 'Taşımak için görüntüyü sürükleyin', stripL: 'Reeldeki yer', srcT: 'Orijinal klip:', addHere: 'Bu anı ekle',
+  srcBack: 'Reel’e dön', tMoments: 'Anlar', tOver: 'Veri katmanı', tAudio: 'Ses', addV: '+ Video ekle', adjCam: 'Kamera saati (başlangıç)', adjWin: 'Etkinlik aralığı', adjDone: 'Tamam',
+  toStory: 'Bu sürüşten Etkinlik hikâyesi yap', momT: 'Öne çıkanlarınız', custom: 'Özel', sec: 'sn', autoT: 'Otomatik kurgu ayarları', selT: 'Seçilen anlar', repick: 'Benim için yeniden seç',
+  ovMore: 'Harita ve boyut', ovEnds: 'Başlık ve bitiş', pickStory: 'Hikâyede nelerin görüneceğini seçin', stTitle: 'Hikâye başlığı', stPlay: '6 saniyelik önizlemeyi oynat',
+  stOther: 'Başka etkinlik dosyası', stVid: 'Reel için video ekle', exT: 'Videoyu dışa aktar', again: 'Yeniden dene'
 };
 </script>
 <script src="../../../assets/js/lang.js"></script>

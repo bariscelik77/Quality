@@ -10,7 +10,8 @@ import { drawSummary, CARD_LEN } from './summary.js';
 
 const MUXER_URL = 'https://cdn.jsdelivr.net/npm/mp4-muxer@5.1.3/build/mp4-muxer.mjs';
 const MP4BOX_URL = 'https://cdn.jsdelivr.net/npm/mp4box@0.5.2/dist/mp4box.all.min.js';
-const FPS = 30, TITLE_LEN = 3.5, TITLE_FADE = 0.8, FADE = 0.25;
+const FPS = 30;
+export const TITLE_LEN = 3.5, TITLE_FADE = 0.8, FADE = 0.25;
 
 export const canEncode = () => ['VideoEncoder', 'AudioEncoder', 'VideoDecoder', 'AudioDecoder', 'VideoFrame', 'AudioData'].every(k => k in window);
 
@@ -356,7 +357,7 @@ export async function encodeVideo(job) {
           const f = cur || nxt;
           if (f) { putFrame(f, vt.rotation); if (!crop) crop = sourceCrop(frameCanvas.width, frameCanvas.height, job.stampMode, job.stampBox); }
           if (crop) seg.fx ? fx.frame(ctx, frameCanvas, L, crop, seg, k / FPS) : drawCamera(ctx, frameCanvas, L, crop);
-          job.overlay?.draw(ctx, clip.startUtc + want, seg.label);
+          if (hasStats(clip, want, job.overlay)) job.overlay.draw(ctx, clip.startUtc + want, seg.label);
           if (job.brand) drawStamp(ctx, W, H);
           if (job.showTitle && outT < TITLE_LEN + TITLE_FADE) titleCard(ctx, job, L, outT < TITLE_LEN ? 1 : 1 - (outT - TITLE_LEN) / TITLE_FADE);
           if (job.highlights && !seg.fx) {
@@ -392,6 +393,9 @@ export async function encodeVideo(job) {
   if (job.writable) { await job.writable.close(); return { saved: true, mime: 'video/mp4', ext: 'mp4' }; }
   return { blob: new Blob([target.buffer], { type: 'video/mp4' }), mime: 'video/mp4', ext: 'mp4' };
 }
+
+/** numbers at t seconds into this clip? Not when the rider keeps it without stats, and not before or after the ride (they would stand still) */
+export const hasStats = (clip, t, overlay) => !!overlay && !clip.noStats && clip.startUtc != null && clip.startUtc + t >= overlay.ride.t0 - 1 && clip.startUtc + t <= overlay.ride.t1 + 1;
 
 /** the opening title: ride summary, or (no activity data on the video) just the title and date */
 export function titleCard(ctx, job, L, alpha) {
