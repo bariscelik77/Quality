@@ -49,7 +49,7 @@
   }
   function filmRun() {
     if (!filmOn || !filmSeen || document.hidden) { film.pause(); return; }
-    var src = tall.matches ? 'img/film/film-tall.mp4?v=2' : 'img/film/film-wide.mp4?v=2';
+    var src = tall.matches ? 'img/film/film-tall.mp4?v=2' : 'img/film/film-wide-heartbeat.mp4';
     if (film.getAttribute('src') !== src) { stage.classList.remove('on'); film.src = src; }
     var p = film.play(); if (p) p.catch(filmShow);
   }
