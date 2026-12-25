@@ -1,4 +1,4 @@
-// Google Play and App Store buttons, shared by the Reelmetry pages (home.html, index.html, quick-start.html and ../cycling.html).
+// Google Play and App Store buttons, shared by the Reelmetry pages (home.html, index.html and quick-start.html).
 // LAUNCH SWITCH: when an app is public, set live to true here (App Store: also paste its link in url).
 // Every button with data-store="play" or data-store="apple" then changes from "coming soon" to a real link,
 // everything marked data-until="play" (testing, "coming soon") disappears and everything marked data-after="play" appears.
