@@ -323,7 +323,10 @@ export async function encodeVideo(job) {
     const ts = Math.round(outT * 1e6);
     if (ts <= lastTs) return;
     while (venc.encodeQueueSize > 8) await dequeued(venc); // let the encoder catch up; never drop frames
-    const frame = new VideoFrame(canvas, { timestamp: ts, duration: Math.round(1e6 / FPS) });
+    // Copy the finished picture out of the graphics chip first. new VideoFrame(canvas) hands over the chip's own
+    // memory, and some laptops' video encoders read it before it is completely drawn: black blocks in the video.
+    const px = ctx.getImageData(0, 0, W, H);
+    const frame = new VideoFrame(px.data, { format: 'RGBX', codedWidth: W, codedHeight: H, timestamp: ts, duration: Math.round(1e6 / FPS) });
     const key = outT - lastKey >= 2;
     if (key) lastKey = outT;
     venc.encode(frame, { keyFrame: key });

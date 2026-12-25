@@ -39,7 +39,6 @@ export class FxComposer {
   constructor(W, H) {
     this.W = W; this.H = H;
     this.cam = mk(W, H); this.prev = mk(W, H);
-    const pg = this.prev.getContext('2d'); pg.fillStyle = '#000'; pg.fillRect(0, 0, W, H); // the first clip comes in from black
   }
 
   /** call after the last frame of `seg`: its picture (as it was last shown) becomes the one to blend from */
@@ -50,7 +49,8 @@ export class FxComposer {
     const { W, H } = this, cg = this.cam.getContext('2d');
     drawCamera(cg, src, L, crop);
     const fx = seg.fx || {}, m = motion(seg, t), tl = transLen(seg);
-    const p = transitions && fx.tin && fx.tin !== 'cut' && t < tl ? t / tl : 1;
+    // the first clip has nothing to blend from: it starts at once, so the video never opens on a black picture
+    const p = transitions && this.prevM && fx.tin && fx.tin !== 'cut' && t < tl ? t / tl : 1;
     const amp = 0.016 * Math.max(W, H);
     const NONE = { s: 1, dx: 0, dy: 0, rot: 0 };
     const layer = (img, shiftX, mo) => {
