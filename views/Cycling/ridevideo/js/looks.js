@@ -3,6 +3,7 @@
 // overlay_prefs.dart and lib/src/ride/sports.dart), drawn on a 2D canvas.
 // "Classic" at the bottom keeps the web app's own overlay (with move and resize); every other look is drawn here.
 import { Overlay } from './overlay.js';
+import { beginStats, endStats, glare, halo } from './contrast.js';
 import { fmtPace, cadenceMultiplier, detectSport } from './fields.js';
 
 const FONT = 'Inter, Roboto, "Segoe UI", system-ui, sans-serif';
@@ -123,6 +124,7 @@ export class ProOverlay {
     const v = this.ride.at(t);
     v.index = v.idx;
     this.g = g; this.w = this.L.W; this.h = this.L.H;
+    beginStats(t);
     g.save();
     switch (this.style.gauge) {
       case 'arcs': this.paintArcs(v); break;
@@ -135,6 +137,7 @@ export class ProOverlay {
       default: this.paintTiles(v);
     }
     g.restore();
+    endStats();
   }
 
   // ---------- helpers ----------
@@ -153,6 +156,9 @@ export class ProOverlay {
       width, height: size,
       paint: (x, y) => {
         g.save(); g.font = f; g.letterSpacing = `${spacing}px`; g.textBaseline = 'alphabetic'; g.textAlign = 'left';
+        const bright = glare(g, x, y, width, size);
+        halo(g, s, x, y + size * 0.8, size, bright);
+        if (bright > 0.3 && col === W70) col = WHITE; // see-through white is lost on a bright sky
         g.shadowColor = 'rgba(0,0,0,.53)'; g.shadowBlur = Math.max(2, size * 0.06); g.shadowOffsetY = Math.max(1, size * 0.02);
         g.fillStyle = col; g.fillText(s, x, y + size * 0.8); g.restore();
       },
@@ -189,6 +195,13 @@ export class ProOverlay {
     g.strokeStyle = col; g.lineWidth = width; g.lineCap = 'round'; g.stroke();
   }
   line(x0, y0, x1, y1, col, width) { const g = this.g; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.strokeStyle = col; g.lineWidth = width; g.lineCap = 'butt'; g.stroke(); }
+  /** a soft dark band behind numbers at the top, only as strong as the sky is bright */
+  topShade(strength, y1) {
+    if (strength <= 0.02) return;
+    const g = this.g, gr = g.createLinearGradient(0, 0, 0, y1);
+    gr.addColorStop(0, `rgba(0,0,0,${0.34 * strength})`); gr.addColorStop(0.55, `rgba(0,0,0,${0.25 * strength})`); gr.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = gr; g.fillRect(0, 0, this.w, y1);
+  }
   shade(share) {
     const { g, w, h } = this, y = h * (1 - share), gr = g.createLinearGradient(0, y, 0, h);
     gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,.6)'); g.fillStyle = gr; g.fillRect(0, y, w, h * share);
@@ -660,6 +673,7 @@ export class ProOverlay {
     const gap = w - 2 * (margin + d) - 4 * u;
     if (this.style.map && gap > 8 * u) { const m = Math.min(gap, 22 * u, d * 0.8); this.map((w - m) / 2, h - margin - m, m, m, v.index, u); }
     let y = h * (h > w ? 0.1 : 0.13);
+    this.topShade(bar || rest.length ? glare(g, 0, y, Math.min(w, 76 * u), h * 0.12) : 0, y + h * 0.3);
     const k = h > w ? 1 : 0.7;
     // the top block sits on the left (Prof, 19 Dec 2026)
     g.save(); g.translate(margin, y); g.scale(k, k); g.translate(-margin, -y);
@@ -672,6 +686,8 @@ export class ProOverlay {
       lp.paint(x0, y); cp.paint(x0 + (bw - cp.width) / 2, y); rp.paint(x0 + bw - rp.width, y);
       y += lp.height + 0.8 * u;
       const bh = 3.2 * u;
+      const bright = glare(g, x0, y, bw, bh);
+      if (bright) this.rrect(x0, y, bw, bh, bh / 2, `rgba(0,0,0,${0.45 * bright})`);
       this.rrect(x0, y, bw, bh, bh / 2, 'rgba(255,255,255,.25)');
       const frac = fin(v.power) ? Math.min(1, Math.max(0, v.power / hi)) : 0;
       if (frac > 0) {
