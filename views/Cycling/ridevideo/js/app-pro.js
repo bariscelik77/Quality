@@ -381,7 +381,7 @@ function addMoment() {
 function showBeat() {
   const el = $('#beatInfo');
   if (!el) return;
-  el.textContent = !st.music ? L('Tip: add music in the Sound step and the cuts follow its beat.', 'İpucu: aşağıdan müzik ekleyin, kesmeler ritmine uysun.')
+  el.textContent = !st.music ? L('Tip: add music in the Sound step and the cuts follow its beat.', 'İpucu: Ses adımından müzik ekleyin, kesmeler ritmine uysun.')
     : st.beats === 'busy' ? L('Finding the beat…', 'Ritim bulunuyor…')
     : st.beats ? L(`♪ ${Math.round(st.beats.bpm)} BPM: cuts land on the beat`, `♪ ${Math.round(st.beats.bpm)} BPM: kesmeler ritme oturuyor`)
     : L('Could not find a beat in this music; using the length mix.', 'Bu müzikte ritim bulunamadı; uzunluk karışımı kullanılıyor.');
