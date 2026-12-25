@@ -14,6 +14,7 @@ import { keepAwake } from './awake.js';
 import { encodeVideo, prepareTracks, canEncode } from './encode.js';
 import { scanClip, brightnessAt, isDarkFrame } from './picture.js';
 import { initStory } from './summary-video.js';
+import { CARD_LEN } from './summary.js';
 import { initGoHome } from './go-home.js';
 import { initStudio, covered, needsCheck } from './studio.js';
 import { initOriginals } from './originals.js';
@@ -239,6 +240,7 @@ function rebuildOverlay() {
   st.overlay = dataOn() ? new ProOverlay(st.ride, st.layout, { maxHr: +S.maxHr, title: $('#titleIn').value, tzHours: st.tz, prefs: S.ov, sport: st.sport, place: placeFor(S.kind) }) : null;
   st.fx = new FxComposer(st.layout.W, st.layout.H);
   $('#ovSize').value = placeFor(S.kind).s;
+  if (dataOn()) drawStylePanel(); // the look previews follow the video format and the turn
 }
 
 // ---------- highlights / auto edit ----------
@@ -250,14 +252,29 @@ function maxLen() {
     : st.clips.reduce((a, c) => a + c.duration, 0);
   return Math.max(5, Math.min(LEN_CAP, Math.floor(cov)));
 }
-const clampLen = x => Math.round(Math.min(maxLen(), Math.max(5, Number.isFinite(x) && x > 0 ? x : 60)));
+/** what the clips really give: whole moments of the chosen length, spaced apart, are fewer seconds than the footage */
+let reach = Infinity;
+const askLen = () => Math.max(Math.min(5, maxLen()), Math.min(+S.hlLen || 60, maxLen(), Math.floor(reach)));
+const clampLen = x => { const lim = Math.min(maxLen(), Math.floor(reach)); return Math.round(Math.min(lim, Math.max(Math.min(5, lim), Number.isFinite(x) && x > 0 ? x : 60))); };
+/** can this length be made (at most one moment short)? */
+const canLen = len => !st.clips.length || len < Math.min(maxLen(), reach) + Math.min(+S.hlClip || 5, 5) - 0.01;
+function showLens() {
+  const len = st.clips.length ? askLen() : +S.hlLen;
+  $('#hlLen').value = String(len); if (st.clips.length) $('#hlLen').max = Math.min(maxLen(), Math.floor(reach));
+  $$('[data-len]').forEach(b => {
+    const ok = canLen(+b.dataset.len);
+    b.disabled = !ok; b.title = ok ? '' : L('Not enough footage for this length', 'Bu uzunluk için yeterli görüntü yok');
+    b.classList.toggle('on', ok && +b.dataset.len === len);
+  });
+  showMax();
+}
 
-/** the line under the reel length */
+/** the line under the reel length: asked for, and what the reel really is */
 function showMax() {
   if (!st.clips.length) return;
-  const mx = maxLen();
-  $('#hlMax').textContent = L(`Type any length from 5 s up to ${fmt(mx)} (max)${mx < LEN_CAP ? (st.ride ? ', the synced footage' : ', all the footage') : ''}.`,
-    `5 sn ile ${fmt(mx)} (en fazla) arasında istediğiniz uzunluğu yazın${mx < LEN_CAP ? (st.ride ? ' (senkronize görüntü kadar)' : ' (tüm görüntü kadar)') : ''}.`);
+  const cuts = st.segs.filter(x => !x.off).reduce((t, x) => t + x.dur, 0), end = endCard() ? CARD_LEN : 0;
+  $('#hlMax').textContent = L(`Requested ${fmt(askLen())} • Actual ${fmt(cuts + end)}${end ? ` (${fmt(cuts)} moments + ${fmt(end)} Activity story)` : ''}. Longest with these clips and this moment length: ${fmt(Math.min(maxLen(), reach))}.`,
+    `İstenen ${fmt(askLen())} • Gerçek ${fmt(cuts + end)}${end ? ` (${fmt(cuts)} anlar + ${fmt(end)} Etkinlik hikâyesi)` : ''}. Bu klipler ve an uzunluğuyla en fazla: ${fmt(Math.min(maxLen(), reach))}.`);
 }
 
 /** picks the clips again (settings changed, files changed, or "Shuffle") */
@@ -265,12 +282,14 @@ function refreshHighlights() {
   const list = $('#hlList');
   st.segs = []; st.banned = []; st.edited = false;
   if (!st.clips.length) { list.innerHTML = ''; studio?.P.load(); return; }
-  const mx = maxLen(), len = Math.min(+S.hlLen || 60, mx);
-  $('#hlLen').max = mx; $('#hlLen').value = len;
-  showMax();
-  try {
-    st.segs = pickMoments({ ride: st.ride, clips: st.clips, len, clipLen: +S.hlClip, sport: st.sport, seed: st.seed, picture: pictureMap(),
+  const pick = len => pickMoments({ ride: st.ride, clips: st.clips, len, clipLen: +S.hlClip, sport: st.sport, seed: st.seed, picture: pictureMap(),
       auto: S.mode === 'auto' ? { pace: S.pace, transition: S.trans, zoom: S.fxZoom, shake: S.fxShake, keepOrder: S.keepOrder, beats: st.music && st.beats !== 'busy' ? st.beats : null } : null });
+  reach = Infinity;
+  try {
+    const most = pick(maxLen());
+    reach = most.reduce((t, x) => t + x.dur, 0) || Infinity;
+    st.segs = askLen() >= Math.floor(reach) ? most : pick(askLen());
+    showLens();
     if (!st.segs.length) throw new Error('too short');
     drawList();
   } catch (e) {
@@ -290,12 +309,13 @@ function drawList() {
   const fxTxt = s => (s.fx ? ` • ${L(...FX_NAMES[s.fx.tin])}${s.fx.zoom ? ' • ' + L(s.fx.zoom === 'in' ? 'zoom in' : 'zoom out', s.fx.zoom === 'in' ? 'yakınlaş' : 'uzaklaş') : ''}${s.fx.shake ? ' • ' + L('shake', 'sarsıntı') : ''}` : '');
   $('#momSub').textContent = L(`${keep.length} ${keep.length === 1 ? 'moment' : 'moments'} from ${from} ${from === 1 ? 'clip' : 'clips'}`, `${from} klipten ${keep.length} an`)
     + (st.segs.length > keep.length ? L(` (${st.segs.length - keep.length} dropped)`, ` (${st.segs.length - keep.length} çıkarıldı)`) : '');
-  $('#repick').hidden = !st.edited;
+  $('#repick').hidden = !st.edited; showMax();
   list.innerHTML = st.segs.map((s, i) => `<li data-i="${i}"${s.off ? ' class="off"' : ''}><button type="button" class="go"><i class="pic"></i><span><b>${esc(s.label ? trLabel(s.label) : st.clips[s.clip].name)}</b><small>${at(s)} • ${+s.dur.toFixed(2)} ${L('s', 'sn')}${fxTxt(s)}</small></span></button>`
     + `<span class="acts"><button type="button" data-act="drop" aria-label="${s.off ? L('Keep', 'Geri al') : L('Drop', 'Çıkar')}" title="${s.off ? L('Keep', 'Geri al') : L('Drop', 'Çıkar')}">${s.off ? '↺' : '✕'}</button>`
       + `<button type="button" data-act="swap" aria-label="${L('Swap for another moment', 'Başka bir anla değiştir')}" title="${L('Swap for another moment', 'Başka bir anla değiştir')}"${s.off ? ' disabled' : ''}>↻</button></span></li>`).join('');
   $$('#hlList li').forEach((li, i) => { if (i < 60) studio?.thumbs.get(st.clips[st.segs[i].clip], st.segs[i].start + st.segs[i].dur / 2).then(u => { if (u) li.querySelector('.pic').style.backgroundImage = `url(${u})`; }); });
   studio?.P.load();
+  if (dataOn()) drawStylePanel(); // its pictures follow the first moment
 }
 function listAction(i, act) {
   const s = st.segs[i];
@@ -531,27 +551,43 @@ const classicBottom = () => S.ov.look === 'classic' && S.ov.place === 'bottom';
 function setOv(change) {
   S.ov = { ...S.ov, ...change }; save();
   $('#ovPlace').hidden = !dataOn() || !classicBottom();
-  rebuildOverlay(); drawStylePanel();
+  rebuildOverlay();
 }
-/** a small 9:16 picture of one look with this ride, at about 60% of the ride */
-function drawThumb(cv, look) {
-  const g = cv.getContext('2d'), Lt = makeLayout('vertical-crop', 1080, 1920), k = cv.width / Lt.W;
+/** one look on a frame of the visitor's own video (a drawn scene until that frame is read) */
+function drawThumb(cv, look, shot) {
+  const Lt = lookLayout(), k = cv.width / Lt.W, g = cv.getContext('2d');
   const sky = g.createLinearGradient(0, 0, 0, cv.height);
   [[0, '#5d7a99'], [0.45, '#9db0b8'], [0.5, '#5e7a4a'], [1, '#2b2e2c']].forEach(([o, c]) => sky.addColorStop(o, c));
   g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = sky; g.fillRect(0, 0, cv.width, cv.height);
+  if (shot?.pic) g.drawImage(shot.pic, 0, 0, cv.width, cv.height);
   const ov = new ProOverlay(st.ride, Lt, { maxHr: +S.maxHr, prefs: { ...S.ov, look }, sport: st.sport });
   g.setTransform(k, 0, 0, k, 0, 0);
-  ov.draw(g, st.ride.t0 + (st.ride.t1 - st.ride.t0) * 0.62);
+  ov.draw(g, shot?.utc ?? st.ride.t0 + (st.ride.t1 - st.ride.t0) * 0.62);
   g.setTransform(1, 0, 0, 1, 0, 0);
+}
+function lookLayout() { // the same frame as the video itself
+  const c = st.clips[0], [, , cw, ch] = c ? sourceCrop(c.width, c.height, S.stamp, STAMP_BOX) : [0, 0, 1920, 1080];
+  return makeLayout(S.kind, cw, ch);
+}
+/** the frame behind the look previews: the middle of the first moment with ride data */
+function lookShot() {
+  const s = st.segs.find(x => !x.off && x.utc != null && !st.clips[x.clip]?.noStats), c = s && st.clips[s.clip];
+  if (!c || c.startUtc == null) return null;
+  const t = s.start + s.dur / 2;
+  return { clip: c, t, utc: c.startUtc + t, key: `${c.url}|${t.toFixed(1)}|${S.rot}` };
 }
 function drawStylePanel() {
   if (!st.ride) return;
-  const p = S.ov, grid = $('#lookGrid');
-  const key = [st.rideFile, st.sport, S.maxHr, S.totalKg, JSON.stringify({ ...p, look: 0 }), window.I18N?.lang].join('|');
+  const p = S.ov, grid = $('#lookGrid'), shot = lookShot(), tall = S.kind !== 'landscape';
+  grid.classList.toggle('tall', tall);
+  const key = [st.rideFile, st.sport, S.maxHr, S.totalKg, JSON.stringify({ ...p, look: 0 }), window.I18N?.lang, S.kind, shot?.key].join('|');
   if (grid.dataset.key !== key) {
-    grid.innerHTML = LOOKS.map(([k, en, tr]) => `<button type="button" data-look="${k}"><canvas width="135" height="240"></canvas>${esc(L(en, tr))}</button>`).join('');
+    grid.innerHTML = LOOKS.map(([k, en, tr]) => `<button type="button" data-look="${k}"><canvas width="${tall ? 270 : 400}" height="${tall ? 480 : 225}"></canvas>${esc(L(en, tr))}</button>`).join('');
     $$('#lookGrid [data-look]').forEach(b => { drawThumb(b.querySelector('canvas'), b.dataset.look); b.onclick = () => setOv({ look: b.dataset.look }); });
     grid.dataset.key = key;
+    if (shot && studio) studio.thumbs.frame(shot.clip, shot.t, lookLayout(), tall ? 270 : 400).then(pic => {
+      if (pic && grid.dataset.key === key) $$('#lookGrid [data-look]').forEach(b => drawThumb(b.querySelector('canvas'), b.dataset.look, { ...shot, pic }));
+    });
   }
   $$('#lookGrid [data-look]').forEach(b => b.classList.toggle('on', b.dataset.look === p.look));
   const look = LOOKS.find(x => x[0] === p.look) || LOOKS[0];
@@ -585,8 +621,7 @@ function applyUI() {
   $('#autoOpts').hidden = S.mode !== 'auto'; $('#eachRow').hidden = S.mode === 'auto';
   $('#paceSel').value = S.pace; $('#transSel').value = S.trans; $('#fxZoom').checked = S.fxZoom; $('#fxShake').checked = S.fxShake;
   $('#keepOrder').checked = S.keepOrder; $('#showLabels').checked = S.showLabels; $('#showData').checked = S.showData;
-  const len = st.clips.length ? Math.min(+S.hlLen || 60, maxLen()) : +S.hlLen;
-  $('#hlLen').value = String(len); $$('[data-len]').forEach(b => b.classList.toggle('on', +b.dataset.len === len)); $('#hlClip').value = String(S.hlClip);
+  showLens(); $('#hlClip').value = String(S.hlClip);
   $('#maxHr').value = S.maxHr; $('#stampSel').value = S.stamp;
   $('#musicVol').value = S.musicVol; $('#camVol').value = S.camVol; $('#showTitle').checked = S.showTitle; $('#sumEnd').checked = S.sumCard; $('#totalKg').value = S.totalKg;
 }
@@ -702,9 +737,9 @@ function openExport(view) {
   P.reel();
   const n = P.segs.length, bad = st.clips.filter(c => needsCheck(c, st.ride)).length, { W, H } = st.layout;
   const rows = [[L('Format', 'Biçim'), `${S.kind === 'landscape' ? '16:9' : '9:16'} • ${W}×${H}`],
-    [L('Length', 'Uzunluk'), `${fmt(P.total)}${P.card ? L(' (with 4 s of Activity story)', ' (4 sn Etkinlik hikâyesiyle)') : ''}`],
+    [L('Length', 'Uzunluk'), `${fmt(P.total)}${P.card ? L(` (${fmt(P.total - CARD_LEN)} moments + ${fmt(CARD_LEN)} Activity story)`, ` (${fmt(P.total - CARD_LEN)} anlar + ${fmt(CARD_LEN)} Etkinlik hikâyesi)`) : ''}`],
     [L('Moments', 'Anlar'), S.mode === 'full' ? L('Full video', 'Tüm video') : String(n)],
-    [L('Numbers', 'Rakamlar'), dataOn() ? L('On', 'Açık') : L('Off', 'Kapalı')],
+    [L('Activity stats', 'Etkinlik verileri'), dataOn() ? L('On', 'Açık') : L('Off', 'Kapalı')],
     [L('Music', 'Müzik'), st.music?.name || L('None', 'Yok')]];
   $('#exSum').innerHTML = rows.map(([k, x]) => `<dt>${k}</dt><dd>${esc(x)}</dd>`).join('');
   $('#exWarn').hidden = !bad;

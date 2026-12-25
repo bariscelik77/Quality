@@ -6,7 +6,7 @@ import { sourceCrop, drawCamera, camera } from './overlay.js';
 import { STAMP_BOX } from './sync.js';
 import { drawStamp } from './brand.js';
 import { drawSummary, CARD_LEN } from './summary.js';
-import { titleCard, hasStats, TITLE_LEN, TITLE_FADE, FADE } from './encode.js';
+import { titleCard, hasStats, drawStats, statsAlpha, TITLE_LEN, TITLE_FADE, FADE } from './encode.js';
 
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 
@@ -138,11 +138,11 @@ export function createPlayer({ canvas, st, S, getSegs, getCard, label, title, af
     painted = { clip: v._clip };
     const clip = v._clip, crop = sourceCrop(v.videoWidth, v.videoHeight, S.stamp, STAMP_BOX), local = Math.max(0, v.currentTime - (seg?.start ?? 0)), live = mode === 'reel' && playing;
     if (seg?.fx && st.fx) st.fx.frame(ctx, v, st.layout, crop, seg, local, live); else drawCamera(ctx, v, st.layout, crop);
-    if (hasStats(clip, v.currentTime, st.overlay)) st.overlay.draw(ctx, clip.startUtc + v.currentTime, label(seg));
+    const outT = live ? off[k] + local : 0, ti = live ? title?.() : null; // paused pictures stay clean: stats, no opening title
+    if (hasStats(clip, v.currentTime, st.overlay)) drawStats(ctx, st.overlay, clip.startUtc + v.currentTime, label(seg), ti ? statsAlpha(outT) : 1);
     after?.(ctx);
     drawStamp(ctx, W, H); // the logo is always on in the web versions
-    if (live) { // paused pictures stay clean: no fade, no opening title over them
-      const outT = off[k] + local, ti = title?.();
+    if (live) {
       if (ti && outT < TITLE_LEN + TITLE_FADE) titleCard(ctx, { overlay: st.overlay, summary: ti.summary, title: ti.text, date: ti.date }, st.layout, outT < TITLE_LEN ? 1 : 1 - (outT - TITLE_LEN) / TITLE_FADE);
       if (S.mode !== 'full' && !seg.fx) {
         const f = Math.min(FADE, seg.dur / 5), al = Math.max(0, 1 - local / f, 1 - (seg.dur - local) / f);
@@ -162,14 +162,29 @@ export function createThumbs() {
   let chain = Promise.resolve();
   const ready = (ev, ms = 6000) => new Promise((res, rej) => { const t = setTimeout(() => rej(new Error('slow')), ms); v.addEventListener(ev, () => { clearTimeout(t); res(); }, { once: true }); });
   const key = (clip, t) => `${clip.url}|${t.toFixed(1)}|${camera.rot}`;
+  const show = async (clip, t) => {
+    if (v._url !== clip.url) { v._url = clip.url; const w = ready('loadedmetadata'); v.src = clip.url; await w; }
+    const w = ready('seeked'); v.currentTime = Math.max(0.001, t); await w;
+    return sourceCrop(v.videoWidth, v.videoHeight, 'off', STAMP_BOX);
+  };
   return {
+    /** one frame as a canvas in the shape of the video format, or null */
+    frame(clip, t, L, width) {
+      const job = chain.then(async () => {
+        const crop = await show(clip, t), c = document.createElement('canvas');
+        c.width = width; c.height = Math.round((width * L.H) / L.W);
+        const k = width / L.W, cg = c.getContext('2d');
+        cg.scale(k, k); drawCamera(cg, v, L, crop);
+        return c;
+      }).catch(() => { v._url = null; return null; });
+      chain = job;
+      return job;
+    },
     get(clip, t) {
       const id = key(clip, t);
       if (!kept.has(id)) {
         const job = chain.then(async () => {
-          if (v._url !== clip.url) { v._url = clip.url; const w = ready('loadedmetadata'); v.src = clip.url; await w; }
-          const w = ready('seeked'); v.currentTime = Math.max(0.001, t); await w;
-          drawCamera(g, v, box, sourceCrop(v.videoWidth, v.videoHeight, 'off', STAMP_BOX));
+          drawCamera(g, v, box, await show(clip, t));
           return cv.toDataURL('image/jpeg', 0.7);
         }).catch(() => { v._url = null; kept.delete(id); return null; });
         chain = job; kept.set(id, job);

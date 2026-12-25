@@ -11,6 +11,7 @@ import { keepAwake } from './awake.js';
 import { encodeVideo, prepareTracks, canEncode } from './encode.js';
 import { scanClip, brightnessAt, isDarkFrame } from './picture.js';
 import { initStory } from './summary-video.js';
+import { CARD_LEN } from './summary.js';
 import { initGoHome } from './go-home.js';
 import { initStudio, covered, needsCheck } from './studio.js';
 
@@ -262,7 +263,11 @@ function maxLen() {
 /** the line under the reel length */
 function showMax() {
   if (!st.clips.length) return;
-  const mx = maxLen();
+  const mx = maxLen(), cuts = st.segs.reduce((t, x) => t + x.dur, 0), end = endCard() ? CARD_LEN : 0;
+  if (cuts && mx >= LEN_CAP) {
+    $('#hlMax').textContent = L(`Actual ${fmt(cuts + end)}${end ? ` (${fmt(cuts)} moments + ${fmt(end)} Activity story)` : ''}.`, `Gerçek ${fmt(cuts + end)}${end ? ` (${fmt(cuts)} anlar + ${fmt(end)} Etkinlik hikâyesi)` : ''}.`);
+    return;
+  }
   $('#hlMax').textContent = mx < LEN_CAP ? L(`The reel is ${mx} s: ${st.ride ? 'that is all the synced footage' : 'that is all the footage'}.`,
     `Reel ${mx} sn: ${st.ride ? 'senkronize görüntünün tamamı bu kadar' : 'görüntünün tamamı bu kadar'}.`) : '';
 }
@@ -278,7 +283,7 @@ function refreshHighlights() {
     st.segs = pickMoments({ ride: st.ride, clips: st.clips, len, clipLen: +S.hlClip, sport: st.sport, seed: st.seed, picture: pictureMap(),
       auto: null });
     if (!st.segs.length) throw new Error('too short');
-    drawList();
+    drawList(); showMax();
   } catch (e) {
     console.warn('[RM-301]', e);
     const why = /overlap/.test(e.message) ? L('The videos do not overlap the activity data. Check the sync.', 'Videolar etkinlik verisiyle örtüşmüyor. Senkronizasyonu kontrol edin.')
@@ -466,9 +471,9 @@ function openExport(view) {
   P.reel();
   const n = P.segs.length, bad = st.clips.filter(c => needsCheck(c, st.ride)).length, { W, H } = st.layout;
   const rows = [[L('Format', 'Biçim'), `${S.kind === 'landscape' ? '16:9' : '9:16'} • ${W}×${H}`],
-    [L('Length', 'Uzunluk'), `${fmt(P.total)}${P.card ? L(' (with 4 s of Activity story)', ' (4 sn Etkinlik hikâyesiyle)') : ''}`],
+    [L('Length', 'Uzunluk'), `${fmt(P.total)}${P.card ? L(` (${fmt(P.total - CARD_LEN)} moments + ${fmt(CARD_LEN)} Activity story)`, ` (${fmt(P.total - CARD_LEN)} anlar + ${fmt(CARD_LEN)} Etkinlik hikâyesi)`) : ''}`],
     [L('Moments', 'Anlar'), String(n)],
-    [L('Numbers', 'Rakamlar'), dataOn() ? L('On', 'Açık') : L('Off', 'Kapalı')]];
+    [L('Activity stats', 'Etkinlik verileri'), dataOn() ? L('On', 'Açık') : L('Off', 'Kapalı')]];
   $('#exSum').innerHTML = rows.map(([k, x]) => `<dt>${k}</dt><dd>${esc(x)}</dd>`).join('');
   $('#exWarn').hidden = !bad;
   $('#exWarn').textContent = L(`${bad} ${bad === 1 ? 'clip is' : 'clips are'} left out: no overlap with the activity. Use Check timing, or keep it without stats.`, `${bad} klip dışarıda kaldı: etkinlikle örtüşmüyor. Zamanı kontrol edin ya da rakamsız kullanın.`);

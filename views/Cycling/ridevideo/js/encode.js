@@ -12,6 +12,13 @@ const MUXER_URL = 'https://cdn.jsdelivr.net/npm/mp4-muxer@5.1.3/build/mp4-muxer.
 const MP4BOX_URL = 'https://cdn.jsdelivr.net/npm/mp4box@0.5.2/dist/mp4box.all.min.js';
 const FPS = 30;
 export const TITLE_LEN = 3.5, TITLE_FADE = 0.8, FADE = 0.25;
+/** how visible the stats are outT seconds into a video with an opening title: they come in when the title goes */
+export const statsAlpha = outT => Math.min(1, Math.max(0, ((outT - TITLE_LEN) / TITLE_FADE) * 2 - 1));
+/** draws the stats of one frame; alpha 0 = not at all */
+export function drawStats(g, overlay, utc, label, alpha = 1) {
+  if (alpha <= 0) return;
+  g.save(); g.globalAlpha = alpha; overlay.draw(g, utc, label); g.restore();
+}
 
 export const canEncode = () => ['VideoEncoder', 'AudioEncoder', 'VideoDecoder', 'AudioDecoder', 'VideoFrame', 'AudioData'].every(k => k in window);
 
@@ -357,7 +364,7 @@ export async function encodeVideo(job) {
           const f = cur || nxt;
           if (f) { putFrame(f, vt.rotation); if (!crop) crop = sourceCrop(frameCanvas.width, frameCanvas.height, job.stampMode, job.stampBox); }
           if (crop) seg.fx ? fx.frame(ctx, frameCanvas, L, crop, seg, k / FPS) : drawCamera(ctx, frameCanvas, L, crop);
-          if (hasStats(clip, want, job.overlay)) job.overlay.draw(ctx, clip.startUtc + want, seg.label);
+          if (hasStats(clip, want, job.overlay)) drawStats(ctx, job.overlay, clip.startUtc + want, seg.label, job.showTitle ? statsAlpha(outT) : 1);
           if (job.brand) drawStamp(ctx, W, H);
           if (job.showTitle && outT < TITLE_LEN + TITLE_FADE) titleCard(ctx, job, L, outT < TITLE_LEN ? 1 : 1 - (outT - TITLE_LEN) / TITLE_FADE);
           if (job.highlights && !seg.fx) {

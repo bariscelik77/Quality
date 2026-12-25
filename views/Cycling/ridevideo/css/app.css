@@ -166,10 +166,7 @@ input[type=text], input[type=number], select { border: 1px solid var(--line); bo
 .tab .card { margin-bottom: 10px; padding: 14px 16px; }
 .cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 18px; align-items: start; }
 .tab.cols { gap: 0 12px; }
-.make { flex: none; border-top: 1px solid var(--line); padding: 10px 190px 0 0; } /* right side: the "Last updated" label */
 #renProg[hidden] + .fine { display: none; }
-.tab .looks { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
-.tab .looks button { font-size: 11px; }
 @media (min-width: 1001px) { .files { max-height: 132px; overflow-y: auto; } }
 @media (max-width: 560px) { .tabs { flex-wrap: wrap; overflow: visible; } }
 #autoOpts .row { margin: 4px 0; } #autoOpts .fine, .tab #hlOpts .fine { margin: 3px 0; line-height: 1.4; }

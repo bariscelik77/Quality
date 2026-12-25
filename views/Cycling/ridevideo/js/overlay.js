@@ -1,5 +1,6 @@
 // Layouts, camera framing and the data overlay, drawn on a 2D canvas.
 // Port of the desktop app's overlay.py / preview.py.
+import { beginStats, endStats, glare, halo } from './contrast.js';
 import { FIELDS, detectSport, presetStyle, fieldValue, cadenceMultiplier, fmtPace } from './fields.js';
 
 export const FONT = 'Barlow';
@@ -58,10 +59,18 @@ const font = (px, weight = 700) => `${weight} ${Math.round(px)}px ${FONT}, "Sego
 
 function text(g, x, y, s, px, { weight = 700, fill = WHITE, align = 'left', shadow = true } = {}) {
   g.font = font(px, weight); g.textAlign = align; g.textBaseline = 'alphabetic';
-  if (shadow) { g.lineWidth = Math.max(2, px / 14); g.strokeStyle = 'rgba(0,0,0,.55)'; g.lineJoin = 'round'; g.strokeText(s, x, y); }
+  if (shadow) {
+    const w = g.measureText(s).width;
+    const bright = glare(g, x - (align === 'right' ? w : align === 'center' ? w / 2 : 0), y - px * 0.8, w, px);
+    halo(g, s, x, y, px, bright);
+    if (bright > 0.3 && fill === SOFT) fill = WHITE; // see-through white is lost on a bright sky
+    g.lineWidth = Math.max(2, px / 14); g.strokeStyle = 'rgba(0,0,0,.55)'; g.lineJoin = 'round'; g.strokeText(s, x, y);
+  }
   g.fillStyle = fill; g.fillText(s, x, y);
   return g.measureText(s).width;
 }
+/** the size at which s fits maxW (at most px) */
+function fitPx(g, s, px, maxW) { g.font = font(px); return Math.min(px, (px * maxW) / Math.max(1, g.measureText(s).width)); }
 /** largest size (size → min) at which s fits maxW, on one line or two balanced lines → [px, lines] */
 function fitLines(g, s, maxW, size, min, weight = 700, wrap = true) {
   const words = s.split(' ');
@@ -222,12 +231,14 @@ export class Overlay {
   draw(g, t, label) {
     const v = this.ride.at(t), { u, L } = this;
     const [rx, ry, , ] = this.bandRect(), s = this.place.s || 1;
+    beginStats(t);
     g.save(); g.translate(rx, ry); g.scale(s, s);
     g.drawImage(this.base, 0, 0);
     if (this.showProf) this.drawProfile(g, v);
     if (this.showMap) this.drawMap(g, v);
     if (L.kind === 'landscape') this.numbersLandscape(g, v, label); else this.numbersVertical(g, v, label);
     g.restore();
+    endStats();
   }
 
   drawProfile(g, v) {
@@ -303,7 +314,7 @@ export class Overlay {
       const cx = gx + Math.floor(k / 2) * colW, cy = bh - 132 * u + (k % 2) * 88 * u;
       if (cx + colW * 0.8 > this.right) return;
       text(g, cx, cy - 40 * u, lab, 20 * u, { weight: 600, fill: SOFT });
-      text(g, cx, cy, val + (unit ? ` ${unit}` : ''), 40 * u);
+      const s = val + (unit ? ` ${unit}` : ''); text(g, cx, cy, s, fitPx(g, s, 40 * u, colW - 14 * u));
     });
     if (label) this.chip(g, pad, 16 * u, label, 26 * u);
   }
@@ -315,7 +326,7 @@ export class Overlay {
     const st = this.smallStats(v).slice(0, 4), colw = (bw - 2 * pad) / st.length, yl = yb + 96;
     st.forEach(([lab, val, unit], k) => {
       text(g, pad + k * colw, yl, lab, 24, { weight: 600, fill: SOFT });
-      text(g, pad + k * colw, yl + 54, val + (unit ? ` ${unit}` : ''), 48);
+      const s = val + (unit ? ` ${unit}` : ''); text(g, pad + k * colw, yl + 54, s, fitPx(g, s, 48, colw - 18));
     });
   }
 

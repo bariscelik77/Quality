@@ -3,7 +3,7 @@
 // Adapted from AsanaReel (theyoginim/video/js/render.js), including its stall watchdog.
 import { drawCamera, sourceCrop, loadFonts } from './overlay.js';
 import { FxComposer } from './fx.js';
-import { titleCard, hasStats } from './encode.js';
+import { titleCard, hasStats, drawStats, statsAlpha } from './encode.js';
 import { drawStamp } from './brand.js';
 import { drawSummary, CARD_LEN } from './summary.js';
 
@@ -76,7 +76,7 @@ export async function renderVideo(job) {
     } else if (seg && v.readyState >= 2) {
       const t = v.currentTime, local = Math.max(0, t - seg.start), outT = done + local;
       seg.fx ? fx.frame(ctx, v, L, crop, seg, local) : drawCamera(ctx, v, L, crop);
-      if (hasStats(clip, t, job.overlay)) job.overlay.draw(ctx, clip.startUtc + t, seg.label);
+      if (hasStats(clip, t, job.overlay)) drawStats(ctx, job.overlay, clip.startUtc + t, seg.label, job.showTitle ? statsAlpha(outT) : 1);
       if (job.brand) drawStamp(ctx, W, H);
       if (job.showTitle && outT < TITLE_LEN + TITLE_FADE) titleCard(ctx, job, L, outT < TITLE_LEN ? 1 : 1 - (outT - TITLE_LEN) / TITLE_FADE);
       if (job.highlights && !seg.fx) {
