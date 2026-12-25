@@ -16,6 +16,7 @@ import { scanClip, brightnessAt, isDarkFrame } from './picture.js';
 import { summaryData } from './summary.js';
 import { initSummaryVideo } from './summary-video.js';
 import { initGoHome } from './go-home.js';
+import { refreshTabs, showTab, showDone } from './tabs.js';
 import { initOriginals } from './originals.js';
 import { ProOverlay, LOOKS, PLACES, MAP_LOOKS, GAUGES, FIELDS, FIELD_TR, DEFAULT_PREFS, hasPlace, gaugesFor, gaugeFor, applyPrefs, proPreset, shows, loadLookFonts } from './looks.js';
 
@@ -77,6 +78,8 @@ async function addFiles(files) {
   showViewer();
   if (vids.length) scanVideos();
   if (gpx) refreshSumCard();
+  if (gpx && st.ride && !st.clips.length) showTab('summary'); // only an activity file: the ride summary is what it can make
+  else if (vids.length) showTab('files');
 }
 
 // ---------- looking at the picture (movement, camera turns, zooms, dark parts) ----------
@@ -204,7 +207,8 @@ function refreshFiles() {
     [L('Avg speed', 'Ort. hız'), `${s.avgSpeed.toFixed(1)} km/h`], [L('Avg HR', 'Ort. nabız'), s.avgHr ? `${s.avgHr.toFixed(0)} bpm` : '–'], [L('Max HR', 'Maks. nabız'), s.maxHr ? `${s.maxHr.toFixed(0)} bpm` : '–'],
   ].map(([k, val]) => `<div><small>${k}</small><b>${val}</b></div>`).join('');
   $('#syncCard').hidden = !(st.ride && st.clips.length);
-  $('#outCard').hidden = !st.clips.length; // video-only reels work without an activity file
+  refreshTabs({ ride: !!st.ride, clips: !!st.clips.length });
+  $('#outCard').hidden = $('#titleCard').hidden = !st.clips.length; // video-only reels work without an activity file
   $('#noDataNote').hidden = !!st.ride; $('#dataChkRow').hidden = !st.ride; $('#ovStyle').hidden = !dataOn(); $('#ovPlace').hidden = !dataOn() || !classicBottom();
   $('#sumEndRow').hidden = !dataOn(); $('#kgRow').hidden = !dataOn() || !st.ride.powerEstimated;
   if (dataOn()) drawStylePanel();
@@ -377,7 +381,7 @@ function addMoment() {
 function showBeat() {
   const el = $('#beatInfo');
   if (!el) return;
-  el.textContent = !st.music ? L('Tip: add music below and the cuts follow its beat.', 'İpucu: aşağıdan müzik ekleyin, kesmeler ritmine uysun.')
+  el.textContent = !st.music ? L('Tip: add music in the Sound step and the cuts follow its beat.', 'İpucu: aşağıdan müzik ekleyin, kesmeler ritmine uysun.')
     : st.beats === 'busy' ? L('Finding the beat…', 'Ritim bulunuyor…')
     : st.beats ? L(`♪ ${Math.round(st.beats.bpm)} BPM: cuts land on the beat`, `♪ ${Math.round(st.beats.bpm)} BPM: kesmeler ritme oturuyor`)
     : L('Could not find a beat in this music; using the length mix.', 'Bu müzikte ritim bulunamadı; uzunluk karışımı kullanılıyor.');
@@ -444,7 +448,7 @@ async function doRender() {
   }
   const ac = new AbortController(); st.rendering = ac;
   const prog = $('#renProg'), bar = prog.querySelector('.bar'), lbl = prog.querySelector('.lbl');
-  prog.hidden = false; bar.style.width = '0'; $('#renderBtn').disabled = true; $('#result').hidden = true; goHome.hide();
+  prog.hidden = false; bar.style.width = '0'; $('#renderBtn').disabled = true; $('#result').hidden = true; goHome.hide(); showDone(false);
   const total = segs.reduce((a, x) => a + x.dur, 0);
   try {
     const job = {
@@ -473,7 +477,7 @@ async function doRender() {
       } }));
     }
     window.gtag?.('event', 'video_made', { mode: S.mode, shape: S.kind, seconds: Math.round(total) }); // anonymous usage count, no personal data
-    goHome.show(!out.saved);
+    goHome.show(!out.saved); showDone(true);
     if (out.saved) toast(L('Saved to the file you chose.', 'Seçtiğiniz dosyaya kaydedildi.'), 6000);
     else {
       const url = URL.createObjectURL(out.blob);
