@@ -8,4 +8,4 @@ body:not(.gated) .gate { display: none; }
 #gBtn { display: flex; justify-content: center; margin: 16px 0 8px; min-height: 44px; }
 #gMsg:empty { display: none; }
 #gMsg { color: #b42318; }
-.site-nav #gOut { margin-left: 10px; }
+.brand-top #gOut { margin-left: 6px; white-space: nowrap; }
