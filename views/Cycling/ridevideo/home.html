@@ -42,7 +42,7 @@
     "about": {"@id": "https://reelmetry.pages.dev/#webapp"}
   }
   </script>
-  <link rel="preload" as="image" href="img/film/film-wide.webp" media="(min-aspect-ratio: 1/1)">
+  <link rel="preload" as="image" href="img/film/film-wide-heartbeat.webp" media="(min-aspect-ratio: 1/1)">
   <link rel="preload" as="image" href="img/film/film-tall.webp" media="(max-aspect-ratio: 999/1000)">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -282,7 +282,7 @@
   <!-- Opening film and reels: compressed for the web. js/home.js loads the film that fits the screen. -->
   <section class="film" aria-label="Reelmetry film" data-i18n-attr="aria-label:fL">
     <div class="stage" id="stage">
-      <picture><source media="(max-aspect-ratio: 999/1000)" srcset="img/film/film-tall.webp"><img src="img/film/film-wide.webp" width="1920" height="1080" fetchpriority="high" alt="A cyclist rides along a glowing line that rises into a mountain wave" data-i18n-attr="alt:fI"></picture>
+      <picture><source media="(max-aspect-ratio: 999/1000)" srcset="img/film/film-tall.webp"><img src="img/film/film-wide-heartbeat.webp" width="1920" height="1080" fetchpriority="high" alt="A cyclist rides along a glowing line that rises into a mountain wave" data-i18n-attr="alt:fI"></picture>
       <video id="film" muted loop playsinline webkit-playsinline disablepictureinpicture preload="none" tabindex="-1" aria-hidden="true"></video>
       <a class="btn btn-ride go for-desktop" href="index.html" data-i18n="fGo">Make a reel for free</a>
       <a class="btn btn-ride go for-phone" href="#app" data-i18n="fApp">Explore the apps</a>
@@ -545,6 +545,6 @@ window.I18N_TR = {
 </script>
 <script src="../../../assets/js/lang.js"></script>
 <script src="js/stores.js"></script>
-<script src="js/home.js?v=2"></script>
+<script src="js/home.js?v=3"></script>
 </body>
 </html>
