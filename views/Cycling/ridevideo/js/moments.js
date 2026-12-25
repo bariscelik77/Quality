@@ -23,3 +23,69 @@ export function pickMoments(o) {
   const order = clipOrder(clips, true);
   return segs.sort((a, b) => order.indexOf(a.clip) - order.indexOf(b.clip) || a.start - b.start);
 }
+
+const seconds = segs => segs.reduce((t, x) => t + x.dur, 0);
+
+/**
+ * Lengthens (or trims) the moments until they add up to len, inside their video, the activity and the space between
+ * neighbours, and never into a dark second. lastOnly keeps cuts on the beat: the last moment grows, an earlier one only if it can't.
+ */
+export function fitLength(segs, len, { ride, clips, picture, lastOnly = false, stretch = 1.5 }) {
+  const over = seconds(segs) - len;
+  if (over > 1e-6) { const k = len / seconds(segs); segs.forEach(s => { s.dur *= k; }); return segs; }
+  const most = segs.map(s => Math.max(s.dur * stretch, s.dur + 0.5));
+  const grow = (s, i, want) => {
+    const c = clips[s.clip], inRide = ride && !c.noStats && c.startUtc != null, end = s.start + s.dur, mates = segs.filter(x => x !== s && x.clip === s.clip);
+    let hi = c.duration - 0.05, lo = 0.05;
+    if (inRide) { hi = Math.min(hi, ride.t0 + ride.n - 1 - c.startUtc); lo = Math.max(lo, ride.t0 - c.startUtc); }
+    for (const x of mates) { if (x.start >= s.start) hi = Math.min(hi, x.start); else lo = Math.max(lo, x.start + x.dur); }
+    const pic = picture?.get(s.clip);
+    if (pic) {
+      for (let q = Math.floor(end); q < hi; q++) if (pic[q] < 0) { hi = Math.max(end, q); break; }
+      for (let q = Math.ceil(s.start) - 1; q >= lo; q--) if (pic[q] < 0) { lo = Math.min(s.start, q + 1); break; }
+    }
+    want = Math.min(want, most[i] - s.dur);
+    const right = Math.max(0, Math.min(want, hi - end)), left = Math.max(0, Math.min(want - right, s.start - lo));
+    s.start -= left; if (s.utc != null) s.utc -= left;
+    s.dur += right + left;
+    return right + left;
+  };
+  let need = -over;
+  if (lastOnly) { for (let i = segs.length - 1; i >= 0 && need > 1e-3; i--) need -= grow(segs[i], i, need); return segs; }
+  for (let round = 0; round < 12 && need > 1e-3; round++) {
+    let got = 0; const part = need / segs.length;
+    segs.forEach((s, i) => { got += grow(s, i, part); });
+    if (got < 1e-4) break;
+    need -= got;
+  }
+  return segs;
+}
+
+/** in short footage moments can run past the end of their video or show the same part twice: cut that off, so the length is real */
+function tidy(segs, clips) {
+  const short = (s, to) => { s.dur = Math.min(s.dur, to - s.start); };
+  for (const s of segs) short(s, clips[s.clip].duration - 0.05);
+  const inTime = [...segs].sort((a, b) => a.clip - b.clip || a.start - b.start);
+  inTime.forEach((s, i) => { const x = inTime[i + 1]; if (x?.clip === s.clip) short(s, x.start); });
+  return segs.filter(s => s.dur >= 0.25);
+}
+
+/** pickMoments, with the moments adding up to len exactly whenever the videos allow it */
+export function pickReel(o) {
+  const n = Math.max(1, Math.round(o.len / o.clipLen)), beats = !!o.auto?.beats;
+  const plan = o.auto ? [[1, 1.5]] : [];
+  // as many equal moments as come closest to the chosen moment length; when the videos are short, a few more and shorter ones
+  if (!o.auto) for (let k = n; k <= n + 4; k++) plan.push([1, 1.25, o.len / k]);
+  // still short: moments picked for a longer reel sit closer together, and are then trimmed to this length
+  if (!beats) for (const more of [1.15, 1.3, 1.5]) plan.push([more, 1.5, o.auto ? o.clipLen : Math.min(o.clipLen, o.len)]);
+  let best = null, why = null;
+  for (const [more, stretch, clipLen] of plan) {
+    try {
+      const segs = fitLength(tidy(pickMoments({ ...o, len: o.len * more, clipLen: clipLen ?? o.clipLen }), o.clips), o.len, { ...o, lastOnly: beats, stretch });
+      if (!best || seconds(segs) > seconds(best) + 0.05) best = segs;
+      if (seconds(best) >= o.len - 0.05) break;
+    } catch (e) { why = why || e; }
+  }
+  if (!best && why) throw why;
+  return best || [];
+}

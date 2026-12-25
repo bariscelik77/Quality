@@ -6,7 +6,7 @@ import { probe, findCandidates, readStampCandidate, resolveSync, applySync, fixE
 import { makeLayout, sourceCrop, loadFonts, fmtTime, camera } from './overlay.js';
 import { fullSegments, clipOrder } from './highlights.js';
 import { swapMoment, assignFx, rng } from './edit.js';
-import { pickMoments } from './moments.js';
+import { pickReel } from './moments.js';
 import { FxComposer, FX_NAMES } from './fx.js';
 import { analyseBeats } from './beats.js';
 import { renderVideo, pickMime } from './render.js';
@@ -24,7 +24,7 @@ const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const L = (en, tr) => (window.I18N ? window.I18N.L(en, tr) : en);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const fmt = t => fmtTime(t).replace(/^0(\d:)/, '$1');
+const fmt = t => fmtTime(t + 0.02).replace(/^0(\d:)/, '$1');
 const parseTime = s => { const p = String(s).trim().split(':').map(Number); return !s || p.some(n => !Number.isFinite(n)) ? null : p.reduce((a, b) => a * 60 + b, 0); };
 let toastT;
 const toast = (m, ms = 3500) => { const el = $('#toast'); el.textContent = m; el.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), ms); };
@@ -244,23 +244,27 @@ function rebuildOverlay() {
 }
 
 // ---------- highlights / auto edit ----------
-/** longest highlight video allowed: the synced footage (all footage without an activity file), and never more than 10 minutes */
+/** the chosen length is the whole video: the moments plus the Activity story at the end, when it is on (Prof, 25 Dec 2026; as in the phone app) */
+const storyLen = () => (S.sumCard && dataOn() ? CARD_LEN : 0);
+/** longest highlight video allowed: the synced footage (all footage without an activity file) plus the story, and never more than 10 minutes */
 const LEN_CAP = 600;
 function maxLen() {
   const cov = st.ride
     ? st.clips.reduce((a, c) => a + c.duration * (c.noStats ? 1 : covered(c, st.ride)), 0)
     : st.clips.reduce((a, c) => a + c.duration, 0);
-  return Math.max(5, Math.min(LEN_CAP, Math.floor(cov)));
+  return Math.max(5, Math.min(LEN_CAP, Math.floor(cov) + storyLen()));
 }
-/** what the clips really give: whole moments of the chosen length, spaced apart, are fewer seconds than the footage */
-let reach = Infinity;
-const askLen = () => Math.max(Math.min(5, maxLen()), Math.min(+S.hlLen || 60, maxLen(), Math.floor(reach)));
-const clampLen = x => { const lim = Math.min(maxLen(), Math.floor(reach)); return Math.round(Math.min(lim, Math.max(Math.min(5, lim), Number.isFinite(x) && x > 0 ? x : 60))); };
-/** can this length be made (at most one moment short)? */
-const canLen = len => !st.clips.length || len < Math.min(maxLen(), reach) + Math.min(+S.hlClip || 5, 5) - 0.01;
+const minLen = () => (storyLen() ? 8 : 5);
+/** what the clips really give, story included: moments spaced apart are fewer seconds than the footage */
+let reach = Infinity, fits = {};
+const askLen = () => Math.max(Math.min(minLen(), maxLen()), Math.min(+S.hlLen || 60, maxLen(), Math.floor(reach + 0.05)));
+const clampLen = x => { const lim = Math.min(maxLen(), Math.floor(reach + 0.05)); return Math.round(Math.min(lim, Math.max(Math.min(minLen(), lim), Number.isFinite(x) && x > 0 ? x : 60))); };
+/** can the videos really fill this length? */
+const canLen = len => !st.clips.length || !!fits[len];
 function showLens() {
   const len = st.clips.length ? askLen() : +S.hlLen;
-  $('#hlLen').value = String(len); if (st.clips.length) $('#hlLen').max = Math.min(maxLen(), Math.floor(reach));
+  $('#hlLen').value = String(len); if (st.clips.length) $('#hlLen').max = Math.min(maxLen(), Math.floor(reach + 0.05));
+  $('#hlLen').min = minLen();
   $$('[data-len]').forEach(b => {
     const ok = canLen(+b.dataset.len);
     b.disabled = !ok; b.title = ok ? '' : L('Not enough footage for this length', 'Bu uzunluk için yeterli görüntü yok');
@@ -280,15 +284,16 @@ function showMax() {
 /** picks the clips again (settings changed, files changed, or "Shuffle") */
 function refreshHighlights() {
   const list = $('#hlList');
-  st.segs = []; st.banned = []; st.edited = false;
+  st.segs = []; st.banned = []; st.edited = false; fits = {};
   if (!st.clips.length) { list.innerHTML = ''; studio?.P.load(); return; }
-  const pick = len => pickMoments({ ride: st.ride, clips: st.clips, len, clipLen: +S.hlClip, sport: st.sport, seed: st.seed, picture: pictureMap(),
+  const story = storyLen(), pick = len => pickReel({ ride: st.ride, clips: st.clips, len: Math.max(1, len - story), clipLen: +S.hlClip, sport: st.sport, seed: st.seed, picture: pictureMap(),
       auto: S.mode === 'auto' ? { pace: S.pace, transition: S.trans, zoom: S.fxZoom, shake: S.fxShake, keepOrder: S.keepOrder, beats: st.music && st.beats !== 'busy' ? st.beats : null } : null });
   reach = Infinity;
   try {
-    const most = pick(maxLen());
-    reach = most.reduce((t, x) => t + x.dur, 0) || Infinity;
-    st.segs = askLen() >= Math.floor(reach) ? most : pick(askLen());
+    const most = pick(maxLen()), whole = segs => segs.reduce((t, x) => t + x.dur, story);
+    reach = most.length ? whole(most) : Infinity;
+    st.segs = askLen() >= Math.floor(reach + 0.05) ? most : pick(askLen());
+    for (const len of $$('[data-len]').map(b => +b.dataset.len)) fits[len] = len <= maxLen() && (len === askLen() ? whole(st.segs) : whole(pick(len))) >= len - 0.25;
     showLens();
     if (!st.segs.length) throw new Error('too short');
     drawList();
@@ -667,7 +672,7 @@ function bind() {
   autoSet('#paceSel', 'pace'); autoSet('#transSel', 'trans'); autoSet('#fxZoom', 'fxZoom', 'checked'); autoSet('#fxShake', 'fxShake', 'checked'); autoSet('#keepOrder', 'keepOrder', 'checked');
   $('#showLabels').onchange = e => { S.showLabels = e.target.checked; save(); };
   $('#reroll').onclick = () => { st.seed = (st.seed * 48271 + 11) % 2147483647; refreshHighlights(); };
-  $('#showData').onchange = e => { S.showData = e.target.checked; save(); rebuildOverlay(); refreshFiles(); studio.P.load(); };
+  $('#showData').onchange = e => { S.showData = e.target.checked; save(); rebuildOverlay(); refreshFiles(); keepOrPick(); };
   bindOverlayDrag();
   $$('[data-ov]').forEach(b => (b.onclick = () => showOv(b.dataset.ov)));
   $('#ovMap').onchange = e => setOv({ map: e.target.checked });
@@ -682,7 +687,7 @@ function bind() {
   $('#titleIn').onchange = () => { story.refresh(); studio.P.load(); };
   $('#sportSel').onchange = e => { st.sport = e.target.value; estimatePower(); refreshFiles(); rebuildOverlay(); keepOrPick(); };
   $('#totalKg').onchange = e => { S.totalKg = Math.min(160, Math.max(40, +e.target.value || 85)); e.target.value = S.totalKg; S.ov = { ...S.ov, totalKg: S.totalKg }; save(); estimatePower(); rebuildOverlay(); if (dataOn()) drawStylePanel(); };
-  $('#sumEnd').onchange = e => { S.sumCard = e.target.checked; save(); studio.P.load(); };
+  $('#sumEnd').onchange = e => { S.sumCard = e.target.checked; save(); keepOrPick(); applyUI(); };
   $('#showTitle').onchange = e => { S.showTitle = e.target.checked; save(); };
   $('#maxHr').onchange = e => { S.maxHr = +e.target.value || 185; save(); rebuildOverlay(); if (dataOn()) drawStylePanel(); };
   $('#stampSel').onchange = e => { S.stamp = e.target.value; save(); rebuildOverlay(); };

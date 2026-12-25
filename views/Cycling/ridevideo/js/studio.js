@@ -8,7 +8,7 @@ import { fmtNaive, parseNaive } from './sync.js';
 
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const short = t => fmtTime(t).replace(/^0(\d:)/, '$1');
+const short = t => fmtTime(t + 0.02).replace(/^0(\d:)/, '$1');
 const OK = '<svg class="st ok" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.2"/><path d="M6.4 10.3l2.5 2.5 4.8-5.3"/></svg>';
 const WARN = '<svg class="st warn" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.2"/><path d="M10 5.6v5.6M10 14v.4"/></svg>';
 
