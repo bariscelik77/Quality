@@ -2,6 +2,7 @@
 // Port of the desktop app's overlay.py / preview.py.
 import { beginStats, endStats, glare, halo } from './contrast.js';
 import { FIELDS, detectSport, presetStyle, fieldValue, cadenceMultiplier, fmtPace } from './fields.js';
+import { units } from './units.js';
 
 export const FONT = 'Barlow';
 const WHITE = '#fff', SOFT = 'rgba(255,255,255,.67)', ACCENT = '#ff7a3d';
@@ -337,8 +338,8 @@ export class Overlay {
     const local = new Date((s.start.getTime() / 1000 + this.tzHours * 3600) * 1000);
     const mon = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][local.getUTCMonth()];
     const date = `${local.getUTCDate()} ${mon} ${local.getUTCFullYear()}  ·  ${String(local.getUTCHours()).padStart(2, '0')}:${String(local.getUTCMinutes()).padStart(2, '0')}`;
-    const bits = [`${s.km.toFixed(1)} km`, `${s.gain.toFixed(0)} m climb`, fmtTime(s.moving),
-      this.sport === 'running' || this.sport === 'walking' ? `${fmtPace(s.avgSpeed)} /km avg` : `${s.avgSpeed.toFixed(1)} km/h avg`];
+    const bits = [`${units.dist(s.km).toFixed(1)} ${units.distUnit}`, `${units.height(s.gain).toFixed(0)} ${units.heightUnit} climb`, fmtTime(s.moving),
+      this.sport === 'running' || this.sport === 'walking' ? `${fmtPace(units.speed(s.avgSpeed))} /${units.distUnit} avg` : `${units.speed(s.avgSpeed).toFixed(1)} ${units.speedUnit} avg`];
     if (s.avgHr) bits.push(`${s.avgHr.toFixed(0)} bpm avg`);
     g.save(); g.globalAlpha = alpha;
     const title = String(this.title || '').replace(/_+/g, ' ').replace(/\s+/g, ' ').trim();

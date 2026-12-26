@@ -14,6 +14,7 @@ import { initStory } from './summary-video.js';
 import { CARD_LEN } from './summary.js';
 import { initGoHome } from './go-home.js';
 import { initStudio, covered, needsCheck } from './studio.js';
+import { initUnits } from './units.js';
 
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -445,6 +446,7 @@ function bind() {
   $('#showData').onchange = e => { S.showData = e.target.checked; save(); rebuildOverlay(); refreshFiles(); refreshHighlights(); };
   $('#sportSel').onchange = e => { st.sport = e.target.value; rebuildOverlay(); refreshHighlights(); };
   $('#maxHr').onchange = e => { S.maxHr = +e.target.value || 185; save(); rebuildOverlay(); };
+  initUnits(S, () => { save(); rebuildOverlay(); refreshFiles(); if (st.clips.length) refreshHighlights(); story.refresh(); });
   $('#stampSel').onchange = e => { S.stamp = e.target.value; save(); rebuildOverlay(); };
   const pct = () => { $('#camPct').textContent = `${Math.round(S.camVol * 100)}%`; studio.P.volume(); };
   $('#camVol').oninput = e => { S.camVol = +e.target.value; save(); pct(); };

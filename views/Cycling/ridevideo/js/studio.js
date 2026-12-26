@@ -5,6 +5,7 @@
 import { createPlayer, createThumbs } from './player.js';
 import { fmtTime, camera } from './overlay.js';
 import { fmtNaive, parseNaive } from './sync.js';
+import { units } from './units.js';
 
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -172,7 +173,7 @@ export function initStudio(x) {
   }
   function files() {
     const r = st.ride, s = r?.summary();
-    $('#rideLine').innerHTML = r ? `<b>${esc(st.rideFile)}</b> • ${s.km.toFixed(1)} km • ${fmtTime(s.moving)}${r.has.hr ? '' : ` • ${L('no heart rate in this file', 'bu dosyada nabız yok')}`}` : L('No activity file: the video has no numbers.', 'Etkinlik dosyası yok: videoda rakam yok.');
+    $('#rideLine').innerHTML = r ? `<b>${esc(st.rideFile)}</b> • ${units.dist(s.km).toFixed(1)} ${units.distUnit} • ${fmtTime(s.moving)}${r.has.hr ? '' : ` • ${L('no heart rate in this file', 'bu dosyada nabız yok')}`}` : L('No activity file: the video has no numbers.', 'Etkinlik dosyası yok: videoda rakam yok.');
     $('#fileList').innerHTML = st.clips.map((c, i) => {
       const bad = needsCheck(c, r), txt = !r ? `${short(c.duration)} • ${c.width}×${c.height}` : c.noStats ? L('Kept without stats', 'Rakamsız kullanılıyor') : bad ? L('No overlap with the activity', 'Etkinlikle örtüşmüyor') : L('Time overlap found', 'Zamanı eşleşti');
       return `<li><button type="button" data-clip="${i}" class="${pick === i ? 'on' : ''}"><i class="pic"></i><span class="nm" title="${esc(c.name)}">${esc(c.name)}<small class="${!r || c.noStats ? '' : bad ? 'warn' : 'ok'}">${txt}</small></span>${!r || c.noStats ? '' : bad ? WARN : OK}</button></li>`;

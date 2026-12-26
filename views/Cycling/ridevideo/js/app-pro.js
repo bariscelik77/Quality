@@ -17,6 +17,7 @@ import { initStory } from './summary-video.js';
 import { CARD_LEN } from './summary.js';
 import { initGoHome } from './go-home.js';
 import { initStudio, covered, needsCheck } from './studio.js';
+import { units, initUnits, relabel } from './units.js';
 import { initOriginals } from './originals.js';
 import { ProOverlay, LOOKS, PLACES, MAP_LOOKS, GAUGES, FIELDS, FIELD_TR, DEFAULT_PREFS, hasPlace, gaugesFor, gaugeFor, applyPrefs, proPreset, shows, loadLookFonts } from './looks.js';
 
@@ -585,7 +586,7 @@ function drawStylePanel() {
   if (!st.ride) return;
   const p = S.ov, grid = $('#lookGrid'), shot = lookShot(), tall = S.kind !== 'landscape';
   grid.classList.toggle('tall', tall);
-  const key = [st.rideFile, st.sport, S.maxHr, S.totalKg, JSON.stringify({ ...p, look: 0 }), window.I18N?.lang, S.kind, shot?.key].join('|');
+  const key = [st.rideFile, st.sport, S.maxHr, S.totalKg, units.miles, JSON.stringify({ ...p, look: 0 }), window.I18N?.lang, S.kind, shot?.key].join('|');
   if (grid.dataset.key !== key) {
     grid.innerHTML = LOOKS.map(([k, en, tr]) => `<button type="button" data-look="${k}"><canvas width="${tall ? 270 : 400}" height="${tall ? 480 : 225}"></canvas>${esc(L(en, tr))}</button>`).join('');
     $$('#lookGrid [data-look]').forEach(b => { drawThumb(b.querySelector('canvas'), b.dataset.look); b.onclick = () => setOv({ look: b.dataset.look }); });
@@ -690,6 +691,12 @@ function bind() {
   $('#sumEnd').onchange = e => { S.sumCard = e.target.checked; save(); keepOrPick(); applyUI(); };
   $('#showTitle').onchange = e => { S.showTitle = e.target.checked; save(); };
   $('#maxHr').onchange = e => { S.maxHr = +e.target.value || 185; save(); rebuildOverlay(); if (dataOn()) drawStylePanel(); };
+  initUnits(S, () => {
+    save(); rebuildOverlay(); refreshFiles(); if (dataOn()) drawStylePanel();
+    // moments changed by hand stay; only their names change
+    if (st.edited) { st.segs.forEach(x => (x.label = relabel(x.label))); drawList(); studio.P.load(); } else if (st.clips.length) refreshHighlights();
+    story.refresh();
+  });
   $('#stampSel').onchange = e => { S.stamp = e.target.value; save(); rebuildOverlay(); };
   $('#musicVol').oninput = e => { S.musicVol = +e.target.value; save(); pct(); };
   const pct = () => { $('#musicPct').textContent = `${Math.round(S.musicVol * 100)}%`; $('#camPct').textContent = `${Math.round(S.camVol * 100)}%`; studio.P.volume(); };
