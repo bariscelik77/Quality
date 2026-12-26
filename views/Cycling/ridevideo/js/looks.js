@@ -3,6 +3,7 @@
 // overlay_prefs.dart and lib/src/ride/sports.dart), drawn on a 2D canvas.
 // "Classic" at the bottom keeps the web app's own overlay (with move and resize); every other look is drawn here.
 import { Overlay } from './overlay.js';
+import { units } from './units.js';
 import { beginStats, endStats, glare, halo } from './contrast.js';
 import { fmtPace, cadenceMultiplier, detectSport } from './fields.js';
 
@@ -168,10 +169,10 @@ export class ProOverlay {
     const n = (x, d = 0) => (fin(x) ? x.toFixed(d) : '--');
     switch (f) {
       case 'hr': return [n(v.hr), 'BPM'];
-      case 'speed': return [n(v.speed), 'KM/H'];
-      case 'pace': return [fmtPace(v.speed), '/KM'];
-      case 'dist': return [n(v.dist / 1000, 2), 'KM'];
-      case 'elev': return [n(v.ele), 'M'];
+      case 'speed': return [n(units.speed(v.speed)), units.speedUnit.toUpperCase()];
+      case 'pace': return [fmtPace(units.speed(v.speed)), `/${units.distUnit.toUpperCase()}`];
+      case 'dist': return [n(units.dist(v.dist / 1000), 2), units.distUnit.toUpperCase()];
+      case 'elev': return [n(units.height(v.ele)), units.heightUnit.toUpperCase()];
       case 'grade': return [fin(v.grade) && Math.abs(v.grade) >= 0.5 ? `${v.grade > 0 ? '+' : ''}${v.grade.toFixed(0)}` : '0', '%'];
       case 'time': { const s = Math.max(0, Math.floor(v.t - this.ride.t0)), h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), r = s % 60, two = x => String(x).padStart(2, '0');
         return [h ? `${h}:${two(m)}:${two(r)}` : `${two(m)}:${two(r)}`, '']; }
@@ -530,7 +531,7 @@ export class ProOverlay {
       const rest = fields.slice(1, 4), x0 = m + vp.width + 6 * d, colW = (w - m - x0) / Math.max(rest.length, 1);
       rest.forEach((g2, i) => {
         const [gv, gu] = this.fieldText(g2, v), gp = this.lay(gv, 7 * d, this.valueColor(g2, v), 800);
-        const label = !gu ? F[g2].short : g2 === 'elev' ? 'M ELEV' : g2 === 'power' && !this.ride.powerEstimated ? 'WATTS' : gu;
+        const label = !gu ? F[g2].short : g2 === 'elev' ? `${gu} ELEV` : g2 === 'power' && !this.ride.powerEstimated ? 'WATTS' : gu;
         const lp = this.lay(label, 1.9 * d, WHITE, 600, { spacing: 0.2 * d });
         const cx = x0 + colW * (i + 0.5), right = i === rest.length - 1;
         gp.paint(right ? w - m - gp.width : cx - gp.width / 2, base - gp.height);
@@ -538,11 +539,11 @@ export class ProOverlay {
       });
     }
     const markY = rowTop - 3.4 * d, small = 1.8 * d;
-    this.lay('0 KM', small, WHITE, 600, { spacing: 0.2 * d }).paint(m, markY);
-    const total = this.lay(`${Math.round(this.d.dist[this.n - 1] / 1000)} KM`, small, WHITE, 600, { spacing: 0.2 * d });
+    this.lay(`0 ${units.distUnit.toUpperCase()}`, small, WHITE, 600, { spacing: 0.2 * d }).paint(m, markY);
+    const total = this.lay(`${Math.round(units.dist(this.d.dist[this.n - 1] / 1000))} ${units.distUnit.toUpperCase()}`, small, WHITE, 600, { spacing: 0.2 * d });
     total.paint(w - m - total.width, markY);
     const hasEle = this.has('ele');
-    if (hasEle) { const gain = this.lay(`+${Math.round(this.gainLoss(v)[0])} M CLIMBED`, small, WHITE, 600, { spacing: 0.2 * d }); gain.paint((w - gain.width) / 2, markY); }
+    if (hasEle) { const gain = this.lay(`+${Math.round(units.height(this.gainLoss(v)[0]))} ${units.heightUnit.toUpperCase()} CLIMBED`, small, WHITE, 600, { spacing: 0.2 * d }); gain.paint((w - gain.width) / 2, markY); }
     const rh = 12 * d, rx = m, ry = markY - 1.6 * d - rh, rw = w - 2 * m, frac = this.progress(v);
     if (hasEle) {
       const e = this.d.ele, n = e.length;
@@ -716,7 +717,7 @@ export class ProOverlay {
     return y0 + vp.height + 0.8 * u;
   }
   arcScale(f) {
-    if (f === 'speed' || f === 'pace') { let top = 0; for (const s of this.d.speed) if (fin(s)) top = Math.max(top, s); return [0, Math.max(30, Math.ceil(top / 10) * 10)]; }
+    if (f === 'speed' || f === 'pace') { let top = 0; for (const s of this.d.speed) if (fin(s)) top = Math.max(top, s); return [0, Math.max(units.miles ? 20 : 30, Math.ceil(units.speed(top) / 10) * 10)]; }
     if (f === 'cad') return [0, 130];
     if (f === 'hr') return [60, this.maxHr];
     return [0, 1];
@@ -726,7 +727,7 @@ export class ProOverlay {
     const stroke = s * 0.07, cx = x + s / 2, cy = y + s / 2, rad = (s - stroke) / 2;
     const sweep = (Math.PI * 220) / 180, start = mirror ? (Math.PI * 140) / 180 : Math.PI;
     const [lo, hi] = this.arcScale(f);
-    const now = f === 'speed' || f === 'pace' ? v.speed : f === 'cad' ? v.cad : f === 'hr' ? v.hr : NaN;
+    const now = f === 'speed' || f === 'pace' ? units.speed(v.speed) : f === 'cad' ? v.cad : f === 'hr' ? v.hr : NaN;
     const scaled = ['speed', 'pace', 'cad', 'hr'].includes(f);
     const frac = !scaled ? this.fraction(f, v) : fin(now) ? Math.min(1, Math.max(0, (now - lo) / (hi - lo))) : 0;
     this.arc(cx, cy, rad, start, sweep, 'rgba(255,255,255,.25)', stroke);
@@ -936,8 +937,8 @@ export class ProOverlay {
         });
       }
       case 'gainLoss': {
-        const [gain, loss] = this.gainLoss(v), gp = this.lay(String(Math.round(gain)), 4.2 * k * u, WHITE, 800), lpv = this.lay(String(Math.round(loss)), 4.2 * k * u, WHITE, 800);
-        const gl = this.lay('M GAIN', 1.2 * u, WHITE, 600), ll = this.lay('M LOSS', 1.2 * u, WHITE, 600), tri = 1.6 * k * u;
+        const [gain, loss] = this.gainLoss(v), gp = this.lay(String(Math.round(units.height(gain))), 4.2 * k * u, WHITE, 800), lpv = this.lay(String(Math.round(units.height(loss))), 4.2 * k * u, WHITE, 800);
+        const gl = this.lay(`${units.heightUnit.toUpperCase()} GAIN`, 1.2 * u, WHITE, 600), ll = this.lay(`${units.heightUnit.toUpperCase()} LOSS`, 1.2 * u, WHITE, 600), tri = 1.6 * k * u;
         const colW = tri * 1.6 + Math.max(gp.width, gl.width), tw = colW * 2 + 2.4 * u, th = gp.height + 0.4 * u + gl.height;
         return T(tw, th, (x, y) => {
           const col = (cx, vp, lab, up) => {
@@ -963,7 +964,7 @@ export class ProOverlay {
       case 'progress': {
         const pw = (big ? 26 : 20) * u, lp = this.lay('DISTANCE', 1.3 * u, WHITE, 600, { spacing: 0.15 * u }), vp = this.lay(val, 4 * k * u, WHITE, 800);
         const up = this.lay(un.toLowerCase(), 1.5 * k * u, WHITE, 600), sp = this.lay('START', 1.1 * u, W70, 600);
-        const ep = this.lay(`${Math.round(this.d.dist[this.n - 1] / 1000)} KM`, 1.1 * u, W70, 600), bh = u, th = vp.height + 0.6 * u + bh + 0.5 * u + sp.height;
+        const ep = this.lay(`${Math.round(units.dist(this.d.dist[this.n - 1] / 1000))} ${units.distUnit.toUpperCase()}`, 1.1 * u, W70, 600), bh = u, th = vp.height + 0.6 * u + bh + 0.5 * u + sp.height;
         return T(pw, th, (x, y) => {
           lp.paint(x, y + vp.height - lp.height); up.paint(x + pw - up.width, y + vp.height - up.height - 0.2 * u); vp.paint(x + pw - up.width - 0.5 * u - vp.width, y);
           const by = y + vp.height + 0.6 * u; this.rrect(x, by, pw, bh, bh / 2, 'rgba(255,255,255,.33)');

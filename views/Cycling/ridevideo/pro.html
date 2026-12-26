@@ -255,7 +255,9 @@
         <div data-ovp="stats" hidden>
           <p class="fine" id="numsHelp"></p>
           <div class="nums" id="numList"></div>
-          <div class="line"><label for="maxHr" data-i18n="maxhr">Your max heart rate</label> <input type="number" id="maxHr" min="120" max="230"></div>
+          <div class="line"><label for="unitsOv" data-i18n="unitsL">Units</label>
+          <select id="unitsOv" data-units><option value="km" data-i18n="unKm">Kilometres, metres</option><option value="mi" data-i18n="unMi">Miles, feet</option></select></div>
+        <div class="line"><label for="maxHr" data-i18n="maxhr">Your max heart rate</label> <input type="number" id="maxHr" min="120" max="230"></div>
           <div id="kgRow" hidden>
             <div class="line"><label for="totalKg" data-i18n="kg">Rider + bike weight (kg)</label> <input type="number" id="totalKg" min="40" max="160" step="1" value="85"></div>
             <p class="fine" data-i18n="kgNote">No power meter in this file, so power is estimated from speed, slope and weight, and marked “est.”.</p>
@@ -312,6 +314,8 @@
       <h2 data-i18n="goStory">Activity story</h2>
       <p class="sub" data-i18n="svHow">6 seconds, animated route and numbers</p>
       <label class="full"><span data-i18n="stTitle">Story title</span> <input type="text" id="storyTitle" maxlength="80"></label>
+      <div class="line"><label for="unitsSt" data-i18n="unitsL">Units</label>
+          <select id="unitsSt" data-units><option value="km" data-i18n="unKm">Kilometres, metres</option><option value="mi" data-i18n="unMi">Miles, feet</option></select></div>
       <div class="sw-list" id="storyItems"></div>
       <button class="btn add" id="sumPlay" type="button" data-i18n="stPlay">Play 6-second preview</button>
       <p class="more"><button class="link" type="button" id="storyFileBtn" data-i18n="stOther">Another activity file</button> <button class="link" type="button" id="storyVidBtn" data-i18n="stVid">Add videos to make a reel</button></p>
@@ -384,7 +388,7 @@
       </div>
     </details>
   <p class="fine about"><span data-i18n="about">Private Pro page. The public free version:</span> <a href="./" data-i18n="aboutL">Reelmetry</a> · <a href="#privacy" data-i18n="pT">Privacy</a></p>
-  <p class="fine upd" data-i18n="updated">Last updated: 25 Dec 2026</p>
+  <p class="fine upd" data-i18n="updated">Last updated: 26 Dec 2026</p>
 </dialog>
 
 <div class="toast" id="toast" role="status"></div>
@@ -395,7 +399,7 @@ window.I18N_TR = {
   sumEnd: 'Etkinlik hikâyesiyle bitir (4 sn)', kg: 'Sürücü + bisiklet ağırlığı (kg)', kgNote: 'Bu dosyada güç ölçer yok; güç, hız, eğim ve ağırlıktan tahmin edilir ve “est.” ile gösterilir.',
   orT: 'Müzik kitaplığı', orNote: 'Reelmetry için bestelendi. Videolarınızda ücretsiz kullanabilirsiniz.',
   hlHow: 'Anlar nasıl seçilir: her video reelden adil bir pay alır. Hız, nabız ve tırmanışla birlikte görüntüdeki hareket, kamera dönüşleri ve zoom sayılır; karanlık kısımlar çıkarılır',
-  __title: 'Reelmetry Pro | Borevo Labs', navA: 'Nasıl çalışır', navC: 'Yardım', navD: 'Web editörü', updated: 'Son güncelleme: 25 Aralık 2026',
+  __title: 'Reelmetry Pro | Borevo Labs', navA: 'Nasıl çalışır', navC: 'Yardım', navD: 'Web editörü', updated: 'Son güncelleme: 26 Aralık 2026',
   brand: 'Reelmetry Pro: tüm özellikler açık. Reelmetry logosu köşede kalır.', pT: 'Gizlilik',
   note: 'Video oluşturmak için <b>Chrome</b> veya <b>Edge</b> yüklü bir dizüstü ya da masaüstü bilgisayar gerekir. Bu cihazda göz atabilirsiniz ama video yapamazsınız.', h1: 'Ne yapmak istersiniz?',
   lede: 'Bir başlangıç noktası seçin ya da dosyalarınızı buraya bırakın.', pickG: 'Etkinlik dosyası seç', sport: 'Spor (videoda gösterilecek değerleri belirler)',
@@ -406,7 +410,7 @@ window.I18N_TR = {
   fine: 'Rakamlar görüntüyle eşleşene kadar tüm klipleri kaydırın', shiftMin: 'Dakika kaydır', stampBtn: 'Videoya basılı tarihi oku', stampNote: 'Köşeye tarih ve saat basan kameralar için',
   mH: 'Öne çıkanlar', mF: 'Tüm video', len: 'Reel uzunluğu', each: 'Her anın uzunluğu', from: 'Başlangıç', to: 'bitiş', ph: 'oynatma noktası',
   fullNote: 'Tüm sürüşler biraz zaman alır; ilerleme çubuğu kalan süreyi gösterir. Önce dosyanın nereye kaydedileceğini seçersiniz.', title: 'Başlık', showT: 'Başta başlık kartı',
-  maxhr: 'Maksimum nabzınız', stamp: 'Videoya basılı tarih', stZ: 'Yakınlaştırıp gizle', stO: 'Yok ya da olduğu gibi bırak', music: 'Kendi müziğim', remove: 'Kaldır', mvol: 'Müzik',
+  maxhr: 'Maksimum nabzınız', unitsL: 'Birimler', unKm: 'Kilometre, metre', unMi: 'Mil, fit', stamp: 'Videoya basılı tarih', stZ: 'Yakınlaştırıp gizle', stO: 'Yok ya da olduğu gibi bırak', music: 'Kendi müziğim', remove: 'Kaldır', mvol: 'Müzik',
   cvol: 'Kamera sesi', render: 'Videoyu dışa aktar', cancel: 'İptal', goHome: 'Ana ekrana dön', rt: 'Video bu bilgisayarda hazırlanır. Bitene kadar bu sekmeyi açık tutun.',
   about: 'Özel Pro sayfası. Herkese açık ücretsiz sürüm:', aboutL: 'Reelmetry', t4: 'Etkinlik dosyanız yok mu? Sadece videoları ekleyin: uygulama yine reel hazırlar, rakamlar olmadan',
   mA: 'Otomatik kurgu', noData: 'Etkinlik dosyası yok, bu yüzden videoda rakam görünmez. Verileri eklemek için istediğiniz zaman GPX, TCX veya FIT dosyası ekleyin.',

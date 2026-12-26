@@ -250,6 +250,8 @@
       <label class="sw" id="dataChkRow"><span data-i18n="showD">Show the activity data on the video</span><input type="checkbox" role="switch" id="showData" checked></label>
       <div id="ovFree">
         <p class="fine" data-i18n="ovFree">Speed or pace, heart rate, distance and elevation. Numbers that are not in your activity file are left out.</p>
+        <div class="line"><label for="unitsOv" data-i18n="unitsL">Units</label>
+          <select id="unitsOv" data-units><option value="km" data-i18n="unKm">Kilometres, metres</option><option value="mi" data-i18n="unMi">Miles, feet</option></select></div>
         <div class="line"><label for="maxHr" data-i18n="maxhr">Your max heart rate</label> <input type="number" id="maxHr" min="120" max="230"></div>
         <p class="fine" data-i18n="cardNote">The reel ends with your Activity story for 4 seconds: the route draws itself and the numbers count up.</p>
         <button class="link" type="button" data-go="story" data-i18n="pickStory">Choose what the story shows</button>
@@ -290,6 +292,8 @@
       <h2 data-i18n="goStory">Activity story</h2>
       <p class="sub" data-i18n="svHow">6 seconds, animated route and numbers</p>
       <label class="full"><span data-i18n="stTitle">Story title</span> <input type="text" id="storyTitle" maxlength="80"></label>
+      <div class="line"><label for="unitsSt" data-i18n="unitsL">Units</label>
+          <select id="unitsSt" data-units><option value="km" data-i18n="unKm">Kilometres, metres</option><option value="mi" data-i18n="unMi">Miles, feet</option></select></div>
       <div class="sw-list" id="storyItems"></div>
       <button class="btn add" id="sumPlay" type="button" data-i18n="stPlay">Play 6-second preview</button>
       <p class="more"><button class="link" type="button" id="storyFileBtn" data-i18n="stOther">Another activity file</button> <button class="link" type="button" id="storyVidBtn" data-i18n="stVid">Add videos to make a reel</button></p>
@@ -399,7 +403,7 @@
       </div>
     </details>
   <p class="fine about"><span data-i18n="about">More about Reelmetry and Reelmetry Pro:</span> <a href="home.html" data-i18n="aboutL">What Reelmetry does</a> · <a href="home.html#app" data-i18n="betaL">Test the Android app</a> · <a href="quick-start.html" data-i18n="qsL">Phone app quick start</a> · <a href="#privacy" data-i18n="pT">Privacy</a></p>
-  <p class="fine upd" data-i18n="updated">Last updated: 25 Dec 2026</p>
+  <p class="fine upd" data-i18n="updated">Last updated: 26 Dec 2026</p>
 </dialog>
 
 <div class="toast" id="toast" role="status"></div>
@@ -423,7 +427,7 @@ window.I18N_TR = {
   o1b: 'Videoları seç', o2p: 'Videoya gerek yok: rotanız ve rakamlarınız 6 saniye boyunca hareket eder.', o3b: 'Elinizde dosya yok mu? Demo sürüşümüzü deneyin (10 MB)',
   demoN: 'Bu bizim demo sürüşümüz: görüntü ve rakamlar gerçek, rota şekli ve tarih değiştirildi.', demoX: 'Kendi dosyalarımı kullan', pcT: 'Reelmetry Pro neler ekler',
   pc7: 'Tam sürüş özeti: tırmanış profili, en yüksek hız, nabız ve rozetler', __title: 'Reelmetry: GPS, nabız ve hız verili sürüş videosu | Ücretsiz web uygulaması',
-  updated: 'Son güncelleme: 25 Aralık 2026', pcLead: 'Android ve iPhone için Reelmetry telefon uygulamasında. Ücretsiz sürümdeki her şey, artı:',
+  updated: 'Son güncelleme: 26 Aralık 2026', pcLead: 'Android ve iPhone için Reelmetry telefon uygulamasında. Ücretsiz sürümdeki her şey, artı:',
   pc1: '11 veri katmanı görünümü: ikiz yaylar, kokpit kadranı, cam kartlar, yayın ve daha fazlası', pc2: 'Videoda rota haritası, tırmanış profili, güç, kadans, eğim ve nabız bölgeleri',
   pc3: 'Daha uzun reel’ler: 30, 60 veya 90 sn', pc4: 'Geçişli otomatik kurgu ve kesmeleri ritme oturan müzik; 12 Reelmetry Originals parçası dahil',
   pc5: 'Klipleri kendiniz tutun, çıkarın veya değiştirin', pc6: 'Reelmetry filigranı yok ya da kendi filigranınız; videoyu döndürme',
@@ -440,7 +444,7 @@ window.I18N_TR = {
   t2: 'Her kamera veya telefon olur: uygulama her klibin ne zaman çekildiğini video dosyasının kendisinden bulur, görüntüde tarih damgası gerekmez',
   t3: 'Bir etkinliğe ait birden fazla klip olabilir; hepsini seçin', tFiles: 'Dosyalar', s1: 'Dosyalar ve zaman', tz: 'Kamera saat dilimi (UTC)',
   fine: 'Rakamlar görüntüyle eşleşene kadar tüm klipleri kaydırın', shiftMin: 'Dakika kaydır', stampBtn: 'Videoya basılı tarihi oku', stampNote: 'Köşeye tarih ve saat basan kameralar için',
-  mH: 'Öne çıkanlar', len: 'Reel uzunluğu', each: 'Her anın uzunluğu', maxhr: 'Maksimum nabzınız', stamp: 'Videoya basılı tarih', stZ: 'Yakınlaştırıp gizle', stO: 'Yok ya da olduğu gibi bırak',
+  mH: 'Öne çıkanlar', len: 'Reel uzunluğu', each: 'Her anın uzunluğu', maxhr: 'Maksimum nabzınız', unitsL: 'Birimler', unKm: 'Kilometre, metre', unMi: 'Mil, fit', stamp: 'Videoya basılı tarih', stZ: 'Yakınlaştırıp gizle', stO: 'Yok ya da olduğu gibi bırak',
   music: 'Arka plan müziği, ritme oturan kesmelerle', cvol: 'Kamera sesi', render: 'Videoyu dışa aktar', cancel: 'İptal', goHome: 'Ana ekrana dön',
   rt: 'Video bu bilgisayarda hazırlanır. Bitene kadar bu sekmeyi açık tutun.', about: 'Reelmetry ve Reelmetry Pro hakkında daha fazlası:', aboutL: 'Reelmetry ne yapıyor',
   betaL: 'Android uygulamasını test edin', qsL: 'Telefon uygulaması için hızlı başlangıç', t4: 'Etkinlik dosyanız yok mu? Sadece videoları ekleyin: uygulama yine reel hazırlar, rakamlar olmadan',

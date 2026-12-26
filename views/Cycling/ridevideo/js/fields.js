@@ -1,6 +1,8 @@
 // Sports, data items and preset layouts (same as the desktop app's fields.py).
 // Choosing your own dashboard comes in a later version; for now each sport has a preset.
 
+import { units } from './units.js';
+
 export const SPORTS = {
   cycling: ['Cycling', 'Bisiklet'], running: ['Running', 'Koşu'], walking: ['Walking / hiking', 'Yürüyüş / doğa yürüyüşü'],
   skiing: ['Skiing / snowboard', 'Kayak / snowboard'], other: ['Other', 'Diğer'],
@@ -55,10 +57,10 @@ export function fieldValue(key, v, t0, cadMul = 1, estPower = false) {
   const n = x => Number.isFinite(x);
   switch (key) {
     case 'hr': return [n(v.hr) ? v.hr.toFixed(0) : '--', 'BPM'];
-    case 'speed': return [v.speed.toFixed(0), 'KM/H'];
-    case 'pace': return [fmtPace(v.speed), '/KM'];
-    case 'dist': return [(v.dist / 1000).toFixed(2), 'KM'];
-    case 'elev': return [v.ele.toFixed(0), 'M'];
+    case 'speed': return [units.speed(v.speed).toFixed(0), units.speedUnit.toUpperCase()];
+    case 'pace': return [fmtPace(units.speed(v.speed)), `/${units.distUnit.toUpperCase()}`];
+    case 'dist': return [units.dist(v.dist / 1000).toFixed(2), units.distUnit.toUpperCase()];
+    case 'elev': return [units.height(v.ele).toFixed(0), units.heightUnit.toUpperCase()];
     case 'grade': return [Math.abs(v.grade) >= 0.5 ? (v.grade > 0 ? '+' : '') + v.grade.toFixed(0) : '0', '%'];
     case 'time': return [fmtT(v.t - t0), ''];
     case 'power': return [n(v.power) ? v.power.toFixed(0) : '--', estPower ? 'W EST.' : 'W'];

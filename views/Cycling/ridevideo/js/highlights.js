@@ -1,6 +1,7 @@
 // Picks the most interesting moments from the ride data. Port of highlights.py.
 // A segment = { clip (index), start (s into clip), dur, utc, label }
 import { detectSport, fmtPace } from './fields.js';
+import { units } from './units.js';
 
 function rank(x, mask) {
   const idx = []; for (let i = 0; i < x.length; i++) if (mask[i]) idx.push(i);
@@ -49,7 +50,7 @@ function label(ride, a, b, p, cmax, sp) {
  */
 export function findHighlights(ride, clips, total = 60, clipLen = 6, sport = null, { durs = null, picture = null, rideWeight = 0.5 } = {}) {
   sport = sport || detectSport(ride.type);
-  const sp = ['running', 'walking'].includes(sport) ? Object.assign(x => `${fmtPace(x)} /km`, { pace: true }) : x => `${x.toFixed(0)} km/h`;
+  const sp = ['running', 'walking'].includes(sport) ? Object.assign(x => `${fmtPace(units.speed(x))} /${units.distUnit}`, { pace: true }) : x => `${units.speed(x).toFixed(0)} ${units.speedUnit}`;
   // clips can be shorter than a second: scoring works on whole-second windows (L), the cut itself is clipLen long
   clipLen = Math.max(0.25, +clipLen || 1);
   if (durs?.length) clipLen = Math.max(...durs);

@@ -5,6 +5,7 @@
 // full (Pro): also max speed, heart rate and measured power, the climb profile, badges and a small logo (0.9.15).
 import { FONT } from './overlay.js';
 import { drawMark } from './brand.js';
+import { units } from './units.js';
 
 export const CARD_LEN = 4; // seconds on screen at the end of a reel
 export const CARD_VIDEO_LEN = 6; // a video of just the card: the animation, then the finished card held (0.9.21)
@@ -42,13 +43,13 @@ export function summaryData(ride, L, tz = 0, { full = false, items = {}, title =
   const hm = sec => { const m = Math.floor(sec / 60); return m >= 60 ? `${Math.floor(m / 60)}${L('h', 'sa')} ${String(m % 60).padStart(2, '0')}${L('m', 'dk')}` : `${m}${L('m', 'dk')}`; };
   const dec = d => v => v.toFixed(d);
   const stats = [
-    { key: 'dist', label: L('DISTANCE', 'MESAFE'), value: s.km, unit: 'km', fmt: dec(1) },
+    { key: 'dist', label: L('DISTANCE', 'MESAFE'), value: units.dist(s.km), unit: units.distUnit, fmt: dec(1) },
     { key: 'time', label: L('MOVING TIME', 'HAREKET SÜRESİ'), value: s.moving, unit: '', fmt: hm },
-    { key: 'speed', label: L('AVG SPEED', 'ORT. HIZ'), value: s.avgSpeed, unit: 'km/h', fmt: dec(1) },
+    { key: 'speed', label: L('AVG SPEED', 'ORT. HIZ'), value: units.speed(s.avgSpeed), unit: units.speedUnit, fmt: dec(1) },
   ];
-  if (ride.has.ele) stats.push({ key: 'gain', label: L('ELEVATION GAIN', 'TIRMANIŞ'), value: s.gain, unit: 'm', fmt: int });
+  if (ride.has.ele) stats.push({ key: 'gain', label: L('ELEVATION GAIN', 'TIRMANIŞ'), value: units.height(s.gain), unit: units.heightUnit, fmt: int });
   if (full) {
-    stats.push({ key: 'top', label: L('MAX SPEED', 'MAKS. HIZ'), value: s.maxSpeed, unit: 'km/h', fmt: dec(1) });
+    stats.push({ key: 'top', label: L('MAX SPEED', 'MAKS. HIZ'), value: units.speed(s.maxSpeed), unit: units.speedUnit, fmt: dec(1) });
     if (s.avgHr > 0) stats.push({ key: 'hr', label: L('AVG HEART RATE', 'ORT. NABIZ'), value: s.avgHr, unit: 'bpm', fmt: int });
     if (s.maxHr > 0) stats.push({ key: 'maxHr', label: L('MAX HEART RATE', 'MAKS. NABIZ'), value: s.maxHr, unit: 'bpm', fmt: int });
     // left to itself, power only joins when it makes the number of values even (tidy columns)
@@ -94,15 +95,26 @@ export function summaryData(ride, L, tz = 0, { full = false, items = {}, title =
   return { full, profile, badges: full && on('badges') ? rideBadges(s, L) : [], date: on('date') ? date : '', title: title ?? ride.name ?? '', stats: shown, route, your: L('YOUR RIDE', 'SÜRÜŞÜNÜZ'), made: L('MADE WITH', ''), after: L('', 'İLE YAPILDI') };
 }
 
+/** the same badges at round numbers in miles and feet */
+function badgesInMiles(s, L, out) {
+  const mi = units.dist(s.km), ft = units.height(s.gain), mph = units.speed(s.maxSpeed);
+  if (mi >= 100) out.push(L('Century ride', '100 mil')); else if (s.km >= 100) out.push(L('Metric century', '100 km+')); else if (mi >= 30) out.push('30 mi+');
+  if (ft >= 6500) out.push(L('Mountain goat', 'Dağ keçisi')); else if (ft >= 3000) out.push(L('3,000 ft climbed', '3.000 ft tırmanış')); else if (ft >= 1500) out.push(L('Climber', 'Tırmanışçı'));
+  if (mph >= 45) out.push('45+ mph'); else if (mph >= 30) out.push(L('30+ mph club', '30+ mph kulübü'));
+}
+
 /** achievement badges for the Pro card (at most three, best first; same rules as the phone app) */
 function rideBadges(s, L) {
   const out = [];
-  if (s.km >= 160) out.push(L('Imperial century', '100 mil')); else if (s.km >= 100) out.push(L('Century ride', '100 km+')); else if (s.km >= 50) out.push('50 km+');
-  if (s.gain >= 2000) out.push(L('Mountain goat', 'Dağ keçisi')); else if (s.gain >= 1000) out.push(L('1,000 m climbed', '1.000 m tırmanış')); else if (s.gain >= 500) out.push(L('Climber', 'Tırmanışçı'));
-  if (s.maxSpeed >= 70) out.push('70+ km/h'); else if (s.maxSpeed >= 50) out.push(L('50+ km/h club', '50+ km/h kulübü'));
+  if (units.miles) badgesInMiles(s, L, out);
+  else {
+    if (s.km >= 160) out.push(L('Imperial century', '100 mil')); else if (s.km >= 100) out.push(L('Century ride', '100 km+')); else if (s.km >= 50) out.push('50 km+');
+    if (s.gain >= 2000) out.push(L('Mountain goat', 'Dağ keçisi')); else if (s.gain >= 1000) out.push(L('1,000 m climbed', '1.000 m tırmanış')); else if (s.gain >= 500) out.push(L('Climber', 'Tırmanışçı'));
+    if (s.maxSpeed >= 70) out.push('70+ km/h'); else if (s.maxSpeed >= 50) out.push(L('50+ km/h club', '50+ km/h kulübü'));
+  }
   if (s.moving >= 180 * 60) out.push(L('Endurance', 'Dayanıklılık'));
   if (!out.length && s.km >= 1) out.push(L('Ride done', 'Sürüş tamam'));
-  return out.slice(0, 3).map(b => b.toLocaleUpperCase(L('en', 'tr')).replace('KM/H', 'km/h').replace(/KM\+/, 'km+'));
+  return out.slice(0, 3).map(b => b.toLocaleUpperCase(L('en', 'tr')).replace('KM/H', 'km/h').replace(/KM\+/, 'km+').replace('MPH', 'mph').replace(/M[Iİ]\+/, 'mi+'));
 }
 
 function text(g, s, px, color, { weight = 700, spacing = 0, maxW = Infinity } = {}) {
