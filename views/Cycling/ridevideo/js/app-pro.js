@@ -52,20 +52,23 @@ const dataOn = () => !!st.ride && S.showData;
 const canvas = $('#preview');
 
 // ---------- files ----------
+/** reads the activity file; returns null, or what to tell the visitor: [English, Turkish, code, error] */
+async function readRide(file) {
+  const was = st.ride?.name; // the title follows the file, unless it was changed by hand
+  try {
+    st.ride = await loadRideFile(file); st.rideFile = st.ride.fileName = file.name; st.sport = detectSport(st.ride.type); $('#sportSel').value = st.sport; estimatePower();
+    if (!$('#titleIn').value || $('#titleIn').value === was) $('#titleIn').value = st.ride.name;
+    return null;
+  } catch (e) {
+    return /use a \.gpx/i.test(e.message) ? ['Please use a GPX, TCX or FIT activity file.', 'Lütfen GPX, TCX veya FIT etkinlik dosyası kullanın.', 'RM-101', e]
+      : ['This activity file could not be read. Try exporting it again.', 'Bu etkinlik dosyası okunamadı. Yeniden dışa aktarmayı deneyin.', 'RM-102', e];
+  }
+}
+
 async function addFiles(files) {
   const vids = [...files].filter(f => f.type.startsWith('video/') || /\.(mp4|mov|mkv|avi)$/i.test(f.name));
   const gpx = [...files].find(f => ACTIVITY_EXT.test(f.name));
-  if (gpx) {
-    const was = st.ride?.name; // the title follows the file, unless it was changed by hand
-    try {
-      st.ride = await loadRideFile(gpx); st.rideFile = st.ride.fileName = gpx.name; st.sport = detectSport(st.ride.type); $('#sportSel').value = st.sport; estimatePower();
-      if (!$('#titleIn').value || $('#titleIn').value === was) $('#titleIn').value = st.ride.name;
-    }
-    catch (e) {
-      if (/use a \.gpx/i.test(e.message)) oops('Please use a GPX, TCX or FIT activity file.', 'Lütfen GPX, TCX veya FIT etkinlik dosyası kullanın.', 'RM-101', e);
-      else oops('This activity file could not be read. Try exporting it again.', 'Bu etkinlik dosyası okunamadı. Yeniden dışa aktarmayı deneyin.', 'RM-102', e);
-    }
-  }
+  if (gpx) { const bad = await readRide(gpx); if (bad) oops(...bad); }
   for (const f of vids) {
     if (st.clips.some(c => c.name === f.name && c.file.size === f.size)) continue;
     try { st.clips.push(await probe(f)); } catch (e) {
@@ -73,6 +76,8 @@ async function addFiles(files) {
       else oops('One video could not be opened by this browser. Try an MP4 file.', 'Bir video bu tarayıcıda açılamadı. MP4 dosyası deneyin.', 'RM-201', e);
     }
   }
+  // only videos were chosen on the first screen: offer the activity file before the editor opens
+  if (vids.length && st.clips.length && !st.ride && studio.view === 'start') await studio.askActivity(readRide);
   for (const c of st.clips) if (!c.cands) await findCandidates(c);
   fixEndTimes(st.clips); // phones that store when recording stopped (Samsung and most Android phones)
   autoSync();
@@ -643,7 +648,7 @@ function bind() {
   const drop = $('#drop');
   ['dragenter', 'dragover'].forEach(ev => document.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('over'); }));
   ['dragleave', 'drop'].forEach(ev => document.addEventListener(ev, e => { e.preventDefault(); if (ev === 'drop' || e.target === drop) drop.classList.remove('over'); }));
-  document.addEventListener('drop', e => { if (e.dataTransfer?.files?.length) addFiles(e.dataTransfer.files); });
+  document.addEventListener('drop', e => { if (e.dataTransfer?.files?.length && !studio.answer(e.dataTransfer.files)) addFiles(e.dataTransfer.files); });
 
   $$('[data-mode]').forEach(b => (b.onclick = () => { const was = S.mode; S.mode = b.dataset.mode; save(); applyUI(); if ((was === 'auto') !== (S.mode === 'auto')) refreshHighlights(); else studio.P.load(); }));
   $$('[data-len]').forEach(b => (b.onclick = () => { S.hlLen = clampLen(+b.dataset.len); save(); refreshHighlights(); applyUI(); }));
