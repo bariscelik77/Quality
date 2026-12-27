@@ -49,7 +49,11 @@ export function initShare({ box, download, full, L, toast }) {
   let file = null, onDisk = false;
   dl.addEventListener('click', () => { onDisk = true; });
 
+  /** anonymous usage count (which button, reel or story), no personal data: shows when sharing is worth moving to Pro */
+  const count = app => window.gtag?.('event', 'video_share', { app, kind: box === '#sumShare' ? 'story' : 'reel', page: full ? 'pro' : 'free' });
+
   async function send() {
+    count('more');
     try { await navigator.share({ files: [file] }); }
     catch (e) {
       if (e.name === 'AbortError') return; // closed the share list
@@ -76,6 +80,7 @@ export function initShare({ box, download, full, L, toast }) {
     if (locked) return; // the page's own data-pro handler shows what Pro adds
     el.querySelector('[data-send]')?.addEventListener('click', send);
     el.querySelectorAll('a[data-app]').forEach(a => a.addEventListener('click', () => {
+      count(a.dataset.app);
       if (!onDisk) dl.click(); // the link itself then opens the site
       const [, name, , , how] = APPS.find(x => x[0] === a.dataset.app);
       el.querySelector('[data-hint]').textContent = L(`${file ? 'The video is in your Downloads folder.' : 'Use the file you saved.'} In ${name}, ${how[0]}`,
