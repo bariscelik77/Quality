@@ -6,6 +6,7 @@ import { createPlayer, createThumbs } from './player.js';
 import { fmtTime, camera } from './overlay.js';
 import { fmtNaive, parseNaive } from './sync.js';
 import { units } from './units.js';
+import { ACTIVITY_EXT } from './telemetry.js';
 
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -62,6 +63,34 @@ export function initStudio(x) {
   // links to the privacy note open the window that holds it (js/signup.js unfolds the note)
   document.addEventListener('click', e => { if (e.target.closest?.('a[href="#privacy"]')) open('#infoDlg'); }, true);
   if (location.hash === '#privacy') open('#infoDlg');
+
+  // ---------- "Add your activity file?": asked once, between choosing videos and the editor ----------
+  let asking = null; // { read, done } while the question is open
+  /** resolves when an activity file was read, or the visitor goes on without one. read(file) gives null or [en, tr, code, error] */
+  function askActivity(read) {
+    const n = st.clips.length;
+    $('#askSub').textContent = L(`${n} ${n === 1 ? 'video' : 'videos'} added. Add the activity file of the same ride to show speed, heart rate and distance on the video.`,
+      `${n} video eklendi. Videoda hız, nabız ve mesafe görünsün isterseniz aynı sürüşün etkinlik dosyasını ekleyin.`);
+    $('#askMsg').hidden = true;
+    open('#askDlg');
+    return new Promise(done => { asking = { read, done }; });
+  }
+  /** a file chosen or dropped while the question is open; false = no question open */
+  function answer(files) {
+    if (!asking) return false;
+    const file = [...files].find(f => ACTIVITY_EXT.test(f.name)) || files[0], btns = $$('#askDlg button');
+    btns.forEach(b => (b.disabled = true));
+    asking.read(file).then(bad => {
+      if (!bad) return $('#askDlg').close();
+      console.warn(`[${bad[2]}]`, bad[3]);
+      $('#askMsg').textContent = `${L(bad[0], bad[1])} (${L('ref', 'kod')} ${bad[2]})`; $('#askMsg').hidden = false;
+    }).finally(() => btns.forEach(b => (b.disabled = false)));
+    return true;
+  }
+  $('#askPick').onclick = () => $('#askIn').click();
+  $('#askSkip').onclick = () => $('#askDlg').close();
+  $('#askIn').onchange = e => { if (e.target.files.length) answer([...e.target.files]); e.target.value = ''; };
+  $('#askDlg').addEventListener('close', () => { const a = asking; asking = null; a?.done(); });
 
   // ---------- preview: play, strip of moments, full screen, format, crop ----------
   const playBtn = $('#playBtn'), scrub = $('#scrub'), bar = $('#strip');
@@ -240,5 +269,5 @@ export function initStudio(x) {
 
   (function loop(now) { if (view === 'reel') { P.frame(now); if (st.clips.length) { playhead(); note(); } } requestAnimationFrame(loop); })(performance.now());
   setView('start'); setTab('files'); showFormat();
-  return { P, thumbs, setView, setTab, refresh, arrive, clear, open, check, get view() { return view; }, get stats() { return badClips(); } };
+  return { P, thumbs, setView, setTab, refresh, arrive, clear, open, check, askActivity, answer, get view() { return view; }, get stats() { return badClips(); } };
 }

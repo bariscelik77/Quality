@@ -307,6 +307,16 @@
 </main>
 
 <!-- Export windows -->
+<!-- Asked after videos were chosen without an activity file (data-busy: only the two buttons close it, not a click beside it) -->
+<dialog id="askDlg" aria-labelledby="askT" data-busy="1">
+  <h2 id="askT" data-i18n="askT">Add your activity file?</h2>
+  <p class="sub" id="askSub"></p>
+  <p class="warn" id="askMsg" role="alert" hidden></p>
+  <button class="btn btn-ride" type="button" id="askPick" data-i18n="pickG">Choose activity file</button>
+  <button class="btn" type="button" id="askSkip" data-i18n="askNo">Continue without it</button>
+  <p class="fine" data-i18n="askHint">GPX, FIT or TCX, for example from Garmin or Strava. You can also add it later, under Files.</p>
+  <input type="file" id="askIn" accept=".gpx,.tcx,.fit,application/gpx+xml,application/xml,text/xml" hidden>
+</dialog>
 <dialog id="exportDlg" aria-labelledby="exT">
   <button type="button" class="x" data-close aria-label="Close and keep editing" title="Close and keep editing" data-i18n-attr="title:xKeep;aria-label:xKeep">✕</button>
   <h2 id="exT" data-i18n="exT">Export video</h2>
@@ -425,6 +435,7 @@
 
 <script>
 window.I18N_TR = {
+  askT: 'Etkinlik dosyanızı eklemek ister misiniz?', askNo: 'Dosyasız devam et', askHint: 'GPX, FIT veya TCX; örneğin Garmin veya Strava’dan. Daha sonra Dosyalar bölümünden de ekleyebilirsiniz.',
   navA: 'Nasıl çalışır', navB: 'Ücretsiz ve Pro', navC: 'Yardım', svHow: '6 saniye, hareketli rota ve rakamlar', o1p: 'Videolarınız; üzerinde sürüş verileriniz olsun ya da olmasın.',
   o1b: 'Videoları seç', o2p: 'Videoya gerek yok: rotanız ve rakamlarınız 6 saniye boyunca hareket eder.', o3b: 'Elinizde dosya yok mu? Demo sürüşümüzü deneyin (10 MB)',
   demoN: 'Bu bizim demo sürüşümüz: görüntü ve rakamlar gerçek, rota şekli ve tarih değiştirildi.', demoX: 'Kendi dosyalarımı kullan', pcT: 'Reelmetry Pro neler ekler',

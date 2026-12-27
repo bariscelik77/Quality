@@ -1,5 +1,5 @@
 // The animated ride summary card at the end of a reel (port of the Android app's free card, 0.9.15):
-// "YOUR RIDE", the date and ride name slide in, the route draws itself with a moving dot, and four
+// the story title and the date slide in, the route draws itself with a moving dot, and four
 // numbers count up (distance, moving time, average speed, elevation gain). "Made with Reelmetry"
 // fades in last. Free tier: always on. Not used on video-only reels (no ride data).
 // full (Pro): also max speed, heart rate and measured power, the climb profile, badges and a small logo (0.9.15).
@@ -92,7 +92,7 @@ export function summaryData(ride, L, tz = 0, { full = false, items = {}, title =
       profile.push(e1 - e0 < 1 ? 0.5 : ((Number.isFinite(d.ele[j]) ? d.ele[j] : e0) - e0) / (e1 - e0));
     }
   }
-  return { full, profile, badges: full && on('badges') ? rideBadges(s, L) : [], date: on('date') ? date : '', title: title ?? ride.name ?? '', stats: shown, route, your: L('YOUR RIDE', 'SÜRÜŞÜNÜZ'), made: L('MADE WITH', ''), after: L('', 'İLE YAPILDI') };
+  return { full, profile, badges: full && on('badges') ? rideBadges(s, L) : [], date: on('date') ? date : '', title: (title ?? ride.name ?? '').trim(), stats: shown, route, made: L('MADE WITH', ''), after: L('', 'İLE YAPILDI') };
 }
 
 /** the same badges at round numbers in miles and feet */
@@ -162,12 +162,14 @@ export function drawSummary(g, data, t, W, H) {
   // header slides in from the left
   const hp = easeOut(t / 0.6);
   g.save(); g.translate(-6 * u * (1 - hp), 0);
-  text(g, data.your, 3 * u, orange(hp), { weight: 800, spacing: 0.6 * u }).draw(head[0], head[1]);
+  // the story title is the heading, above the date; whichever is missing, the other moves up
   const headW = W - head[0] - 6 * u;
-  if (data.date) {
-    text(g, data.date, 6.4 * u, white(hp), { weight: 800 }).draw(head[0], head[1] + 4.6 * u);
-    text(g, data.title, 3 * u, white(0.6 * hp), { weight: 500, maxW: headW }).draw(head[0], head[1] + 12.4 * u);
-  } else text(g, data.title, 6.4 * u, white(hp), { weight: 800, maxW: headW }).draw(head[0], head[1] + 4.6 * u); // no date: the title takes its place
+  let y = head[1];
+  if (data.title && data.date) { text(g, data.title, 3.4 * u, orange(hp), { weight: 800, maxW: headW }).draw(head[0], y); y += 4.9 * u; }
+  if (data.title || data.date) {
+    const big = data.date || data.title, w = text(g, big, 6.4 * u, '#fff', { weight: 800 }).w;
+    text(g, big, Math.max(3.4 * u, 6.4 * u * Math.min(1, headW / w)), white(hp), { weight: 800, maxW: headW }).draw(head[0], y);
+  }
   g.restore();
 
   // route: faint full line, then the orange line drawing itself with a glowing dot

@@ -159,6 +159,7 @@ dialog .home-link { width: 100%; }
 .to i { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 11px; background: var(--c); border: 1px solid rgba(255,255,255,.16); } .to svg { width: 20px; height: 20px; fill: #fff; } .to[data-app="snapchat"] svg { fill: #111; }
 #infoDlg { width: min(680px, calc(100vw - 24px)); } #infoDlg .tips { margin: 0 0 16px; padding-left: 18px; }
 dialog .card { background: var(--panel-2); margin-bottom: 10px; }
+#askDlg .btn { width: 100%; padding: 12px; margin-top: 10px; } #askDlg .fine { margin: 14px 0 0; } #askMsg { margin: 0 0 6px; font-size: 14px; }
 .pro-box { background: var(--panel); } .pro-back { z-index: 60; }
 .stores .btn.soon { background: var(--panel-2); color: var(--ink-3); }
 .pro-item { background: transparent; border-color: #47534f; color: var(--ink-2); }
