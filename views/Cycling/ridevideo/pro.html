@@ -317,7 +317,10 @@
       <div class="line"><label for="unitsSt" data-i18n="unitsL">Units</label>
           <select id="unitsSt" data-units><option value="km" data-i18n="unKm">Kilometres, metres</option><option value="mi" data-i18n="unMi">Miles, feet</option></select></div>
       <div class="sw-list" id="storyItems"></div>
-      <button class="btn add" id="sumPlay" type="button" data-i18n="stPlay">Play 6-second preview</button>
+      <div class="two">
+        <button class="btn add" id="sumPlay" type="button" data-i18n="stPlay">Play 6-second preview</button>
+        <button class="btn add" id="sumPic" type="button" data-i18n="stPic">Save as picture</button>
+      </div>
       <p class="more"><button class="link" type="button" id="storyFileBtn" data-i18n="stOther">Another activity file</button> <button class="link" type="button" id="storyVidBtn" data-i18n="stVid">Add videos to make a reel</button></p>
     </aside>
   </section>
@@ -363,6 +366,13 @@
     <a class="btn btn-ride big" id="sumLink" download>Download</a>
   </div>
   <a class="btn home-link" id="sumHome" href="pro.html" hidden data-i18n="goHome">Back to home</a>
+</dialog>
+<dialog id="picDlg" aria-labelledby="exP">
+  <button type="button" class="x" data-close aria-label="Close">✕</button>
+  <h2 id="exP" data-i18n="picT">Activity story picture</h2>
+  <img id="picImg" alt="">
+  <a class="btn btn-ride big" id="picLink" download data-i18n="picDl">Download picture</a>
+  <button class="btn" id="picShare" type="button" hidden data-i18n="picSh">Share</button>
 </dialog>
 <!-- Help: files, Pro, sign-up, privacy -->
 <dialog id="infoDlg" aria-labelledby="hlpT">
@@ -437,7 +447,7 @@ window.I18N_TR = {
   full: 'Tam ekran', frT: 'Dikey çerçeve', frFit: 'Sığdır', frFill: 'Doldur', frDrag: 'Taşımak için görüntüyü sürükleyin', stripL: 'Reeldeki yer', srcT: 'Orijinal klip:', addHere: 'Bu anı ekle',
   srcBack: 'Reel’e dön', tMoments: 'Anlar', tOver: 'Veri katmanı', tAudio: 'Ses', addV: '+ Video ekle', adjCam: 'Kamera saati (başlangıç)', adjWin: 'Etkinlik aralığı', adjDone: 'Tamam',
   toStory: 'Bu sürüşten Etkinlik hikâyesi yap', momT: 'Öne çıkanlarınız', custom: 'Özel', sec: 'sn', autoT: 'Otomatik kurgu ayarları', selT: 'Seçilen anlar', repick: 'Benim için yeniden seç',
-  ovMore: 'Harita ve boyut', ovEnds: 'Başlık ve bitiş', pickStory: 'Hikâyede nelerin görüneceğini seçin', stTitle: 'Hikâye başlığı', stPlay: '6 saniyelik önizlemeyi oynat',
+  ovMore: 'Harita ve boyut', ovEnds: 'Başlık ve bitiş', pickStory: 'Hikâyede nelerin görüneceğini seçin', stTitle: 'Hikâye başlığı', stPlay: '6 saniyelik önizlemeyi oynat', stPic: 'Görsel olarak kaydet', picT: 'Etkinlik hikâyesi görseli', picDl: 'Görseli indir', picSh: 'Paylaş',
   stOther: 'Başka etkinlik dosyası', stVid: 'Reel için video ekle', exT: 'Videoyu dışa aktar', again: 'Yeniden dene'
 };
 </script>
