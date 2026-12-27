@@ -308,7 +308,7 @@
 
 <!-- Export windows -->
 <dialog id="exportDlg" aria-labelledby="exT">
-  <button type="button" class="x" data-close aria-label="Close">✕</button>
+  <button type="button" class="x" data-close aria-label="Close and keep editing" title="Close and keep editing" data-i18n-attr="title:xKeep;aria-label:xKeep">✕</button>
   <h2 id="exT" data-i18n="exT">Export video</h2>
   <dl class="kv" id="exSum"></dl>
   <p class="fine nodata" id="exWarn" hidden></p>
@@ -319,10 +319,11 @@
     <video id="resultVideo" controls playsinline></video>
     <a class="btn btn-ride big" id="downloadLink" download>Download</a>
   </div>
+  <div class="share" id="shareBox" hidden></div>
   <a class="btn home-link" id="homeLink" href="home.html" hidden data-i18n="goHome">Back to home</a>
 </dialog>
 <dialog id="storyDlg" aria-labelledby="exS">
-  <button type="button" class="x" data-close aria-label="Close">✕</button>
+  <button type="button" class="x" data-close aria-label="Close and keep editing" title="Close and keep editing" data-i18n-attr="title:xKeep;aria-label:xKeep">✕</button>
   <h2 id="exS" data-i18n="goStory">Activity story</h2>
   <div class="progress" id="sumProg" hidden><div class="bar"></div><span class="lbl"></span><button class="link" id="sumCancel" type="button" data-i18n="cancel">Cancel</button></div>
   <button class="btn btn-ride big" id="sumAgain" type="button" hidden data-i18n="again">Try again</button>
@@ -330,6 +331,7 @@
     <video id="sumVideo" controls playsinline></video>
     <a class="btn btn-ride big" id="sumLink" download>Download</a>
   </div>
+  <div class="share" id="sumShare" hidden></div>
   <a class="btn home-link" id="sumHome" href="home.html" hidden data-i18n="goHome">Back to home</a>
 </dialog>
 <!-- Help: files, Pro, sign-up, privacy -->
@@ -403,7 +405,7 @@
       </div>
     </details>
   <p class="fine about"><span data-i18n="about">More about Reelmetry and Reelmetry Pro:</span> <a href="home.html" data-i18n="aboutL">What Reelmetry does</a> · <a href="home.html#app" data-i18n="betaL">Test the Android app</a> · <a href="quick-start.html" data-i18n="qsL">Phone app quick start</a> · <a href="#privacy" data-i18n="pT">Privacy</a></p>
-  <p class="fine upd" data-i18n="updated">Last updated: 26 Dec 2026</p>
+  <p class="fine upd" data-i18n="updated">Last updated: 27 Dec 2026</p>
 </dialog>
 
 <div class="toast" id="toast" role="status"></div>
@@ -427,7 +429,7 @@ window.I18N_TR = {
   o1b: 'Videoları seç', o2p: 'Videoya gerek yok: rotanız ve rakamlarınız 6 saniye boyunca hareket eder.', o3b: 'Elinizde dosya yok mu? Demo sürüşümüzü deneyin (10 MB)',
   demoN: 'Bu bizim demo sürüşümüz: görüntü ve rakamlar gerçek, rota şekli ve tarih değiştirildi.', demoX: 'Kendi dosyalarımı kullan', pcT: 'Reelmetry Pro neler ekler',
   pc7: 'Tam sürüş özeti: tırmanış profili, en yüksek hız, nabız ve rozetler', __title: 'Reelmetry: GPS, nabız ve hız verili sürüş videosu | Ücretsiz web uygulaması',
-  updated: 'Son güncelleme: 26 Aralık 2026', pcLead: 'Android ve iPhone için Reelmetry telefon uygulamasında. Ücretsiz sürümdeki her şey, artı:',
+  updated: 'Son güncelleme: 27 Aralık 2026', pcLead: 'Android ve iPhone için Reelmetry telefon uygulamasında. Ücretsiz sürümdeki her şey, artı:',
   pc1: '11 veri katmanı görünümü: ikiz yaylar, kokpit kadranı, cam kartlar, yayın ve daha fazlası', pc2: 'Videoda rota haritası, tırmanış profili, güç, kadans, eğim ve nabız bölgeleri',
   pc3: 'Daha uzun reel’ler: 30, 60 veya 90 sn', pc4: 'Geçişli otomatik kurgu ve kesmeleri ritme oturan müzik; 12 Reelmetry Originals parçası dahil',
   pc5: 'Klipleri kendiniz tutun, çıkarın veya değiştirin', pc6: 'Reelmetry filigranı yok ya da kendi filigranınız; videoyu döndürme',
@@ -445,7 +447,7 @@ window.I18N_TR = {
   t3: 'Bir etkinliğe ait birden fazla klip olabilir; hepsini seçin', tFiles: 'Dosyalar', s1: 'Dosyalar ve zaman', tz: 'Kamera saat dilimi (UTC)',
   fine: 'Rakamlar görüntüyle eşleşene kadar tüm klipleri kaydırın', shiftMin: 'Dakika kaydır', stampBtn: 'Videoya basılı tarihi oku', stampNote: 'Köşeye tarih ve saat basan kameralar için',
   mH: 'Öne çıkanlar', len: 'Reel uzunluğu', each: 'Her anın uzunluğu', maxhr: 'Maksimum nabzınız', unitsL: 'Birimler', unKm: 'Kilometre, metre', unMi: 'Mil, fit', stamp: 'Videoya basılı tarih', stZ: 'Yakınlaştırıp gizle', stO: 'Yok ya da olduğu gibi bırak',
-  music: 'Arka plan müziği, ritme oturan kesmelerle', cvol: 'Kamera sesi', render: 'Videoyu dışa aktar', cancel: 'İptal', goHome: 'Ana ekrana dön',
+  music: 'Arka plan müziği, ritme oturan kesmelerle', cvol: 'Kamera sesi', render: 'Videoyu dışa aktar', cancel: 'İptal', goHome: 'Ana ekrana dön', xKeep: 'Kapat ve düzenlemeye devam et',
   rt: 'Video bu bilgisayarda hazırlanır. Bitene kadar bu sekmeyi açık tutun.', about: 'Reelmetry ve Reelmetry Pro hakkında daha fazlası:', aboutL: 'Reelmetry ne yapıyor',
   betaL: 'Android uygulamasını test edin', qsL: 'Telefon uygulaması için hızlı başlangıç', t4: 'Etkinlik dosyanız yok mu? Sadece videoları ekleyin: uygulama yine reel hazırlar, rakamlar olmadan',
   mA: 'Otomatik kurgu', noData: 'Etkinlik dosyası yok, bu yüzden videoda rakam görünmez. Verileri eklemek için istediğiniz zaman GPX, TCX veya FIT dosyası ekleyin.',

@@ -5,7 +5,11 @@
   var box = document.getElementById('proBox'), x = document.getElementById('proClose');
   if (!box) return;
   var last = null;
-  function open() { last = document.activeElement; box.hidden = false; x.focus(); }
+  function open() {
+    last = document.activeElement;
+    (document.querySelector('dialog[open]') || document.body).appendChild(box); // an open window would otherwise cover the box
+    box.hidden = false; x.focus();
+  }
   function close() { box.hidden = true; if (last && last.focus) last.focus(); }
   document.addEventListener('click', function (e) {
     if (e.target.closest && e.target.closest('[data-pro]')) { e.preventDefault(); open(); }

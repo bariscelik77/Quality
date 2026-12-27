@@ -7,6 +7,7 @@ import { encodeVideo, canEncode } from './encode.js';
 import { renderVideo } from './render.js';
 import { keepAwake } from './awake.js';
 import { initGoHome } from './go-home.js';
+import { initShare } from './share.js';
 
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const SIZES = { vertical: [1080, 1920], landscape: [1920, 1080] };
@@ -20,6 +21,7 @@ export function initStory({ getRide, getTz, items, getTitle, setTitle, changed, 
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let shape = 'vertical', data = null, on = false, t0 = 0, busy = null, url = null, running = false;
   const goHome = initGoHome({ home: '#sumHome', download: '#sumLink', L, toast });
+  const share = initShare({ box: '#sumShare', download: '#sumLink', full, L, toast });
 
   /** what the card shows now (also used for the card at the end of a reel) */
   const card = () => { const r = getRide(); return r ? summaryData(r, L, getTz(), { full, items, title: getTitle() }) : null; };
@@ -50,7 +52,7 @@ export function initStory({ getRide, getTz, items, getTitle, setTitle, changed, 
     }).join('');
     $$('#storyItems [data-item]').forEach(c => (c.onchange = () => { items[c.dataset.item] = c.checked; data = card(); draw(CARD_LEN); changed(); }));
   }
-  function clearResult() { out.hidden = true; goHome.hide(); $('#sumVideo').removeAttribute('src'); if (url) URL.revokeObjectURL(url); url = null; }
+  function clearResult() { out.hidden = true; goHome.hide(); share.hide(); $('#sumVideo').removeAttribute('src'); if (url) URL.revokeObjectURL(url); url = null; }
 
   async function make() {
     if (!dlg.open) dlg.showModal();
@@ -69,7 +71,7 @@ export function initStory({ getRide, getTz, items, getTitle, setTitle, changed, 
       $('#sumVideo').src = url;
       const a = $('#sumLink'); a.href = url; a.download = `${name}.${r.ext}`;
       a.textContent = L(`Download ${r.ext.toUpperCase()}`, `${r.ext.toUpperCase()} indir`);
-      out.hidden = false; goHome.show();
+      out.hidden = false; goHome.show(); share.show({ blob: r.blob, name: a.download });
       window.gtag?.('event', 'video_made', { mode: 'summary', shape, seconds: CARD_VIDEO_LEN }); // anonymous usage count, no personal data
       onDone?.();
     } catch (e) {

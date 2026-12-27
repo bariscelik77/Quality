@@ -330,7 +330,7 @@
 
 <!-- Export windows -->
 <dialog id="exportDlg" aria-labelledby="exT">
-  <button type="button" class="x" data-close aria-label="Close">✕</button>
+  <button type="button" class="x" data-close aria-label="Close and keep editing" title="Close and keep editing" data-i18n-attr="title:xKeep;aria-label:xKeep">✕</button>
   <h2 id="exT" data-i18n="exT">Export video</h2>
   <dl class="kv" id="exSum"></dl>
   <p class="fine nodata" id="exWarn" hidden></p>
@@ -341,10 +341,11 @@
     <video id="resultVideo" controls playsinline></video>
     <a class="btn btn-ride big" id="downloadLink" download>Download</a>
   </div>
+  <div class="share" id="shareBox" hidden></div>
   <a class="btn home-link" id="homeLink" href="pro.html" hidden data-i18n="goHome">Back to home</a>
 </dialog>
 <dialog id="storyDlg" aria-labelledby="exS">
-  <button type="button" class="x" data-close aria-label="Close">✕</button>
+  <button type="button" class="x" data-close aria-label="Close and keep editing" title="Close and keep editing" data-i18n-attr="title:xKeep;aria-label:xKeep">✕</button>
   <h2 id="exS" data-i18n="goStory">Activity story</h2>
   <div class="progress" id="sumProg" hidden><div class="bar"></div><span class="lbl"></span><button class="link" id="sumCancel" type="button" data-i18n="cancel">Cancel</button></div>
   <button class="btn btn-ride big" id="sumAgain" type="button" hidden data-i18n="again">Try again</button>
@@ -352,6 +353,7 @@
     <video id="sumVideo" controls playsinline></video>
     <a class="btn btn-ride big" id="sumLink" download>Download</a>
   </div>
+  <div class="share" id="sumShare" hidden></div>
   <a class="btn home-link" id="sumHome" href="pro.html" hidden data-i18n="goHome">Back to home</a>
 </dialog>
 <!-- Help: files, Pro, sign-up, privacy -->
@@ -388,7 +390,7 @@
       </div>
     </details>
   <p class="fine about"><span data-i18n="about">Private Pro page. The public free version:</span> <a href="./" data-i18n="aboutL">Reelmetry</a> · <a href="#privacy" data-i18n="pT">Privacy</a></p>
-  <p class="fine upd" data-i18n="updated">Last updated: 26 Dec 2026</p>
+  <p class="fine upd" data-i18n="updated">Last updated: 27 Dec 2026</p>
 </dialog>
 
 <div class="toast" id="toast" role="status"></div>
@@ -399,7 +401,7 @@ window.I18N_TR = {
   sumEnd: 'Etkinlik hikâyesiyle bitir (4 sn)', kg: 'Sürücü + bisiklet ağırlığı (kg)', kgNote: 'Bu dosyada güç ölçer yok; güç, hız, eğim ve ağırlıktan tahmin edilir ve “est.” ile gösterilir.',
   orT: 'Müzik kitaplığı', orNote: 'Reelmetry için bestelendi. Videolarınızda ücretsiz kullanabilirsiniz.',
   hlHow: 'Anlar nasıl seçilir: her video reelden adil bir pay alır. Hız, nabız ve tırmanışla birlikte görüntüdeki hareket, kamera dönüşleri ve zoom sayılır; karanlık kısımlar çıkarılır',
-  __title: 'Reelmetry Pro | Borevo Labs', navA: 'Nasıl çalışır', navC: 'Yardım', navD: 'Web editörü', updated: 'Son güncelleme: 26 Aralık 2026',
+  __title: 'Reelmetry Pro | Borevo Labs', navA: 'Nasıl çalışır', navC: 'Yardım', navD: 'Web editörü', updated: 'Son güncelleme: 27 Aralık 2026',
   brand: 'Reelmetry Pro: tüm özellikler açık. Reelmetry logosu köşede kalır.', pT: 'Gizlilik',
   note: 'Video oluşturmak için <b>Chrome</b> veya <b>Edge</b> yüklü bir dizüstü ya da masaüstü bilgisayar gerekir. Bu cihazda göz atabilirsiniz ama video yapamazsınız.', h1: 'Ne yapmak istersiniz?',
   lede: 'Bir başlangıç noktası seçin ya da dosyalarınızı buraya bırakın.', pickG: 'Etkinlik dosyası seç', sport: 'Spor (videoda gösterilecek değerleri belirler)',
@@ -411,7 +413,7 @@ window.I18N_TR = {
   mH: 'Öne çıkanlar', mF: 'Tüm video', len: 'Reel uzunluğu', each: 'Her anın uzunluğu', from: 'Başlangıç', to: 'bitiş', ph: 'oynatma noktası',
   fullNote: 'Tüm sürüşler biraz zaman alır; ilerleme çubuğu kalan süreyi gösterir. Önce dosyanın nereye kaydedileceğini seçersiniz.', title: 'Başlık', showT: 'Başta başlık kartı',
   maxhr: 'Maksimum nabzınız', unitsL: 'Birimler', unKm: 'Kilometre, metre', unMi: 'Mil, fit', stamp: 'Videoya basılı tarih', stZ: 'Yakınlaştırıp gizle', stO: 'Yok ya da olduğu gibi bırak', music: 'Kendi müziğim', remove: 'Kaldır', mvol: 'Müzik',
-  cvol: 'Kamera sesi', render: 'Videoyu dışa aktar', cancel: 'İptal', goHome: 'Ana ekrana dön', rt: 'Video bu bilgisayarda hazırlanır. Bitene kadar bu sekmeyi açık tutun.',
+  cvol: 'Kamera sesi', render: 'Videoyu dışa aktar', cancel: 'İptal', goHome: 'Ana ekrana dön', xKeep: 'Kapat ve düzenlemeye devam et', rt: 'Video bu bilgisayarda hazırlanır. Bitene kadar bu sekmeyi açık tutun.',
   about: 'Özel Pro sayfası. Herkese açık ücretsiz sürüm:', aboutL: 'Reelmetry', t4: 'Etkinlik dosyanız yok mu? Sadece videoları ekleyin: uygulama yine reel hazırlar, rakamlar olmadan',
   mA: 'Otomatik kurgu', noData: 'Etkinlik dosyası yok, bu yüzden videoda rakam görünmez. Verileri eklemek için istediğiniz zaman GPX, TCX veya FIT dosyası ekleyin.',
   autoHow: 'Uygulama anları seçer, kısa keser ve geçiş, zoom ve sarsıntı ekler: hızlı, Instagram tarzı bir reel. Ses bölümünden müzik ekleyin, kesmeler müziğin ritmine oturur.',
