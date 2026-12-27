@@ -13,6 +13,7 @@ import { scanClip, brightnessAt, isDarkFrame } from './picture.js';
 import { initStory } from './summary-video.js';
 import { CARD_LEN } from './summary.js';
 import { initGoHome } from './go-home.js';
+import { initShare } from './share.js';
 import { initStudio, covered, needsCheck } from './studio.js';
 import { initUnits } from './units.js';
 
@@ -22,7 +23,9 @@ const L = (en, tr) => (window.I18N ? window.I18N.L(en, tr) : en);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const fmt = t => fmtTime(t + 0.02).replace(/^0(\d:)/, '$1');
 let toastT;
-const toast = (m, ms = 3500) => { const el = $('#toast'); el.textContent = m; el.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), ms); };
+/** messages must also show above an open window (export, story), which otherwise covers the page */
+const onTop = el => { if (!el.showPopover) return; el.popover = 'manual'; if (el.matches(':popover-open')) el.hidePopover(); el.showPopover(); };
+const toast = (m, ms = 3500) => { const el = $('#toast'); el.textContent = m; onTop(el); el.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), ms); };
 
 /** plain message with a short reference code; the technical detail only goes to the browser console */
 const oops = (en, tr, code, e) => { if (e) console.warn(`[${code}]`, e); toast(`${L(en, tr)} (${L('ref', 'kod')} ${code})`, 7000); };
@@ -133,7 +136,7 @@ function clearFiles() {
   st.rendering?.abort(); st.scan?.abort(); studio.clear();
   st.clips.forEach(c => URL.revokeObjectURL(c.url));
   Object.assign(st, { clips: [], ride: null, rideFile: '', offset: 0, overlay: null, layout: null, segs: [], banned: [], picture: null, darkSpots: new Map(), demo: false });
-  $('#titleIn').value = ''; $('#hlList').innerHTML = ''; $('#result').hidden = true; goHome.hide();
+  $('#titleIn').value = ''; $('#hlList').innerHTML = ''; $('#result').hidden = true; goHome.hide(); share.hide();
   showOffset(); refreshFiles(); story.refresh();
 }
 
@@ -374,7 +377,7 @@ async function doRender() {
   }
   const ac = new AbortController(); st.rendering = ac;
   const prog = $('#renProg'), bar = prog.querySelector('.bar'), lbl = prog.querySelector('.lbl');
-  prog.hidden = false; bar.style.width = '0'; $('#renderBtn').disabled = true; $('#result').hidden = true; goHome.hide(); $('#renderBtn').hidden = true; $('#exportDlg').dataset.busy = '1';
+  prog.hidden = false; bar.style.width = '0'; $('#renderBtn').disabled = true; $('#result').hidden = true; goHome.hide(); share.hide(); $('#renderBtn').hidden = true; $('#exportDlg').dataset.busy = '1';
   const total = segs.reduce((a, x) => a + x.dur, 0);
   try {
     const job = {
@@ -403,7 +406,8 @@ async function doRender() {
     }
     firstExport();
     window.gtag?.('event', 'video_made', { mode: S.mode, shape: S.kind, seconds: Math.round(total) }); // anonymous usage count, no personal data
-    goHome.show(!out.saved); 
+    goHome.show(!out.saved);
+    share.show(out.saved ? {} : { blob: out.blob, name });
     if (out.saved) toast(L('Saved to the file you chose.', 'Seçtiğiniz dosyaya kaydedildi.'), 6000);
     else {
       const url = URL.createObjectURL(out.blob);
@@ -484,6 +488,7 @@ function bind() {
 }
 
 const goHome = initGoHome({ home: '#homeLink', download: '#downloadLink', L, toast });
+const share = initShare({ box: '#shareBox', download: '#downloadLink', full: false, L, toast });
 
 
 /** one title for the opening card and the Activity story */

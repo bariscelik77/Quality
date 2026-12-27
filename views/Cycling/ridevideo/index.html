@@ -321,7 +321,7 @@
   <input type="file" id="askIn" accept=".gpx,.tcx,.fit,application/gpx+xml,application/xml,text/xml" hidden>
 </dialog>
 <dialog id="exportDlg" aria-labelledby="exT">
-  <button type="button" class="x" data-close aria-label="Close">✕</button>
+  <button type="button" class="x" data-close aria-label="Close and keep editing" title="Close and keep editing" data-i18n-attr="title:xKeep;aria-label:xKeep">✕</button>
   <h2 id="exT" data-i18n="exT">Export video</h2>
   <dl class="kv" id="exSum"></dl>
   <p class="fine nodata" id="exWarn" hidden></p>
@@ -332,10 +332,11 @@
     <video id="resultVideo" controls playsinline></video>
     <a class="btn btn-ride big" id="downloadLink" download>Download</a>
   </div>
+  <div class="share" id="shareBox" hidden></div>
   <a class="btn home-link" id="homeLink" href="home.html" hidden data-i18n="goHome">Back to home</a>
 </dialog>
 <dialog id="storyDlg" aria-labelledby="exS">
-  <button type="button" class="x" data-close aria-label="Close">✕</button>
+  <button type="button" class="x" data-close aria-label="Close and keep editing" title="Close and keep editing" data-i18n-attr="title:xKeep;aria-label:xKeep">✕</button>
   <h2 id="exS" data-i18n="goStory">Activity story</h2>
   <div class="progress" id="sumProg" hidden><div class="bar"></div><span class="lbl"></span><button class="link" id="sumCancel" type="button" data-i18n="cancel">Cancel</button></div>
   <button class="btn btn-ride big" id="sumAgain" type="button" hidden data-i18n="again">Try again</button>
@@ -343,6 +344,7 @@
     <video id="sumVideo" controls playsinline></video>
     <a class="btn btn-ride big" id="sumLink" download>Download</a>
   </div>
+  <div class="share" id="sumShare" hidden></div>
   <a class="btn home-link" id="sumHome" href="home.html" hidden data-i18n="goHome">Back to home</a>
 </dialog>
 <dialog id="picDlg" aria-labelledby="exP">
@@ -405,7 +407,7 @@
       <summary><span data-i18n="pT">Privacy</span></summary>
       <div class="privacy" data-lang="en">
         <p><b>Your videos and activity files never leave your device.</b> Everything is processed in this browser; nothing is uploaded. Your settings are saved only in this browser.</p>
-        <p><b>Visitor statistics.</b> This site uses Google Analytics to count visits, countries and devices, and how many videos are made (only the format and length). It uses cookies. It never sees your videos, your activity data or your name.</p>
+        <p><b>Visitor statistics.</b> This site uses Google Analytics to count visits, countries and devices, and how many videos are made (only the format and length) and which share buttons are pressed. It uses cookies. It never sees your videos, your activity data or your name.</p>
         <p><b>Sign-up (optional).</b> If you fill in “Tell us about you”, Reelmetry keeps your name, email, Strava or Instagram handle and your choice about updates. They are used only to know who uses Reelmetry and, if you ticked the box, to email you about new features. They are stored by the form service Formspree (USA), are never sold or shared, and are kept until you ask for them to be deleted.</p>
         <p><b>Your rights.</b> You can ask to see, correct or delete your details at any time: send the form above with “Delete my details” ticked and the same email, or write to the address below. Requests are handled within 30 days. This follows the Saudi Personal Data Protection Law (PDPL) and the EU GDPR.</p>
         <p><b>Contact.</b> Questions or requests about your data: <a href="mailto:bariscelik.apps@gmail.com">bariscelik.apps@gmail.com</a>.</p>
@@ -414,7 +416,7 @@
       </div>
       <div class="privacy" data-lang="tr" hidden>
         <p><b>Videolarınız ve etkinlik dosyalarınız cihazınızdan asla çıkmaz.</b> Her şey bu tarayıcıda işlenir; hiçbir şey yüklenmez. Ayarlarınız yalnızca bu tarayıcıda saklanır.</p>
-        <p><b>Ziyaretçi istatistikleri.</b> Bu site ziyaretleri, ülkeleri ve cihazları, ayrıca kaç video yapıldığını (yalnızca biçim ve süre) saymak için Google Analytics kullanır. Çerez kullanır. Videolarınızı, etkinlik verilerinizi veya adınızı asla görmez.</p>
+        <p><b>Ziyaretçi istatistikleri.</b> Bu site ziyaretleri, ülkeleri ve cihazları, ayrıca kaç video yapıldığını (yalnızca biçim ve süre) ve hangi paylaşım düğmelerine basıldığını saymak için Google Analytics kullanır. Çerez kullanır. Videolarınızı, etkinlik verilerinizi veya adınızı asla görmez.</p>
         <p><b>Kayıt (isteğe bağlı).</b> “Bize kendinizden bahsedin” formunu doldurursanız Reelmetry adınızı, e-postanızı, Strava veya Instagram kullanıcı adınızı ve güncelleme tercihinizi saklar. Bunlar yalnızca Reelmetry’yi kimlerin kullandığını öğrenmek ve kutuyu işaretlediyseniz yeni özellikler hakkında e-posta göndermek için kullanılır. Form hizmeti Formspree (ABD) tarafından saklanır, asla satılmaz veya paylaşılmaz ve silinmesini isteyene kadar tutulur.</p>
         <p><b>Haklarınız.</b> Bilgilerinizi istediğiniz zaman görmeyi, düzeltmeyi veya silmeyi isteyebilirsiniz: yukarıdaki formu “Bilgilerimi sil” işaretli ve aynı e-postayla gönderin ya da aşağıdaki adrese yazın. Talepler 30 gün içinde yerine getirilir. Bu, Suudi Arabistan Kişisel Verilerin Korunması Kanunu (PDPL) ve AB GDPR’a uygundur.</p>
         <p><b>İletişim.</b> Verilerinizle ilgili sorular ve talepler: <a href="mailto:bariscelik.apps@gmail.com">bariscelik.apps@gmail.com</a>.</p>
@@ -466,7 +468,7 @@ window.I18N_TR = {
   t3: 'Bir etkinliğe ait birden fazla klip olabilir; hepsini seçin', tFiles: 'Dosyalar', s1: 'Dosyalar ve zaman', tz: 'Kamera saat dilimi (UTC)',
   fine: 'Rakamlar görüntüyle eşleşene kadar tüm klipleri kaydırın', shiftMin: 'Dakika kaydır', stampBtn: 'Videoya basılı tarihi oku', stampNote: 'Köşeye tarih ve saat basan kameralar için',
   mH: 'Öne çıkanlar', len: 'Reel uzunluğu', each: 'Her anın uzunluğu', maxhr: 'Maksimum nabzınız', unitsL: 'Birimler', unKm: 'Kilometre, metre', unMi: 'Mil, fit', stamp: 'Videoya basılı tarih', stZ: 'Yakınlaştırıp gizle', stO: 'Yok ya da olduğu gibi bırak',
-  music: 'Arka plan müziği, ritme oturan kesmelerle', cvol: 'Kamera sesi', render: 'Videoyu dışa aktar', cancel: 'İptal', goHome: 'Ana ekrana dön',
+  music: 'Arka plan müziği, ritme oturan kesmelerle', cvol: 'Kamera sesi', render: 'Videoyu dışa aktar', cancel: 'İptal', goHome: 'Ana ekrana dön', xKeep: 'Kapat ve düzenlemeye devam et',
   rt: 'Video bu bilgisayarda hazırlanır. Bitene kadar bu sekmeyi açık tutun.', about: 'Reelmetry ve Reelmetry Pro hakkında daha fazlası:', aboutL: 'Reelmetry ne yapıyor',
   betaL: 'Android uygulamasını test edin', qsL: 'Telefon uygulaması için hızlı başlangıç', t4: 'Etkinlik dosyanız yok mu? Sadece videoları ekleyin: uygulama yine reel hazırlar, rakamlar olmadan',
   mA: 'Otomatik kurgu', noData: 'Etkinlik dosyası yok, bu yüzden videoda rakam görünmez. Verileri eklemek için istediğiniz zaman GPX, TCX veya FIT dosyası ekleyin.',

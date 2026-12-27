@@ -16,6 +16,7 @@ import { scanClip, brightnessAt, isDarkFrame } from './picture.js';
 import { initStory } from './summary-video.js';
 import { CARD_LEN } from './summary.js';
 import { initGoHome } from './go-home.js';
+import { initShare } from './share.js';
 import { initStudio, covered, needsCheck } from './studio.js';
 import { units, initUnits, relabel } from './units.js';
 import { initOriginals } from './originals.js';
@@ -28,7 +29,9 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const fmt = t => fmtTime(t + 0.02).replace(/^0(\d:)/, '$1');
 const parseTime = s => { const p = String(s).trim().split(':').map(Number); return !s || p.some(n => !Number.isFinite(n)) ? null : p.reduce((a, b) => a * 60 + b, 0); };
 let toastT;
-const toast = (m, ms = 3500) => { const el = $('#toast'); el.textContent = m; el.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), ms); };
+/** messages must also show above an open window (export, story), which otherwise covers the page */
+const onTop = el => { if (!el.showPopover) return; el.popover = 'manual'; if (el.matches(':popover-open')) el.hidePopover(); el.showPopover(); };
+const toast = (m, ms = 3500) => { const el = $('#toast'); el.textContent = m; onTop(el); el.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), ms); };
 
 // ---------- settings ----------
 /** plain message with a short reference code; the technical detail only goes to the browser console */
@@ -124,7 +127,7 @@ function clearFiles() {
   st.rendering?.abort(); st.scan?.abort(); studio.clear(); originals.stop();
   st.clips.forEach(c => URL.revokeObjectURL(c.url));
   Object.assign(st, { clips: [], ride: null, rideFile: '', offset: 0, overlay: null, layout: null, segs: [], banned: [], picture: null, darkSpots: new Map(), edited: false });
-  $('#titleIn').value = ''; $('#hlList').innerHTML = ''; $('#result').hidden = true; goHome.hide(); $('#trimA').value = '0:00'; $('#trimB').value = '';
+  $('#titleIn').value = ''; $('#hlList').innerHTML = ''; $('#result').hidden = true; goHome.hide(); share.hide(); $('#trimA').value = '0:00'; $('#trimB').value = '';
   showOffset(); refreshFiles(); story.refresh();
 }
 
@@ -452,7 +455,7 @@ async function doRender() {
   }
   const ac = new AbortController(); st.rendering = ac;
   const prog = $('#renProg'), bar = prog.querySelector('.bar'), lbl = prog.querySelector('.lbl');
-  prog.hidden = false; bar.style.width = '0'; $('#renderBtn').disabled = true; $('#result').hidden = true; goHome.hide(); $('#renderBtn').hidden = true; $('#exportDlg').dataset.busy = '1';
+  prog.hidden = false; bar.style.width = '0'; $('#renderBtn').disabled = true; $('#result').hidden = true; goHome.hide(); share.hide(); $('#renderBtn').hidden = true; $('#exportDlg').dataset.busy = '1';
   const total = segs.reduce((a, x) => a + x.dur, 0);
   try {
     const job = {
@@ -481,7 +484,8 @@ async function doRender() {
       } }));
     }
     window.gtag?.('event', 'video_made', { mode: S.mode, shape: S.kind, seconds: Math.round(total) }); // anonymous usage count, no personal data
-    goHome.show(!out.saved); 
+    goHome.show(!out.saved);
+    share.show(out.saved ? {} : { blob: out.blob, name });
     if (out.saved) toast(L('Saved to the file you chose.', 'Seçtiğiniz dosyaya kaydedildi.'), 6000);
     else {
       const url = URL.createObjectURL(out.blob);
@@ -758,6 +762,7 @@ const originals = initOriginals({ L, onPick: setMusic, current: () => st.music?.
   onError: e => oops('This track could not be played. Check the connection.', 'Bu parça çalınamadı. Bağlantıyı kontrol edin.', 'RM-701', e) });
 
 const goHome = initGoHome({ home: '#homeLink', download: '#downloadLink', L, toast });
+const share = initShare({ box: '#shareBox', download: '#downloadLink', full: true, L, toast });
 
 
 /** one title for the opening card and the Activity story */
