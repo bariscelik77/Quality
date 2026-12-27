@@ -114,8 +114,9 @@ label.full select, label.full input[type=text] { display: block; width: 100%; ma
 .kv { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px 16px; margin: 0 0 10px; font-size: 13.5px; align-items: center; } .kv dt { color: var(--ink-3); } .kv dd { margin: 0; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; } .kv input { width: 180px; text-align: right; font-variant-numeric: tabular-nums; }
 .row.two label { flex: 1; font-size: 13px; } .row.two input { width: 70px; }
 .files { max-height: 196px; overflow-y: auto; margin: 0 0 8px; }
-.files li { display: block; padding: 0; border-bottom: 1px solid var(--edge) !important; }
+.files li { display: flex; gap: 0; align-items: center; padding: 0; border-bottom: 1px solid var(--edge) !important; }
 .files button { display: flex; align-items: center; gap: 12px; width: 100%; padding: 7px 6px; border: 0; background: none; text-align: left; cursor: pointer; border-radius: 8px; } .files button:hover, .files button.on { background: rgba(255,255,255,.05); }
+.files button[data-clip] { flex: 1; min-width: 0; } .files button.out { flex: none; justify-content: center; width: 36px; height: 36px; padding: 0; color: var(--ink-3); font-size: 14px; } .files button.out:hover { color: #fff; }
 .pic { flex: none; width: 64px; height: 36px; border-radius: 6px; background: #26302d center/cover; }
 .files .nm { font-weight: 600; font-size: 14px; color: #fff; } .files .nm small { display: block; font-weight: 500; font-size: 12.5px; color: var(--ink-3); }
 .hl { list-style: none; padding: 0; margin: 0; max-height: none; font-size: 14px; }
@@ -143,6 +144,8 @@ label.full select, label.full input[type=text] { display: block; width: 100%; ma
 .originals .seg { display: flex; margin: 4px 0 6px; } .originals .seg button { flex: 1; padding: 5px 4px; } .tab .originals ul { max-height: max(150px, calc(100vh - 500px)); }
 .sw-list { margin: 6px 0 4px; } #storyView .sw { min-height: 33px; padding: 2px 0; }
 .more { display: flex; justify-content: space-between; gap: 10px; margin: 12px 0 0; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .two .btn { width: 100%; padding-left: 6px; padding-right: 6px; }
+#picImg { display: block; width: auto; height: auto; max-width: 100%; max-height: 56vh; margin: 0 auto 12px; border-radius: 10px; } #picShare { width: 100%; margin-top: 8px; }
 #storyView #sumPreview { width: auto; margin: 0; } #storyView #sumPreview.wide { width: auto; }
 .nodata { color: var(--warn); }
 

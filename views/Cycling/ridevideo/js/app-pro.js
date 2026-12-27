@@ -101,6 +101,27 @@ function sortClips() {
   st.darkSpots = move(st.darkSpots);
 }
 
+/** takes one video out of the project; the file on the visitor's device is not touched */
+function removeClip(c) {
+  if (!st.clips.includes(c)) return;
+  if (!st.ride && st.clips.length === 1) clearFiles(); // nothing left: back to the first screen
+  else {
+    const old = st.clips, to = i => st.clips.indexOf(old[i]), move = m => new Map([...m].map(([i, x]) => [to(i), x]).filter(([i]) => i >= 0));
+    studio.P.pause(); studio.P.reel();
+    st.clips = old.filter(x => x !== c);
+    for (const s of new Set([...st.segs, ...st.banned])) s.clip = to(s.clip);
+    st.segs = st.segs.filter(s => s.clip >= 0); st.banned = st.banned.filter(s => s.clip >= 0);
+    if (st.picture) st.picture = move(st.picture);
+    st.darkSpots = move(st.darkSpots);
+    if (!st.segs.length) st.edited = false;
+    if (!st.clips.length) { st.scan?.abort(); studio.P.clear(); }
+    resync(); refreshFiles();
+    // a look at this video may still be running: let it end before the file is let go
+    (st.scan?.job ?? Promise.resolve()).finally(() => URL.revokeObjectURL(c.url));
+  }
+  toast(L(`${c.name} was removed from this project. The file on your device is not deleted.`, `${c.name} bu projeden çıkarıldı. Cihazınızdaki dosya silinmedi.`), 5000);
+}
+
 /** back to the first screen, with nothing loaded */
 function clearFiles() {
   st.rendering?.abort(); st.scan?.abort(); studio.clear(); originals.stop();
@@ -122,16 +143,18 @@ function scanVideos() {
     prog.hidden = false; bar.style.width = '0';
     for (const c of clips) {
       if (ac.signal.aborted) return;
+      if (!st.clips.includes(c)) { done += c.duration; continue; } // taken out meanwhile
       const show = f => { const p = Math.round(((done + f * c.duration) / tot) * 100); bar.style.width = `${p}%`;
         lbl.textContent = L(`Looking at your videos… ${p}%`, `Videolarınıza bakılıyor… %${p}`); };
       show(0);
       const sc = await scanClip(c, { onStep: show, signal: ac.signal }).catch(e => { console.warn('[RM-302]', e); return null; });
-      if (sc) out.set(st.clips.indexOf(c), sc);
+      if (sc) out.set(c, sc);
       done += c.duration;
     }
     if (ac.signal.aborted) return;
     prog.hidden = true;
-    st.picture = out.size ? out : null;
+    const seen = [...out].map(([c, x]) => [st.clips.indexOf(c), x]).filter(([i]) => i >= 0); // clip numbers as they are now
+    st.picture = seen.length ? new Map(seen) : null;
     if (st.picture && !st.edited) refreshHighlights(); // clips changed by hand stay as they are
   })();
   job.finally(() => { if (st.scan === ac) { st.scan = null; prog.hidden = true; } });
@@ -784,7 +807,7 @@ function init() {
   studio = initStudio({ st, S, save, L, toast, story, getSegs: currentSegs, getCard: endCard, label: segLabel,
     title: () => (S.showTitle ? { text: $('#titleIn').value, date: titleDate(startSeconds()), summary: st.ride?.summary() || null } : null),
     after: g => { if (st.overlay && (st.hover || st.drag)) outlineOverlay(g); },
-    retime: autoSync, resync, repick: () => (st.edited ? drawList() : refreshHighlights()), rebuild: rebuildOverlay, exportNow: openExport });
+    removeClip, retime: autoSync, resync, repick: () => (st.edited ? drawList() : refreshHighlights()), rebuild: rebuildOverlay, exportNow: openExport });
   applyUI(); bind(); showMusic(); refreshFiles(); Promise.all([loadFonts(), loadLookFonts()]).then(() => rebuildOverlay());
 }
 init();

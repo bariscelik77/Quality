@@ -1,6 +1,7 @@
 // "Activity story": a 6 second video of just the animated ride card, made from the activity file alone,
 // no camera video needed (port of the phone app 0.9.21). Used by the free page (basic card) and the Pro page (full card).
 // The on/off list decides what the card shows; a reel that ends with the card shows the same.
+// "Save as picture" gives the finished card as a PNG, in the same format.
 import { summaryData, drawSummary, CARD_LEN, CARD_VIDEO_LEN, STORY_ITEMS } from './summary.js';
 import { loadFonts } from './overlay.js';
 import { encodeVideo, canEncode } from './encode.js';
@@ -17,9 +18,9 @@ const SIZES = { vertical: [1080, 1920], landscape: [1920, 1080] };
  * getTitle(), setTitle(text); changed() after any choice.
  */
 export function initStory({ getRide, getTz, items, getTitle, setTitle, changed, full, L, toast, oops, onDone }) {
-  const cv = $('#sumPreview'), g = cv.getContext('2d'), prog = $('#sumProg'), out = $('#sumResult'), dlg = $('#storyDlg'), again = $('#sumAgain');
+  const cv = $('#sumPreview'), g = cv.getContext('2d'), prog = $('#sumProg'), out = $('#sumResult'), dlg = $('#storyDlg'), again = $('#sumAgain'), picDlg = $('#picDlg');
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let shape = 'vertical', data = null, on = false, t0 = 0, busy = null, url = null, running = false;
+  let shape = 'vertical', data = null, on = false, t0 = 0, busy = null, url = null, running = false, picUrl = null, picFile = null;
   const goHome = initGoHome({ home: '#sumHome', download: '#sumLink', L, toast });
   const share = initShare({ box: '#sumShare', download: '#sumLink', full, L, toast });
 
@@ -54,13 +55,38 @@ export function initStory({ getRide, getTz, items, getTitle, setTitle, changed, 
   }
   function clearResult() { out.hidden = true; goHome.hide(); share.hide(); $('#sumVideo').removeAttribute('src'); if (url) URL.revokeObjectURL(url); url = null; }
 
+  const fileName = (tall = 'reel') => `${items.date === false ? '' : `${new Date((getRide().t0 + getTz() * 3600) * 1000).toISOString().slice(0, 10)}_`}activity_story_${shape === 'landscape' ? '16x9' : tall}`;
+
+  /** the finished card as a still picture, full size, to download or share */
+  async function picture() {
+    if (!getRide()) return;
+    try {
+      await loadFonts();
+      data = card();
+      const [W, H] = SIZES[shape], c = Object.assign(document.createElement('canvas'), { width: W, height: H });
+      drawSummary(c.getContext('2d'), data, CARD_VIDEO_LEN, W, H);
+      const blob = await new Promise((ok, no) => c.toBlob(b => (b ? ok(b) : no(new Error('no picture'))), 'image/png'));
+      if (picUrl) URL.revokeObjectURL(picUrl);
+      picUrl = URL.createObjectURL(blob); picFile = new File([blob], `${fileName('9x16')}.png`, { type: 'image/png' });
+      const img = $('#picImg'), a = $('#picLink');
+      img.src = picUrl; img.width = W; img.height = H;
+      a.href = picUrl; a.download = picFile.name;
+      $('#picShare').hidden = !navigator.canShare?.({ files: [picFile] });
+      if (!picDlg.open) picDlg.showModal();
+    } catch (e) { oops('The picture could not be made. Please try again.', 'Görsel oluşturulamadı. Lütfen tekrar deneyin.', 'RM-613', e); }
+  }
+  async function sharePicture() {
+    try { await navigator.share({ files: [picFile] }); }
+    catch (e) { if (e.name !== 'AbortError') { picDlg.close(); oops('The picture could not be shared. Download it instead.', 'Görsel paylaşılamadı. Bunun yerine indirin.', 'RM-614', e); } }
+  }
+
   async function make() {
     if (!dlg.open) dlg.showModal();
     if (busy || !getRide()) return;
     const exact = canEncode();
     if (!exact && !window.MediaRecorder) { dlg.close(); return oops('This browser cannot make videos. Use Chrome or Edge on a computer.', 'Bu tarayıcı video yapamıyor. Bilgisayarda Chrome veya Edge kullanın.', 'RM-611'); }
     const ac = busy = new AbortController(), [W, H] = SIZES[shape], bar = prog.querySelector('.bar'), lbl = prog.querySelector('.lbl');
-    const name = `${items.date === false ? '' : `${new Date((getRide().t0 + getTz() * 3600) * 1000).toISOString().slice(0, 10)}_`}activity_story_${shape === 'landscape' ? '16x9' : 'reel'}`;
+    const name = fileName();
     data = card(); // the time zone may have changed since the file was added
     clearResult(); again.hidden = true; prog.hidden = false; bar.style.width = '0'; dlg.dataset.busy = '1';
     try {
@@ -81,7 +107,7 @@ export function initStory({ getRide, getTz, items, getTitle, setTitle, changed, 
   }
 
   $('#sumCancel').onclick = () => busy?.abort();
-  $('#sumPlay').onclick = play; again.onclick = make;
+  $('#sumPlay').onclick = play; $('#sumPic').onclick = picture; $('#picShare').onclick = sharePicture; again.onclick = make;
   $('#storyTitle').oninput = e => { setTitle(e.target.value); data = card(); draw(CARD_LEN); };
   $('#storyTitle').onchange = () => changed();
   $$('[data-sum]').forEach(b => (b.onclick = () => setShape(b.dataset.sum)));
