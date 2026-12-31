@@ -114,6 +114,15 @@ section{padding:56px 0 10px}
 .edu{margin-top:22px;background:var(--paper);border:1px solid var(--line);padding:18px 22px;display:flex;flex-wrap:wrap;gap:4px 18px;align-items:baseline}
 .edu b{font-weight:500;font-size:21px}
 .edu span{color:var(--ink2)}
+.xp{list-style:none;margin:0;padding:0;border-top:1px solid var(--ink3)}
+.xp li{display:grid;grid-template-columns:210px minmax(0,1fr);gap:18px;padding:16px 0;border-bottom:1px solid var(--line)}
+.xp .when{font:14px/1.6 Inter,system-ui,sans-serif;color:var(--ink3);padding-top:4px}
+.xp li.now .when{color:var(--green);font-weight:600}
+.xp h3{font-size:22px;line-height:1.25}
+.xp .dep{font-size:17px;color:var(--ink3)}
+.xp .org{color:var(--ink2);font-size:17px;margin-top:2px}
+.xp .proj{color:var(--green);font-size:16px}
+@media(max-width:640px){.xp li{grid-template-columns:1fr;gap:2px}}
 .lead{font-size:20px;color:var(--ink2);max-width:62ch;margin:-8px 0 26px}
 .digital{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:26px;align-items:start}
 .panel{background:var(--green);color:#efeadf;padding:30px 30px 24px}
@@ -195,6 +204,26 @@ footer small{display:block;width:100%;font:13px Inter,system-ui,sans-serif;color
   </section>
 
   <section id="experience">
+    <p class="eyebrow">Experience</p>
+    <h2>Career</h2>
+    <ul class="xp">
+        <li class="now"><div class="when">Jun 2026 – present</div><div><h3>Senior Quality Manager</h3><div class="org">NEOM Green Hydrogen Company · NEOM, Saudi Arabia</div><div class="proj">GHE, HIDC and PWE (Grid, Wind, Solar)</div></div></li>
+        <li><div class="when">Feb 2023 – May 2026</div><div><h3>Project QA/QC Manager – GHE / HIDC</h3><div class="org">NEOM Green Hydrogen Company · NEOM, Saudi Arabia</div></div></li>
+        <li><div class="when">Feb 2021 – Feb 2023</div><div><h3>Project Quality Manager</h3><div class="org">Çalık Enerji · Basra, Iraq</div><div class="proj">West Qurna 2 Power Plant (LUKOIL)</div></div></li>
+        <li><div class="when">May 2018 – May 2020</div><div><h3>Site Quality Assurance Manager</h3><div class="org">Técnicas Reunidas · Ras Tanura, Saudi Arabia</div><div class="proj">Ras Tanura Refinery Clean Fuels (Saudi Aramco)</div></div></li>
+        <li><div class="when">Jan 2016 – Apr 2018</div><div><h3>QA/QC &amp; Completion Manager <span class="dep">(Deputy QA/QC Manager until Jul 2016)</span></h3><div class="org">Tekfen Construction · Baku, Azerbaijan</div><div class="proj">Shah Deniz Stage 2 Onshore Terminal (BP)</div></div></li>
+        <li><div class="when">Jan 2013 – Dec 2015</div><div><h3>Activity Planning Functional Lead</h3><div class="org">BP · Baku, Azerbaijan</div></div></li>
+        <li><div class="when">Nov 2010 – Dec 2012</div><div><h3>QA/QC Manager</h3><div class="org">Foster Wheeler Energy · Abu Dhabi, UAE</div><div class="proj">Bab Field Development (ADNOC)</div></div></li>
+        <li><div class="when">Jan 2010 – Aug 2010</div><div><h3>Quality &amp; Completion Senior Leader</h3><div class="org">Técnicas Reunidas · Al Jubail, Saudi Arabia</div><div class="proj">Saudi Kayan Phenolics Complex</div></div></li>
+        <li><div class="when">Aug 2008 – Nov 2009</div><div><h3>Senior QA/QC Engineer → Turnover Coordinator</h3><div class="org">Foster Wheeler · Al Jubail, Saudi Arabia</div><div class="proj">Sharq Ethane/Propane Cracker Expansion</div></div></li>
+        <li><div class="when">Jan 2008 – Apr 2008</div><div><h3>QA/QC Engineer</h3><div class="org">GAMA · Ras Laffan, Qatar</div><div class="proj">Qatargas 3 &amp; 4 LNG Onshore Facilities</div></div></li>
+        <li><div class="when">Apr 2007 – Dec 2007</div><div><h3>QA/QC Engineer</h3><div class="org">Tekfen Construction · Rabigh, Saudi Arabia</div><div class="proj">Petro Rabigh Utilities &amp; Offsites</div></div></li>
+        <li><div class="when">Aug 2002 – Mar 2007</div><div><h3>QA/QC / Certification Engineer</h3><div class="org">Tekfen Construction · Baku, Azerbaijan</div><div class="proj">BP ACG Phase 1/2/3 &amp; Shah Deniz Stage 1, Sangachal Terminal</div></div></li>
+      
+    </ul>
+  </section>
+
+  <section id="epc">
     <p class="eyebrow">EPC experience</p>
     <h2>Both sides of the EPC contract</h2>
     <p class="lead">Quality delivered as the EPC contractor, and quality assured as the Owner overseeing EPC contractors, across every phase from engineering to handover.</p>
