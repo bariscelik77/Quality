@@ -1,7 +1,7 @@
 // Reelmetry Pro (private page pro.html): every feature unlocked. Copy of the app before the free-tier lock (PR #14); settings kept apart from the free version.
 // Reelmetry (web) — main UI.
 import { loadRideFile, ACTIVITY_EXT } from './telemetry.js';
-import { SPORTS, detectSport } from './fields.js';
+import { SPORTS, detectSport, titleOf } from './fields.js';
 import { probe, findCandidates, readStampCandidate, resolveSync, applySync, fixEndTimes, STAMP_BOX } from './sync.js';
 import { makeLayout, sourceCrop, loadFonts, fmtTime, camera } from './overlay.js';
 import { fullSegments, clipOrder } from './highlights.js';
@@ -57,10 +57,10 @@ const canvas = $('#preview');
 // ---------- files ----------
 /** reads the activity file; returns null, or what to tell the visitor: [English, Turkish, code, error] */
 async function readRide(file) {
-  const was = st.ride?.name; // the title follows the file, unless it was changed by hand
+  const was = titleOf(st.ride?.name); // the title follows the file, unless it was changed by hand
   try {
     st.ride = await loadRideFile(file); st.rideFile = st.ride.fileName = file.name; st.sport = detectSport(st.ride.type); $('#sportSel').value = st.sport; estimatePower();
-    if (!$('#titleIn').value || $('#titleIn').value === was) $('#titleIn').value = st.ride.name;
+    if (!$('#titleIn').value || $('#titleIn').value === was) $('#titleIn').value = titleOf(st.ride.name);
     return null;
   } catch (e) {
     return /use a \.gpx/i.test(e.message) ? ['Please use a GPX, TCX or FIT activity file.', 'Lütfen GPX, TCX veya FIT etkinlik dosyası kullanın.', 'RM-101', e]

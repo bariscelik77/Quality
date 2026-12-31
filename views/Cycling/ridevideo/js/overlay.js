@@ -1,7 +1,7 @@
 // Layouts, camera framing and the data overlay, drawn on a 2D canvas.
 // Port of the desktop app's overlay.py / preview.py.
 import { beginStats, endStats, glare, halo } from './contrast.js';
-import { FIELDS, detectSport, presetStyle, fieldValue, cadenceMultiplier, fmtPace } from './fields.js';
+import { FIELDS, detectSport, presetStyle, fieldValue, cadenceMultiplier, fmtPace, titleOf } from './fields.js';
 import { units } from './units.js';
 
 export const FONT = 'Barlow';
@@ -136,7 +136,7 @@ export function drawCamera(g, v, L, crop) {
 // ---------------------------------------------------------------- data overlay
 export class Overlay {
   constructor(ride, L, { maxHr = 185, title = '', tzHours = 0, style = null, place = null } = {}) {
-    Object.assign(this, { ride, L, maxHr, title: title || ride.name, tzHours });
+    Object.assign(this, { ride, L, maxHr, title: title || titleOf(ride.name), tzHours });
     this.place = place || { x: 0, y: 0, s: 1 }; // where the user moved the overlay: shift (fractions of W, H) and size
     this.style = { ...presetStyle(detectSport(ride.type), ride.has), ...(style || {}) };
     this.sport = this.style.sport;

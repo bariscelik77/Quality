@@ -5,6 +5,7 @@
 // full (Pro): also max speed, heart rate and measured power, the climb profile, badges and a small logo (0.9.15).
 import { FONT } from './overlay.js';
 import { drawMark } from './brand.js';
+import { titleOf } from './fields.js';
 import { units } from './units.js';
 
 export const CARD_LEN = 4; // seconds on screen at the end of a reel
@@ -92,7 +93,7 @@ export function summaryData(ride, L, tz = 0, { full = false, items = {}, title =
       profile.push(e1 - e0 < 1 ? 0.5 : ((Number.isFinite(d.ele[j]) ? d.ele[j] : e0) - e0) / (e1 - e0));
     }
   }
-  return { full, profile, badges: full && on('badges') ? rideBadges(s, L) : [], date: on('date') ? date : '', title: (title ?? ride.name ?? '').trim(), stats: shown, route, made: L('MADE WITH', ''), after: L('', 'İLE YAPILDI') };
+  return { full, profile, badges: full && on('badges') ? rideBadges(s, L) : [], date: on('date') ? date : '', title: (title ?? titleOf(ride.name)).trim(), stats: shown, route, made: L('MADE WITH', ''), after: L('', 'İLE YAPILDI') };
 }
 
 /** the same badges at round numbers in miles and feet */
