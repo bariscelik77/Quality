@@ -30,8 +30,8 @@ nav a:hover{color:var(--green2)}
 .cv:hover{background:var(--green2)}
 .cv:focus-visible,nav a:focus-visible,.tlink:focus-visible,summary:focus-visible{outline:2px solid var(--green2);outline-offset:3px}
 @media(max-width:1000px){.rule{display:none}nav{display:none}header .wrap{justify-content:space-between}}
-.hero{display:grid;grid-template-columns:minmax(0,1.04fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);padding:24px 0 26px;align-items:start}
-h1{font-weight:500;font-size:clamp(42px,5.5vw,80px);line-height:1.02;letter-spacing:-.02em;margin:22px 0 34px}
+.hero{display:grid;grid-template-columns:minmax(0,1.16fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);padding:24px 0 26px;align-items:start}
+h1{font-weight:500;font-size:clamp(42px,5.3vw,78px);line-height:1.02;letter-spacing:-.02em;margin:22px 0 34px}
 .role{font-size:clamp(22px,2.4vw,30px);font-weight:500;margin:0 0 4px}
 .years{font-size:clamp(18px,1.8vw,22px);color:var(--ink2);margin:0 0 26px}
 .links{display:flex;flex-wrap:wrap;gap:16px 56px}
@@ -40,6 +40,7 @@ h1{font-weight:500;font-size:clamp(42px,5.5vw,80px);line-height:1.02;letter-spac
 figure{margin:0}
 .hero img{width:100%;height:auto;aspect-ratio:801/432;object-fit:cover}
 figcaption{font-style:italic;font-size:14px;color:var(--ink2);text-align:right;margin-top:8px}
+@media(max-width:1100px){br.w{display:none}}
 @media(max-width:820px){.hero{grid-template-columns:1fr}.hero figure{order:-1}h1{margin-top:8px}}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--ink3);border-bottom:1px solid var(--ink3);margin:10px 0 40px}
 .stats div{padding:16px 10px;text-align:center;white-space:nowrap;font-size:clamp(18px,2.1vw,30px);font-weight:500;letter-spacing:.06em;text-transform:uppercase}
@@ -120,7 +121,7 @@ footer small{display:block;width:100%;font:13px Inter,system-ui,sans-serif;color
 <main id="top" class="wrap">
   <div class="hero">
     <div>
-      <h1>Quality leadership from concept to operation</h1>
+      <h1>Quality leadership <br class="w">from concept <br class="w">to operation</h1>
       <p class="role">Senior Quality Manager · Owner &amp; EPC</p>
       <p class="years">20+ years across major energy and industrial projects.</p>
       <div class="links">
