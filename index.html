@@ -12,12 +12,12 @@
 
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Baris Celik | Senior Quality Manager · Green Hydrogen &amp; Ammonia</title>
+  <title>Baris Celik | Senior Quality Leadership · Energy &amp; Industrial Projects</title>
   <meta name="description" content="Baris Celik – Senior Quality Manager at NEOM Green Hydrogen Company. 20+ years leading QA/QC, completions and commissioning on EPC megaprojects across the Middle East and Central Asia.">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="canonical" href="./">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Baris Celik | Senior Quality Manager">
+  <meta property="og:title" content="Baris Celik | Senior Quality Leadership · Energy &amp; Industrial Projects">
   <meta property="og:description" content="Green Hydrogen &amp; Ammonia · QA/QC · Completions &amp; Handover · 20+ years on EPC megaprojects">
   <meta property="og:url" content="./">
   <meta property="og:image" content="./assets/images/og-preview.png">
@@ -48,7 +48,17 @@ nav a:hover{color:var(--green2)}
 .cv{display:inline-flex;align-items:center;gap:8px;background:var(--green);color:#fbf8f2;text-decoration:none;padding:10px 18px;font-size:18px;white-space:nowrap;min-height:44px}
 .cv:hover{background:var(--green2)}
 .cv:focus-visible,nav a:focus-visible,.tlink:focus-visible,summary:focus-visible{outline:2px solid var(--green2);outline-offset:3px}
-@media(max-width:1000px){.rule{display:none}nav{display:none}header .wrap{justify-content:space-between}}
+.menu-btn{display:none}
+@media(max-width:1000px){.rule{display:none}header .wrap{justify-content:space-between;gap:12px;flex-wrap:wrap;height:auto;min-height:72px;padding-top:10px;padding-bottom:10px}
+.menu-btn{display:inline-flex;align-items:center;gap:8px;margin-left:auto;min-height:44px;padding:8px 14px;border:1px solid var(--green);background:transparent;color:var(--green);font:inherit;font-size:17px;cursor:pointer}
+.menu-btn::after{content:"";width:14px;height:10px;background:linear-gradient(currentColor 0 0) top/100% 2px no-repeat,linear-gradient(currentColor 0 0) center/100% 2px no-repeat,linear-gradient(currentColor 0 0) bottom/100% 2px no-repeat}
+.menu-btn[aria-expanded=true]::after{background:linear-gradient(currentColor 0 0) center/100% 2px no-repeat}
+.menu-btn:focus-visible{outline:2px solid var(--green2);outline-offset:3px}
+nav{display:none;order:5;width:100%;flex-direction:column;gap:0;border-top:1px solid var(--line);margin-top:4px}
+nav.open{display:flex}
+nav a{padding:12px 2px;border-bottom:1px solid var(--line);min-height:44px}
+.cv{padding:8px 12px;font-size:16px}}
+@media(max-width:420px){.brand{font-size:21px}.cv span{display:none}}
 .hero{display:grid;grid-template-columns:minmax(0,1.16fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);padding:24px 0 26px;align-items:start}
 h1{font-weight:500;font-size:clamp(42px,5.3vw,66px);line-height:1.02;letter-spacing:-.02em;margin:22px 0 34px}
 .role{font-size:clamp(22px,2.4vw,30px);font-weight:500;margin:0 0 4px}
@@ -165,6 +175,11 @@ section{padding:56px 0 10px}
 .demos a.pri{background:var(--green);color:#fbf8f2}
 .demos a:focus-visible,.shot:focus-visible{outline:2px solid var(--green2);outline-offset:3px}
 .shot img{width:100%;height:auto;border:1px solid var(--line)}
+.who-me{display:flex;align-items:center;gap:18px;margin:6px 0 22px}
+.portrait{width:132px;height:132px;object-fit:cover;border-radius:50%;flex:none;border:3px solid var(--paper);box-shadow:0 0 0 1px var(--line)}
+.who-me b{display:block;font-weight:500;font-size:24px;line-height:1.2}
+.who-me span{display:block;font:14px/1.45 Inter,system-ui,sans-serif;color:var(--ink3);margin-top:4px}
+.demo-note{font:13px/1.45 Inter,system-ui,sans-serif;color:var(--ink3);margin:14px 0 0}
 .lead{font-size:20px;color:var(--ink2);max-width:62ch;margin:-8px 0 26px}
 .digital{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:44px;align-items:center}
 .panel{background:var(--green);color:#efeadf;padding:30px 30px 24px}
@@ -192,7 +207,8 @@ footer small{display:block;width:100%;font:13px Inter,system-ui,sans-serif;color
   <div class="wrap">
     <a class="brand" href="#top">BARIS CELIK</a>
     <span class="rule" aria-hidden="true"></span>
-    <nav aria-label="Main">
+    <button class="menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="main-nav">Menu</button>
+    <nav aria-label="Main" id="main-nav">
       <a href="#experience">Experience</a>
       <a href="#projects">Projects</a>
       <a href="#digital-quality">Digital Quality</a>
@@ -229,6 +245,10 @@ footer small{display:block;width:100%;font:13px Inter,system-ui,sans-serif;color
     <div class="about">
       <div>
         <p class="eyebrow">About</p>
+        <div class="who-me">
+          <img class="portrait" src="./assets/images/home/baris-celik.jpg" alt="Portrait of Baris Celik" width="640" height="640" loading="lazy">
+          <div><b>Baris Celik</b><span>Senior Quality Manager · NEOM Green Hydrogen Company</span></div>
+        </div>
         <p>I lead the Employer QA/QC team at NEOM Green Hydrogen Company across the HIDC, GHE and PWE (Grid, Wind, Solar) packages: reviewing contractors' quality plans, auditing their quality programmes and reporting performance through to handover.</p>
         <p>Before NEOM I ran quality and completions for owners and EPC contractors on refineries, LNG, petrochemical, upstream and power projects for BP, Saudi Aramco, ADNOC and LUKOIL. I build project quality systems to ISO 9001 and client standards, and I like turning completion data into dashboards people actually use.</p>
         <p>I work in English and Turkish.</p>
@@ -306,6 +326,7 @@ footer small{display:block;width:100%;font:13px Inter,system-ui,sans-serif;color
           <li>Weekly Friday cut-off so every report agrees</li>
         </ul>
         <div class="demos" id="demos"></div>
+        <p class="demo-note">Demo data: every project name and figure in these dashboards is fictional. No client or project data is shown.</p>
       </div>
       <a class="shot" href="./views/Dashboards/dashboards.html" aria-label="Open the dashboard demo"><img src="./assets/images/dashboard-preview.jpg" alt="Preview of the completion dashboard demo" width="960" height="679"></a>
     </div>
@@ -369,6 +390,9 @@ footer small{display:block;width:100%;font:13px Inter,system-ui,sans-serif;color
   ];
   document.getElementById('skills').innerHTML = skills.map(k => `<div class="skill"><h3>${k[0]}</h3><p>${k[1]}</p></div>`).join('');
 
+  const mb = document.getElementById('menu-btn'), mn = document.getElementById('main-nav');
+  mb.addEventListener('click', () => { const o = mb.getAttribute('aria-expanded') !== 'true'; mb.setAttribute('aria-expanded', String(o)); mn.classList.toggle('open', o); });
+  mn.addEventListener('click', e => { if (e.target.closest('a')) { mb.setAttribute('aria-expanded', 'false'); mn.classList.remove('open'); } });
   const dv = './views/Dashboards/';
   const demos = [['Completion demo', 'dashboards.html', 1], ['NCR tracking demo', 'ncr.html', 0], ['Refinery quality demo', 'quality-control.html', 1], ['Refinery handover demo', 'final-handover.html', 0]];
   document.getElementById('demos').innerHTML = demos.map(d => `<a class="${d[2] ? 'pri' : ''}" href="${dv + d[1]}">${d[0]}</a>`).join('');
