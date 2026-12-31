@@ -43,12 +43,13 @@
     "about": {"@id": "https://reelmetry.pages.dev/#webapp"}
   }
   </script>
-  <link rel="preload" as="image" href="img/film/film-wide-heartbeat.webp" media="(min-aspect-ratio: 1/1)">
-  <link rel="preload" as="image" href="img/film/film-tall.webp" media="(max-aspect-ratio: 999/1000)">
+  <link rel="preload" as="image" href="img/film/film-wide-rev05.webp" media="(min-aspect-ratio: 1/1)">
+  <link rel="preload" as="image" href="img/film/film-tall-rev05.webp" media="(max-aspect-ratio: 999/1000)">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Barlow:wght@600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/brand-top.css">
+  <link rel="stylesheet" href="css/home-top.css">
   <style>
     :root {
       --ink: #101314; --ink-2: #4a5359; --ink-3: #626c72; --line: #e3e7e6; --bg-soft: #f5f7f6;
@@ -283,107 +284,37 @@
   <!-- Opening film and reels: compressed for the web. js/home.js loads the film that fits the screen. -->
   <section class="film" aria-label="Reelmetry film" data-i18n-attr="aria-label:fL">
     <div class="stage" id="stage">
-      <picture><source media="(max-aspect-ratio: 999/1000)" srcset="img/film/film-tall.webp"><img src="img/film/film-wide-heartbeat.webp" width="1920" height="1080" fetchpriority="high" alt="A cyclist rides along a glowing line that rises into a mountain wave" data-i18n-attr="alt:fI"></picture>
+      <picture><source media="(max-aspect-ratio: 999/1000)" srcset="img/film/film-tall-rev05.webp"><img src="img/film/film-wide-rev05.webp" width="1920" height="1080" fetchpriority="high" alt="A cyclist rides along a glowing line that rises into a mountain wave" data-i18n-attr="alt:fI"></picture>
       <video id="film" muted loop playsinline webkit-playsinline disablepictureinpicture preload="none" tabindex="-1" aria-hidden="true"></video>
-      <a class="btn btn-ride go for-desktop" href="index.html" data-i18n="fGo">Make a reel for free</a>
+      <a class="btn btn-ride go for-desktop" href="index.html" data-i18n="nGo">Try free web editor</a>
       <a class="btn btn-ride go for-phone" href="#app" data-i18n="fApp">Explore the apps</a>
       <button type="button" class="loud" id="loud" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path/></svg><span></span></button>
       <button type="button" class="hold" id="hold" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path/></svg></button>
     </div>
   </section>
 
-  <section class="hero">
+  <section class="top">
     <div class="wrap">
-      <div>
-        <h1 data-i18n="h1">Turn your ride into a reel.</h1>
-        <p class="lede" data-i18n="lede">Add your ride videos and your activity file. Reelmetry finds the best moments and puts your speed, heart rate, distance and elevation on the picture.</p>
-        <div class="btns">
-          <a class="btn btn-ride for-desktop" href="index.html" data-i18n="cEdit">Create your first reel, free</a>
-          <!-- LAUNCH SWITCH (js/stores.js): data-until shows before the store page is live, data-after once it is. -->
-          <a class="btn btn-ride for-phone for-android" href="#app" data-until="play" data-i18n="cTest">Join Android testing, free</a>
-          <a class="btn btn-ride for-phone for-android" data-store="play" data-after="play" hidden>Get it on Google Play</a>
-          <a class="btn btn-ride for-phone for-ios" href="https://www.instagram.com/reelmetry/" data-until="apple" data-i18n="cInsta">Follow for the iPhone launch</a>
-          <a class="btn btn-ride for-phone for-ios" data-store="apple" data-after="apple" hidden>Download on the App Store</a>
-          <a class="btn btn-line" id="watch" href="#sample" data-i18n="cWatch">Watch an example</a>
-        </div>
-        <p class="status for-desktop" data-i18n="stW">No sign-up. It runs in Chrome or Edge, and your files stay on your computer. No video at hand? <a href="index.html#demo">Try the demo ride</a>.</p>
-        <p class="status"><span data-until="play" data-i18n="stA">Android app: in testing, open to join.</span> <span data-until="apple" data-i18n="stI">iPhone app: coming soon.</span></p>
+      <div class="leadB">
+        <h2 data-i18n="nH1">Turn your ride into a <em>reel.</em></h2>
+        <p class="flow"><span data-i18n="nFlowC">Your footage + GPX / FIT / TCX</span> <b>→</b> <span data-i18n="nFlowD">Your highlight reel.</span></p>
+        <p class="needs for-desktop" data-i18n="nNeeds">Chrome or Edge · Desktop · No registration</p>
+        <p class="privacy" data-i18n="cPriv">Your videos and ride files stay on your computer. Nothing is uploaded.</p>
       </div>
-      <figure class="reel" id="sample">
-        <div class="screen">
-          <video id="vid" poster="img/home/poster.webp" src="img/home/sample.mp4" preload="none" muted loop playsinline webkit-playsinline width="720" height="1280" aria-label="Sample reel: three short mountain bike clips with heart rate, speed, distance and elevation on the picture, then an animated ride summary" data-i18n-attr="aria-label:aVid"></video>
-          <button type="button" id="big" aria-label="Play the sample reel" data-i18n-attr="aria-label:aPlay"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l16 9-16 9z"/></svg></button>
-          <div class="ctl" id="ctl" hidden>
-            <button type="button" id="pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path/></svg></button>
-            <button type="button" id="sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path/></svg></button>
-          </div>
-        </div>
-        <figcaption data-i18n="cap">Free version, 13 seconds. A real ride with its own speed, heart rate and elevation; the route shape and date are changed for privacy.</figcaption>
-      </figure>
-    </div>
-  </section>
-
-  <section id="compare">
-    <div class="wrap">
-      <h2 data-i18n="tH">One clip, before and after</h2>
-      <ul class="trio">
-        <li><img src="img/home/plain.webp" width="720" height="1280" loading="lazy" alt="A mountain biker seen from behind on a stony climb, with nothing on the picture" data-i18n-attr="alt:t1i"><h3 data-i18n="t1">Your video</h3><p data-i18n="t1p">From an action camera or a phone.</p></li>
-        <li><img src="img/home/poster.webp" width="720" height="1280" loading="lazy" alt="The same clip with heart rate, speed, distance and elevation, and the Reelmetry logo" data-i18n-attr="alt:t2i"><h3 data-i18n="t2">With the free version</h3><p data-i18n="t2p">Your main numbers, in one clear layout, with the Reelmetry logo.</p></li>
-        <li><img src="img/home/pro.webp" width="720" height="1280" loading="lazy" alt="The same clip with a power bar, speed and heart rate gauges and a route map, and no logo" data-i18n-attr="alt:t3i"><h3 data-i18n="t3">With Reelmetry Pro</h3><p data-i18n="t3p">Gauges, power and your route, without our logo. Power is estimated when your bike has no power meter.</p></li>
+      <ul class="sports" id="sports">
+        <li class="card cyc"><h3>Cycling</h3></li>
+        <li class="card run"><h3>Running</h3></li>
+        <li class="card ski"><h3>Skiing</h3></li>
       </ul>
-      <div class="shapes">
-        <img src="img/home/wide.webp" width="1280" height="720" loading="lazy" alt="Two riders on open ground in a wide 16:9 frame" data-i18n-attr="alt:wI">
-        <div><h3 data-i18n="wH">Vertical or wide</h3><p data-i18n="wP">Save as 9:16 for Instagram Reels and Shorts, or 16:9 for YouTube.</p></div>
-      </div>
-    </div>
-  </section>
 
-  <!-- These two reels say "Android in testing, iPhone coming soon" at the end, so they disappear at launch (js/stores.js). -->
-  <section class="reels" id="reels">
-    <div class="wrap">
-      <h2 data-i18n="vH">Reelmetry in motion</h2>
-      <p class="intro" data-i18n="vP">Short films, with sound.</p>
-      <ul class="clips">
-        <li><div class="clip"><video src="img/film/reel-heartbeat.mp4" poster="img/film/reel-heartbeat.webp" preload="none" playsinline webkit-playsinline width="720" height="1280" aria-label="Film: a glowing heartbeat line leads a cyclist through a mountain wave" data-i18n-attr="aria-label:v1v"></video><button type="button" aria-label="Play: Your ride has a pulse" data-i18n-attr="aria-label:v1b"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l16 9-16 9z"/></svg></button></div><h3 data-i18n="v1">Your ride has a pulse</h3><p data-i18n="v1p">15 seconds</p></li>
-        <li data-until="play"><div class="clip"><video src="img/film/reel-every-ride.mp4" poster="img/film/reel-every-ride.webp" preload="none" playsinline webkit-playsinline width="720" height="1280" aria-label="Film: a drawn bicycle, then real ride clips with heart rate and speed on the picture" data-i18n-attr="aria-label:v2v"></video><button type="button" aria-label="Play: Every ride, every heartbeat" data-i18n-attr="aria-label:v2b"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l16 9-16 9z"/></svg></button></div><h3 data-i18n="v2">Every ride, every heartbeat</h3><p data-i18n="v2p">15 seconds</p></li>
-        <li data-until="play"><div class="clip"><video src="img/film/reel-web-live.mp4" poster="img/film/reel-web-live.webp" preload="none" playsinline webkit-playsinline width="720" height="1280" aria-label="Film: real ride clips with ride data, shown in the web editor" data-i18n-attr="aria-label:v3v"></video><button type="button" aria-label="Play: Live on the web" data-i18n-attr="aria-label:v3b"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l16 9-16 9z"/></svg></button></div><h3 data-i18n="v3">Live on the web</h3><p data-i18n="v3p">18 seconds</p></li>
-      </ul>
-    </div>
-  </section>
-
-  <section class="soft" id="how">
-    <div class="wrap">
-      <h2 data-i18n="hH">How it works</h2>
-      <ol class="steps">
-        <li><h3 data-i18n="s1">Add your videos</h3><p data-i18n="s1p">Pick one clip or several from the same ride, filmed with any camera or phone.</p></li>
-        <li><h3 data-i18n="s2">Add your activity file</h3><p data-i18n="s2p">A GPX, TCX or FIT file, exported from Strava, Garmin Connect or your bike computer.</p></li>
-        <li><h3 data-i18n="s3">Check the sync and save</h3><p data-i18n="s3p">Reelmetry matches both by time and picks the highlights. You check the numbers and save the reel.</p></li>
+      <ol class="strip" id="how">
+        <li><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="9" width="38" height="30" rx="4"/><path d="M12 9v30M36 9v30M5 17h7M5 24h7M5 31h7M36 17h7M36 24h7M36 31h7M21 18l9 6-9 6z"/></svg><span class="num">01</span><span class="txt" data-i18n="nS1">Import footage and activity</span></li>
+        <li class="arrow" aria-hidden="true">›</li>
+        <li><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 8l18 9-18 9-18-9zM6 26l18 9 18-9"/></svg><span class="num">02</span><span class="txt" data-i18n="nS2">Sync and add overlays</span></li>
+        <li class="arrow" aria-hidden="true">›</li>
+        <li><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M7 19h34v21a3 3 0 0 1-3 3H10a3 3 0 0 1-3-3zM7 19l-1-6 33-6 1 6zM14 11.5l4 6M22 10l4 6M30 8.5l4 6M21 26l9 5.5-9 5.5z"/></svg><span class="num">03</span><span class="txt" data-i18n="nS3">Export your reel</span></li>
       </ol>
-      <dl class="also">
-        <div><dt data-i18n="a1">No activity file?</dt><dd data-i18n="a1p">You still get a highlight reel, without the numbers.</dd></div>
-        <div><dt data-i18n="a2">No video?</dt><dd data-i18n="a2p">Make a 6 second animated summary from the activity file alone.</dd></div>
-        <div><dt data-i18n="a3">Not only cycling</dt><dd data-i18n="a3p">Running, walking and skiing work too, with pace in place of speed for runs.</dd></div>
-      </dl>
-    </div>
-  </section>
-
-  <!-- Files and direct connections are kept apart on purpose: list a connection only when everyone can use it. -->
-  <section id="works">
-    <div class="wrap">
-      <h2 data-i18n="wkH">Works with the gear you have</h2>
-      <p class="intro" data-i18n="wkP">Reelmetry reads files, not brands. If your camera saves an ordinary video and your watch or app can export the ride, you're set.</p>
-      <dl class="works">
-        <div><dt data-i18n="wk1">Cameras and phones</dt><dd>
-          <p data-i18n="wk1a"><b>MP4 or MOV video</b>, for example from GoPro, DJI, Insta360 or SJCAM cameras, and from Android phones and iPhones.</p>
-          <p data-i18n="wk1b">360° clips: first save them as a normal flat video in the camera maker's app. If a clip doesn't open on your computer, save it as H.264 MP4.</p></dd></div>
-        <div><dt data-i18n="wk2">Ride files</dt><dd>
-          <p data-i18n="wk2a"><b>GPX, TCX or FIT</b>, exported from Garmin Connect, Strava, Wahoo, Polar, COROS, Suunto or another app or bike computer.</p>
-          <p data-i18n="wk2b">Speed, distance and elevation come from the file. Heart rate and cadence show only if they were recorded; without a power meter, Pro can estimate power.</p></dd></div>
-        <div><dt data-i18n="wk3">Direct connections</dt><dd>
-          <p data-i18n="wk3a"><b>Health Connect</b>, in the Android app: pick a ride that another app saved there, with no file to export. Some apps leave out the route.</p>
-          <p data-i18n="wk3b">There is no public account connection to Garmin, Strava, Wahoo or Polar yet. Export the ride file instead.</p></dd></div>
-      </dl>
-      <p class="marks" data-i18n="wkM">Product names belong to their owners. Reelmetry isn't affiliated with them.</p>
+      <p class="oneline" id="works" data-i18n="cLine">Works with MP4 or MOV video, plus GPX, FIT or TCX ride files. Save it vertical 9:16 for Reels and Shorts, or wide 16:9 for YouTube.</p>
     </div>
   </section>
 
@@ -392,6 +323,11 @@
     <div class="wrap">
       <h2 data-i18n="pH">Free and Pro</h2>
       <p class="intro" data-i18n="pP">The web editor is free. Pro is an upgrade inside the phone app.</p>
+      <ul class="trio">
+        <li><img src="img/home/plain.webp" width="720" height="1280" loading="lazy" alt="A mountain biker seen from behind on a stony climb, with nothing on the picture" data-i18n-attr="alt:t1i"><h3 data-i18n="t1">Your video</h3><p data-i18n="t1p">From an action camera or a phone.</p></li>
+        <li><img src="img/home/poster.webp" width="720" height="1280" loading="lazy" alt="The same clip with heart rate, speed, distance and elevation, and the Reelmetry logo" data-i18n-attr="alt:t2i"><h3 data-i18n="t2">With the free version</h3><p data-i18n="t2p">Your main numbers, in one clear layout, with the Reelmetry logo.</p></li>
+        <li><img src="img/home/pro.webp" width="720" height="1280" loading="lazy" alt="The same clip with a power bar, speed and heart rate gauges and a route map, and no logo" data-i18n-attr="alt:t3i"><h3 data-i18n="t3">With Reelmetry Pro</h3><p data-i18n="t3p">Gauges, power and your route, without our logo. Power is estimated when your bike has no power meter.</p></li>
+      </ul>
       <div class="tbl">
         <table>
           <thead><tr><td></td><th scope="col" data-i18n="cF">Free</th><th scope="col">Pro</th></tr></thead>
@@ -417,25 +353,15 @@
     </div>
   </section>
 
-  <section class="app" id="app">
+  <section class="app app-mini" id="app">
     <div class="wrap">
-      <div>
-        <h2 data-until="play" data-i18n="gH">Test the Android app</h2>
-        <h2 data-after="play" data-i18n="gH2" hidden>Get the app</h2>
-        <p class="intro" data-until="play" data-i18n="gP">It's free to join, and you install it from Google Play. Make a reel from your next ride and tell us what worked and what didn't.</p>
+      <p class="tip" id="inapp" hidden data-i18n="tip">You opened this inside another app. Open its menu and choose to open the page in your browser first, so Google knows who you are.</p>
+      <div class="mini" data-until="play">
+        <p><b data-i18n="cAnd">Android app: in testing, free to join.</b> <span data-i18n="cAndP">Join the testers' group with the Google account on your phone, then install from the Google Play test page.</span></p>
+        <div class="mini-btns"><a class="btn btn-ride" href="https://groups.google.com/g/closed-testing-track77" target="_blank" rel="noopener" data-i18n="j1b">Join the Google group</a><a class="btn btn-line" href="https://play.google.com/apps/testing/com.reelmetry.app" target="_blank" rel="noopener" data-i18n="j2b">Open the Google Play test page</a></div>
       </div>
-      <div class="steps2" data-until="play">
-        <p class="tip" id="inapp" hidden data-i18n="tip">You opened this inside another app. Open its menu and choose to open the page in your browser first, so Google knows who you are.</p>
-        <ol class="join">
-          <li><h3 data-i18n="j1">1. Join the testers' group</h3><p data-i18n="j1p">Use the same Google account as on your phone's Play Store.</p><a class="btn btn-ride" href="https://groups.google.com/g/closed-testing-track77" target="_blank" rel="noopener" data-i18n="j1b">Join the Google group</a></li>
-          <li><h3 data-i18n="j2">2. Become a tester and install</h3><p data-i18n="j2p">Google Play opens this page only to members of the group.</p><a class="btn btn-line" href="https://play.google.com/apps/testing/com.reelmetry.app" target="_blank" rel="noopener" data-i18n="j2b">Open the Google Play test page</a></li>
-        </ol>
-        <p class="small" data-i18n="jm">Can't get in? Write to <a href="mailto:bariscelik.apps@gmail.com?subject=Reelmetry%20tester">bariscelik.apps@gmail.com</a> and we'll help.</p>
-      </div>
-      <div class="steps2" data-after="play" hidden><h3>Android</h3><p style="margin-top:14px"><a class="btn btn-ride" data-store="play">Get it on Google Play</a></p></div>
-      <div class="iphone"><h3 data-i18n="iH">iPhone</h3>
-          <p class="small" data-until="apple" data-i18n="iP">The iPhone app is on its way to the App Store. Follow <a href="https://www.instagram.com/reelmetry/">@reelmetry</a> on Instagram for the launch day.</p>
-          <a class="btn btn-ride" data-store="apple" data-after="apple" hidden>Download on the App Store</a></div>
+      <div class="mini" data-after="play" hidden><a class="btn btn-ride" data-store="play">Get it on Google Play</a></div>
+      <p class="notify" data-i18n="cNotify">Get notified when Reelmetry is on the App Store and Google Play: follow <a href="https://www.instagram.com/reelmetry/" target="_blank" rel="noopener">@reelmetry</a> on Instagram, or write to <a href="mailto:bariscelik.apps@gmail.com?subject=Reelmetry%20launch">bariscelik.apps@gmail.com</a>.</p>
     </div>
   </section>
 
@@ -445,8 +371,11 @@
       <div>
         <details><summary data-i18n="q1">Are my videos uploaded?</summary><p data-i18n="q1a">No. The web editor works inside your browser and the app works on your phone, so your videos and activity files stay with you. This site counts visits with Google Analytics; the <a href="index.html#privacy">privacy note</a> has the details.</p></details>
         <details><summary data-i18n="q2">Does the web editor work on my phone?</summary><p data-i18n="q2a">No, it needs Chrome or Edge on a laptop or desktop. On a phone, use the app.</p></details>
-        <details><summary data-i18n="q3">Which cameras and devices work?</summary><p data-i18n="q3a">Any camera or phone that saves an ordinary MP4 or MOV video, and any watch or app that exports a GPX, TCX or FIT file. See <a href="#works">cameras and devices</a>.</p></details>
+        <details><summary data-i18n="q3">Which cameras and devices work?</summary><p data-i18n="cQ3a">Any camera or phone that saves an ordinary MP4 or MOV video, such as GoPro, DJI, Insta360, SJCAM, Android phones and iPhones, and any watch, app or bike computer that exports a GPX, TCX or FIT file, such as Garmin Connect, Strava, Wahoo, Polar, COROS or Suunto. Save 360° clips as a normal flat video first. In the Android app you can also pick a ride from Health Connect. There is no direct Garmin, Strava, Wahoo or Polar account connection yet. Product names belong to their owners, and Reelmetry isn't affiliated with them.</p></details>
         <details><summary data-i18n="q4">What do I get at the end?</summary><p data-i18n="q4a">A video file on your device, vertical 9:16 or wide 16:9, ready to post. In Chrome and Edge it is an MP4.</p></details>
+        <details><summary data-i18n="a1">No activity file?</summary><p data-i18n="a1p">You still get a highlight reel, without the numbers.</p></details>
+        <details><summary data-i18n="a2">No video?</summary><p data-i18n="a2p">Make a 6 second animated summary from the activity file alone.</p></details>
+        <details><summary data-i18n="a3">Not only cycling</summary><p data-i18n="a3p">Running, walking and skiing work too, with pace in place of speed for runs.</p></details>
         <details><summary data-i18n="q5">The numbers don't match the picture. What now?</summary><p data-i18n="q5a">Camera clocks are often a little off. Move the sync slider until the numbers fit, for example when you stop at a light. If they are off by whole hours, change the camera's time zone. The <a href="quick-start.html">quick start</a> shows this for the phone app.</p></details>
         <details><summary data-i18n="q6">Heart rate is missing. Why?</summary><p data-i18n="q6a">Reelmetry shows only what is in your activity file. If your watch or strap didn't record heart rate, or the export left it out, it can't be shown.</p></details>
         <details><summary data-i18n="q7">How do I get help?</summary><p data-i18n="q7a">See the <a href="quick-start.html">quick start</a> and the <a href="https://reelmetry.pages.dev/support" target="_blank" rel="noopener">support page</a>, or write to <a href="mailto:bariscelik.apps@gmail.com">bariscelik.apps@gmail.com</a>.</p></details>
@@ -454,12 +383,6 @@
     </div>
   </section>
 
-  <section class="maker" id="maker">
-    <div class="wrap">
-      <img src="img/film/borevo-labs.webp" width="1400" height="780" loading="lazy" alt="Borevo Labs. Building digital products for everyday life.">
-      <div><h2 data-i18n="mH">Developed by Borevo Labs</h2><p class="intro" data-i18n="mP">Borevo Labs builds digital products for everyday life. Reelmetry is one of them.</p></div>
-    </div>
-  </section>
 </main>
 
 <footer>
@@ -472,15 +395,15 @@
       <a href="https://reelmetry.pages.dev/app-privacy" target="_blank" rel="noopener" data-i18n="fA">App privacy</a>
       <a href="https://www.instagram.com/reelmetry/" target="_blank" rel="noopener">Instagram</a>
     </nav>
-    <span class="labs"><img src="img/film/borevo-icon.webp" width="32" height="32" alt=""><span data-i18n="labs">Developed by Borevo Labs</span></span>
-    <div class="updated" data-i18n="updated">Last updated: 25 Dec 2026</div>
+    <span class="labs"><img src="img/film/borevo-icon.webp" width="32" height="32" alt=""><span><a href="https://borevolabs.pages.dev/" target="_blank" rel="noopener" data-i18n="labs">Developed by Borevo Labs</a><span class="labs-p" data-i18n="mP">Borevo Labs builds digital products for everyday life. Reelmetry is one of them.</span></span></span>
+    <div class="updated" data-i18n="updated">Last updated: 31 Dec 2026</div>
   </div>
 </footer>
 
 <script>
 window.I18N_TR = {
   __title: 'Reelmetry: sürüşünüzü reel videosuna dönüştürün',
-  updated: 'Son güncelleme: 25 Aralık 2026',
+  updated: 'Son güncelleme: 31 Aralık 2026',
   navA: 'Nasıl çalışır', navB: 'Ücretsiz ve Pro', navC: 'Yardım', navD: 'Web editörü',
   h1: 'Sürüşünüz artık bir reel.',
   lede: 'Sürüş videolarınızı ve etkinlik dosyanızı ekleyin. Reelmetry en iyi anları bulur; hız, nabız, mesafe ve yüksekliği görüntünün üzerine yazar.',
@@ -544,8 +467,20 @@ window.I18N_TR = {
   mH: 'Borevo Labs tarafından geliştirildi', mP: 'Borevo Labs günlük yaşam için dijital ürünler geliştirir. Reelmetry bunlardan biri.', labs: 'Geliştiren: Borevo Labs'
 };
 </script>
+<script>Object.assign(window.I18N_TR || {}, {
+  navS: 'Sporlar', nGo: 'Ücretsiz web editörünü deneyin', nH1: 'Sürüşünüz artık bir <em>reel.</em>',
+  nSub: 'Görüntünüz. Etkinlik verileriniz. Paylaşılabilir tek bir özet video.', nNeeds: 'Chrome veya Edge · Masaüstü · Kayıt gerekmez',
+  nFlowA: 'Görüntü + GPX / FIT / TCX', nFlowB: 'Özet reel',
+  nS1: 'Görüntüyü ve etkinliği içe aktarın', nS2: 'Eşitleyin ve bilgileri ekleyin', nFlowC: 'Görüntünüz + GPX / FIT / TCX', nFlowD: 'Özet reel’iniz.',
+  nS3: 'Reel’inizi dışa aktarın' });</script>
+<script>Object.assign(window.I18N_TR || {}, {
+  cPriv: 'Videolarınız ve sürüş dosyalarınız bilgisayarınızda kalır. Hiçbir şey yüklenmez.',
+  cLine: 'MP4 veya MOV videoyla, GPX, FIT ya da TCX sürüş dosyalarıyla çalışır. Reels ve Shorts için dikey 9:16, YouTube için geniş 16:9 kaydedin.',
+  cAnd: 'Android uygulaması: testte, katılmak ücretsiz.', cAndP: 'Telefonunuzdaki Google hesabıyla test grubuna katılın, sonra Google Play test sayfasından kurun.',
+  cNotify: 'Reelmetry App Store ve Google Play’e çıktığında haberdar olun: Instagram’da <a href="https://www.instagram.com/reelmetry/" target="_blank" rel="noopener">@reelmetry</a> hesabını takip edin ya da <a href="mailto:bariscelik.apps@gmail.com?subject=Reelmetry%20launch">bariscelik.apps@gmail.com</a> adresine yazın.',
+  cQ3a: 'Sıradan MP4 veya MOV video kaydeden her kamera ya da telefon (GoPro, DJI, Insta360, SJCAM, Android telefonlar ve iPhone gibi) ve GPX, TCX ya da FIT dosyası dışa aktaran her saat, uygulama veya bisiklet bilgisayarı (Garmin Connect, Strava, Wahoo, Polar, COROS ya da Suunto gibi). 360° klipleri önce normal düz video olarak kaydedin. Android uygulamasında Health Connect’ten de bir sürüş seçebilirsiniz. Garmin, Strava, Wahoo veya Polar hesabına doğrudan bağlantı henüz yok. Ürün adları sahiplerine aittir; Reelmetry onlarla bağlantılı değildir.' });</script>
 <script src="../../../assets/js/lang.js"></script>
 <script src="js/stores.js"></script>
-<script src="js/home.js?v=3"></script>
+<script src="js/home.js?v=4"></script>
 </body>
 </html>
