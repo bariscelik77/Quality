@@ -7,6 +7,7 @@ import { fmtTime, camera } from './overlay.js';
 import { fmtNaive, parseNaive } from './sync.js';
 import { units } from './units.js';
 import { ACTIVITY_EXT } from './telemetry.js';
+import { clipOrder } from './highlights.js';
 
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -204,8 +205,10 @@ export function initStudio(x) {
     const r = st.ride, s = r?.summary();
     $('#rideLine').innerHTML = r ? `<b>${esc(st.rideFile)}</b> • ${units.dist(s.km).toFixed(1)} ${units.distUnit} • ${fmtTime(s.moving)}${r.has.hr ? '' : ` • ${L('no heart rate in this file', 'bu dosyada nabız yok')}`}` : L('No activity file: the video has no numbers.', 'Etkinlik dosyası yok: videoda rakam yok.');
     const outTxt = c => L(`Remove ${c.name} from this project`, `${c.name} videosunu projeden çıkar`);
-    $('#fileList').innerHTML = st.clips.map((c, i) => {
-      const bad = needsCheck(c, r), txt = !r ? `${short(c.duration)} • ${c.width}×${c.height}` : c.noStats ? L('Kept without stats', 'Rakamsız kullanılıyor') : bad ? L('No overlap with the activity', 'Etkinlikle örtüşmüyor') : L('Time overlap found', 'Zamanı eşleşti');
+    // listed in recording order, as on the timeline under the preview (st.clips keeps the order the videos were
+    // added in after a timing change, so the list must not follow it)
+    $('#fileList').innerHTML = clipOrder(st.clips, true).map(i => {
+      const c = st.clips[i], bad = needsCheck(c, r), txt = !r ? `${short(c.duration)} • ${c.width}×${c.height}` : c.noStats ? L('Kept without stats', 'Rakamsız kullanılıyor') : bad ? L('No overlap with the activity', 'Etkinlikle örtüşmüyor') : L('Time overlap found', 'Zamanı eşleşti');
       return `<li><button type="button" data-clip="${i}" class="${pick === i ? 'on' : ''}"><i class="pic"></i><span class="nm" title="${esc(c.name)}">${esc(c.name)}<small class="${!r || c.noStats ? '' : bad ? 'warn' : 'ok'}">${txt}</small></span>${!r || c.noStats ? '' : bad ? WARN : OK}</button><button type="button" class="out" data-out="${i}" title="${esc(outTxt(c))}" aria-label="${esc(outTxt(c))}">✕</button></li>`;
     }).join('');
     $$('#fileList [data-clip]').forEach(b => {
@@ -214,9 +217,9 @@ export function initStudio(x) {
       b.onclick = () => (r ? check(i) : P.source(i));
     });
     $$('#fileList [data-out]').forEach(b => (b.onclick = () => {
-      const i = +b.dataset.out;
+      const i = +b.dataset.out, at = $$('#fileList .out').indexOf(b);
       pick = null; x.removeClip(st.clips[i]);
-      if (st.clips.length) $$('#fileList .out')[Math.min(i, st.clips.length - 1)].focus(); // the keyboard stays in the list
+      if (st.clips.length) $$('#fileList .out')[Math.min(at, st.clips.length - 1)]?.focus(); // the keyboard stays in the list
     }));
     const c = st.clips[pick], on = !!(r && c);
     if (!c) pick = null;

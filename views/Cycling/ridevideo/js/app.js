@@ -135,7 +135,7 @@ function removeClip(c) {
 function clearFiles() {
   st.rendering?.abort(); st.scan?.abort(); studio.clear();
   st.clips.forEach(c => URL.revokeObjectURL(c.url));
-  Object.assign(st, { clips: [], ride: null, rideFile: '', offset: 0, overlay: null, layout: null, segs: [], banned: [], picture: null, darkSpots: new Map(), demo: false });
+  Object.assign(st, { clips: [], ride: null, rideFile: '', offset: 0, overlay: null, layout: null, segs: [], banned: [], picture: null, darkSpots: new Map(), demo: false, tzByHand: false });
   $('#titleIn').value = ''; $('#hlList').innerHTML = ''; $('#result').hidden = true; goHome.hide(); share.hide();
   showOffset(); refreshFiles(); story.refresh();
 }
@@ -243,7 +243,9 @@ async function readStamps() {
 
 function autoSync() {
   if (st.ride && st.clips.length) {
-    st.tz = resolveSync(st.clips, st.ride, +S.tz);
+    // start from this computer's time zone, unless the camera zone was set by hand in this project
+    // (a zone saved from an earlier ride could pull the clips half an hour off)
+    st.tz = resolveSync(st.clips, st.ride, st.tzByHand ? st.tz : -new Date().getTimezoneOffset() / 60);
     S.tz = st.tz; save();
   }
   resync();
@@ -462,7 +464,7 @@ function bind() {
   ['dragleave', 'drop'].forEach(ev => document.addEventListener(ev, e => { e.preventDefault(); if (ev === 'drop' || e.target === drop) drop.classList.remove('over'); }));
   document.addEventListener('drop', e => { if (e.dataTransfer?.files?.length && !studio.answer(e.dataTransfer.files)) addFiles(e.dataTransfer.files); });
 
-  $('#tzIn').onchange = e => { st.tz = +e.target.value || 0; S.tz = st.tz; save(); resync(); };
+  $('#tzIn').onchange = e => { st.tz = +e.target.value || 0; st.tzByHand = true; S.tz = st.tz; save(); resync(); };
   $('#offIn').oninput = e => { st.offset = Math.round(+$('#offMin').value || 0) * 60 + +e.target.value; showOffset(false); applySync(st.clips, st.tz, st.offset, st.ride); };
   $('#offIn').onchange = () => resync();
   $('#offMin').onchange = e => { st.offset = (Math.round(+e.target.value) || 0) * 60 + +$('#offIn').value; resync(); };

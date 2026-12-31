@@ -168,29 +168,93 @@ const overlap = (s, d, t0, t1) => Math.max(0, Math.min(s + d, t1) - Math.max(s, 
 /** the UTC start a candidate means for a given camera time zone; 'either' gives both readings */
 const readings = (cand, tz) => cand.kind === 'utc' ? [cand.t] : cand.kind === 'local' ? [cand.t - tz * 3600] : [cand.t, cand.t - tz * 3600];
 
-/** choose the best candidate for one clip: a typed time always wins, else the first that sits mostly inside the activity, else the one that overlaps most */
-function pick(clip, tz, t0, t1) {
-  if (clip.typed != null) return { utc: clip.typed - tz * 3600, source: 'typed', cov: overlap(clip.typed - tz * 3600, clip.duration, t0, t1) };
+/** the readings of one clip as labelled options: "source#n#r" = n-th candidate of that source, r-th reading */
+function options(clip, tz) {
+  const seen = {}, out = [];
+  for (const cand of clip.cands || []) {
+    const n = (seen[cand.source] = (seen[cand.source] ?? -1) + 1);
+    readings(cand, tz).forEach((utc, r) => out.push({ label: `${cand.source}#${n}#${r}`, utc, source: cand.source }));
+  }
+  return out;
+}
+
+/** one clip on its own (used when the chosen reading is missing for it): the first that sits mostly inside the activity, else the one that overlaps most */
+function pickAlone(clip, tz, t0, t1) {
   let best = null;
-  for (const cand of clip.cands || []) for (const utc of readings(cand, tz)) {
-    const cov = overlap(utc, clip.duration, t0, t1);
-    if (cov >= 0.5 * clip.duration) return { utc, source: cand.source, cov };
-    if (!best || cov > best.cov) best = { utc, source: cand.source, cov };
+  for (const o of options(clip, tz)) {
+    const cov = overlap(o.utc, clip.duration, t0, t1);
+    if (cov >= 0.5 * clip.duration) return { ...o, cov };
+    if (!best || cov > best.cov) best = { ...o, cov };
   }
   return best;
 }
 
-/** picks the camera time zone (half-hour steps, within ±3 h of the usual zone) and each clip's start */
+/** a typed time always wins; else the reading chosen for all clips together (clip.rule), else the clip on its own */
+function pick(clip, tz, t0, t1) {
+  if (clip.typed != null) return { utc: clip.typed - tz * 3600, source: 'typed', cov: overlap(clip.typed - tz * 3600, clip.duration, t0, t1) };
+  const o = clip.rule && options(clip, tz).find(x => x.label === clip.rule);
+  return o ? { ...o, cov: overlap(o.utc, clip.duration, t0, t1) } : pickAlone(clip, tz, t0, t1);
+}
+
+/** which camera a clip probably came from: same kind of file name and same picture size */
+const camOf = c => `${String(c.name).replace(/\d+/g, '#')} ${c.width}x${c.height}`;
+/** seconds that clips share with each other (one camera films one clip after another, so this should be about 0) */
+function pairOverlap(starts, clips) {
+  let sum = 0;
+  for (let i = 0; i < clips.length; i++) for (let j = i + 1; j < clips.length; j++)
+    if (starts[i] != null && starts[j] != null)
+      sum += Math.max(0, Math.min(starts[i] + clips[i].duration, starts[j] + clips[j].duration) - Math.max(starts[i], starts[j]));
+  return sum;
+}
+
+/**
+ * Picks the camera time zone (half-hour steps, within ±3 h of the usual zone) and, for each camera, ONE way of
+ * reading the start time that is used for all its clips (clip.rule), e.g. "the time in the video file, as camera
+ * clock time". Before, each clip took its own reading. When the activity file was a little shorter than the
+ * videos, a wrong time zone could then push every clip inside the activity by mixing readings: the numbers were
+ * 30 minutes off and the clips were listed out of order (Night Ride, 31 Dec 2026). Now a reading scores by how
+ * much of the camera's video lies inside the activity, minus twice the time its clips would share with each
+ * other, and a zone far from the usual one has to win clearly.
+ */
 export function resolveSync(clips, ride, preferred) {
   if (!ride) return preferred;
-  const cands = Array.from({ length: 53 }, (_, k) => (k - 24) / 2).filter(z => Math.abs(z - preferred) <= 3)
+  const zones = Array.from({ length: 53 }, (_, k) => (k - 24) / 2).filter(z => Math.abs(z - preferred) <= 3)
     .sort((a, b) => Math.abs(a - preferred) - Math.abs(b - preferred));
-  let bestTz = preferred, bestScore = -1;
-  for (const tz of cands) {
-    const score = clips.reduce((a, c) => a + (pick(c, tz, ride.t0, ride.t1)?.cov || 0), 0);
-    if (score > bestScore + 1e-6) { bestTz = tz; bestScore = score; }
+  const cams = new Map();
+  for (const c of clips) { const k = camOf(c); if (!cams.has(k)) cams.set(k, []); cams.get(k).push(c); }
+  const total = clips.reduce((a, c) => a + c.duration, 0);
+  const margin = d => Math.max(30, 0.02 * d); // a later option has to be clearly better, so near ties keep the usual zone and the first reading
+  // moving every clip by whole half hours can fit more video inside a ride that started late or ended early,
+  // so another zone than the usual one must be worth it: 20% of the video length for each hour away, and 10% more
+  // for a half-hour zone (only a few countries use them) unless the usual zone is one
+  const away = tz => 0.2 * total * Math.abs(tz - preferred) + (tz % 1 && !(preferred % 1) ? 0.1 * total : 0);
+  /** best reading for one camera's clips at one zone: { rule, score, cov } */
+  const bestFor = (list, tz) => {
+    const labels = [];
+    for (const c of list) for (const o of options(c, tz)) if (!labels.includes(o.label)) labels.push(o.label);
+    const len = list.reduce((a, c) => a + c.duration, 0);
+    let best = null;
+    for (const rule of [...labels, null]) {
+      const starts = list.map(c => {
+        if (c.typed != null) return c.typed - tz * 3600;
+        const o = rule && options(c, tz).find(x => x.label === rule);
+        return (o || pickAlone(c, tz, ride.t0, ride.t1))?.utc ?? null;
+      });
+      const cov = list.reduce((a, c, i) => a + (starts[i] == null ? 0 : overlap(starts[i], c.duration, ride.t0, ride.t1)), 0);
+      const score = cov - 2 * pairOverlap(starts, list);
+      if (!best || score > best.score + margin(len)) best = { rule, score, cov };
+    }
+    return best;
+  };
+  let best = null;
+  for (const tz of zones) {
+    const per = [...cams.values()].map(list => [list, bestFor(list, tz)]);
+    const cov = per.reduce((a, [, b]) => a + b.cov, 0), score = per.reduce((a, [, b]) => a + b.score, 0) - away(tz);
+    if (cov > 0 && (!best || score > best.score + margin(total))) best = { tz, score, per };
   }
-  return bestScore > 0 ? bestTz : preferred;
+  if (!best) { for (const c of clips) c.rule = null; return preferred; }
+  for (const [list, b] of best.per) for (const c of list) c.rule = b.rule;
+  return best.tz;
 }
 
 export function applySync(clips, tz, offset = 0, ride = null) {
@@ -210,12 +274,6 @@ export function applySync(clips, tz, offset = 0, ride = null) {
 /** distance of `sec` from the nearest whole half hour (time zones), within 14.5 hours */
 const zoneStep = sec => (Math.abs(sec) > 14.5 * 3600 ? Infinity : Math.abs(sec - 1800 * Math.round(sec / 1800)));
 const metaOf = c => c.cands?.find(x => x.source === 'video file');
-function pairOverlap(starts, clips) {
-  let sum = 0;
-  for (let i = 0; i < clips.length; i++) for (let j = i + 1; j < clips.length; j++)
-    sum += Math.max(0, Math.min(starts[i] + clips[i].duration, starts[j] + clips[j].duration) - Math.max(starts[i], starts[j]));
-  return sum;
-}
 /** keep only the "stored time minus the length" reading of the video file's time, and try it first */
 function useEndReading(c) {
   const m = metaOf(c);
