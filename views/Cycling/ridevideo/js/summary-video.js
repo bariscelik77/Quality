@@ -96,7 +96,7 @@ export function initStory({ getRide, getTz, items, getTitle, setTitle, changed, 
       url = URL.createObjectURL(r.blob);
       $('#sumVideo').src = url;
       const a = $('#sumLink'); a.href = url; a.download = `${name}.${r.ext}`;
-      a.textContent = L(`Download ${r.ext.toUpperCase()}`, `${r.ext.toUpperCase()} indir`);
+      a.textContent = L(`Save video (${r.ext.toUpperCase()})`, `Videoyu kaydet (${r.ext.toUpperCase()})`);
       out.hidden = false; goHome.show(); share.show({ blob: r.blob, name: a.download });
       window.gtag?.('event', 'video_made', { mode: 'summary', shape, seconds: CARD_VIDEO_LEN }); // anonymous usage count, no personal data
       onDone?.();
