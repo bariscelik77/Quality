@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Baris Celik portfolio preview</title>
+<meta name="claude:search" content="A preview of a personal portfolio homepage for a senior quality manager in energy and industrial projects. Visitors read a short introduction, key career figures and selected project case studies, and follow links to experience, dashboards and a CV. It has an ivory background, serif type and dark green accents, like a calm editorial résumé site.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f5f0e6;--paper:#fbf8f2;--ink:#151513;--ink2:#45443f;--ink3:#6c6a63;--line:#cfc8b9;--green:#0f3d2e;--green2:#1d5a45;--soft:#e9e2d3}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:84px;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Newsreader",Georgia,"Times New Roman",serif;overflow-x:clip;color-scheme:light}
+a{color:inherit}
+img{display:block;max-width:100%}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,4vw,40px)}
+.note{background:var(--green);color:#f2eee4;font:13px/1.4 Inter,system-ui,sans-serif;text-align:center;padding:7px 16px}
+header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid transparent}
+header .wrap{display:flex;align-items:center;gap:24px;height:72px}
+.brand{font-size:26px;letter-spacing:.04em;text-decoration:none;white-space:nowrap}
+.rule{flex:1;height:1px;background:var(--ink3);opacity:.55}
+nav{display:flex;gap:clamp(16px,2.6vw,40px);font-size:18px}
+nav a{text-decoration:none;padding:10px 0}
+nav a:hover{color:var(--green2)}
+.cv{display:inline-flex;align-items:center;gap:8px;background:var(--green);color:#fbf8f2;text-decoration:none;padding:10px 18px;font-size:18px;white-space:nowrap;min-height:44px}
+.cv:hover{background:var(--green2)}
+.cv:focus-visible,nav a:focus-visible,.tlink:focus-visible,summary:focus-visible{outline:2px solid var(--green2);outline-offset:3px}
+@media(max-width:1000px){.rule{display:none}nav{display:none}header .wrap{justify-content:space-between}}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:clamp(24px,4vw,56px);padding:24px 0 26px;align-items:start}
+h1{font-weight:500;font-size:clamp(44px,6.6vw,86px);line-height:1.02;letter-spacing:-.02em;margin:22px 0 34px}
+.role{font-size:clamp(22px,2.4vw,30px);font-weight:500;margin:0 0 4px}
+.years{font-size:clamp(18px,1.8vw,22px);color:var(--ink2);margin:0 0 26px}
+.links{display:flex;flex-wrap:wrap;gap:16px 56px}
+.tlink{color:var(--green);text-decoration:none;font-size:20px;font-weight:500;border-bottom:1.5px solid var(--green);padding:6px 0;min-height:44px;display:inline-flex;align-items:center}
+.tlink:hover{color:var(--green2)}
+figure{margin:0}
+.hero img{width:100%;aspect-ratio:801/432;object-fit:cover}
+figcaption{font-style:italic;font-size:14px;color:var(--ink2);text-align:right;margin-top:8px}
+@media(max-width:820px){.hero{grid-template-columns:1fr}.hero figure{order:-1}h1{margin-top:8px}}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--ink3);border-bottom:1px solid var(--ink3);margin:10px 0 40px}
+.stats div{padding:16px 10px;text-align:center;font-size:clamp(20px,2.4vw,32px);font-weight:500;letter-spacing:.06em;text-transform:uppercase}
+.stats div+div{border-left:1px solid var(--ink3)}
+.stats span{font-size:1.12em}
+@media(max-width:560px){.stats{grid-template-columns:1fr}.stats div+div{border-left:0;border-top:1px solid var(--line)}}
+.eyebrow{font-size:14px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink2);margin:0 0 6px}
+h2{font-weight:500;font-size:clamp(36px,4.6vw,60px);line-height:1.05;letter-spacing:-.015em;margin:0 0 24px}
+h3{font-weight:500;font-size:clamp(26px,2.8vw,36px);line-height:1.1;margin:0}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px}
+.card{border:1px solid var(--line);background:var(--paper);display:flex;flex-direction:column}
+.card .top{display:grid;grid-template-columns:86px minmax(0,1fr)}
+.num{font-size:40px;font-weight:500;color:var(--green);padding:14px 0 0 16px}
+.card .top img{width:100%;aspect-ratio:633/154;object-fit:cover}
+.card .body{padding:14px 20px 16px}
+.sub{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 20px;align-items:center;margin-top:4px;font-size:19px;color:var(--ink2)}
+.toggle{all:unset;cursor:pointer;color:var(--green);font-weight:500;font-size:17px;display:inline-flex;align-items:center;gap:10px;min-height:44px;border-left:1px solid var(--line);padding-left:20px;font-family:inherit}
+.toggle::after{content:"+";font-size:24px;line-height:1}
+.toggle[aria-expanded=true]::after{content:"\2212"}
+.toggle:focus-visible{outline:2px solid var(--green2);outline-offset:3px}
+.case{border-top:1px solid var(--line);margin-top:10px;padding-top:12px;font-size:17px;color:var(--ink2)}
+.case p{margin:0 0 10px}
+.case ul{margin:0;padding-left:18px}
+.case a{color:var(--green)}
+@media(max-width:820px){.cards{grid-template-columns:1fr}}
+section{padding:56px 0 10px}
+.earlier{margin-top:26px;border-top:1px solid var(--line)}
+.earlier li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;padding:12px 0;border-bottom:1px solid var(--line);font-size:18px}
+.earlier ul{list-style:none;margin:0;padding:0}
+.earlier small{font:14px Inter,system-ui,sans-serif;color:var(--ink3);white-space:nowrap;align-self:center}
+.earlier em{font-style:normal;color:var(--ink3)}
+@media(max-width:560px){.earlier li{grid-template-columns:1fr;gap:2px}}
+.sides{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px}
+.side{background:var(--paper);border:1px solid var(--line);padding:24px 26px}
+.side h3{font-size:28px;margin-bottom:4px}
+.side .who{font:14px/1.45 Inter,system-ui,sans-serif;color:var(--ink3);margin:0 0 14px}
+.side ul{margin:0;padding-left:18px;color:var(--ink2)}
+.side li{margin-bottom:8px}
+@media(max-width:820px){.sides{grid-template-columns:1fr}}
+.lead{font-size:20px;color:var(--ink2);max-width:62ch;margin:-8px 0 26px}
+.digital{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:26px;align-items:start}
+.panel{background:var(--green);color:#efeadf;padding:30px 30px 24px}
+.panel h3{color:#fbf8f2}
+.panel ul{padding-left:18px;margin:14px 0 18px}
+.panel li{margin-bottom:8px}
+.panel a{color:#fbf8f2}
+.rows a{display:flex;justify-content:space-between;gap:16px;text-decoration:none;padding:16px 0;border-bottom:1px solid var(--line);font-size:20px;min-height:44px}
+.rows a:first-child{border-top:1px solid var(--line)}
+.rows a span{color:var(--ink3);font:14px Inter,system-ui,sans-serif;align-self:center;text-align:right}
+.rows a:hover{color:var(--green)}
+@media(max-width:820px){.digital{grid-template-columns:1fr}}
+.know{display:flex;flex-wrap:wrap;gap:16px 40px;align-items:center;justify-content:space-between;border-top:1px solid var(--ink3);border-bottom:1px solid var(--ink3);padding:26px 0}
+.know p{margin:0;font-size:20px;max-width:60ch;color:var(--ink2)}
+footer{background:var(--green);color:#efeadf;margin-top:64px;padding:44px 0 30px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:18px 40px;justify-content:space-between;align-items:center}
+footer .big{font-size:clamp(26px,3vw,36px);color:#fbf8f2;margin:0}
+footer .fl{display:flex;flex-wrap:wrap;gap:12px 28px}
+footer a{color:#fbf8f2;font-size:19px}
+footer small{display:block;width:100%;font:13px Inter,system-ui,sans-serif;color:#b9c6bf;margin-top:10px}
+</style>
+</head>
+<body>
+<div class="note">Preview of the new homepage. The live site has not changed.</div>
+<header>
+  <div class="wrap">
+    <a class="brand" href="#top">BARIS CELIK</a>
+    <span class="rule" aria-hidden="true"></span>
+    <nav aria-label="Main">
+      <a href="#experience">Experience</a>
+      <a href="#projects">Projects</a>
+      <a href="#digital-quality">Digital Quality</a>
+      <a href="#knowledge">Knowledge</a>
+    </nav>
+    <a class="cv" id="cv-top" href="https://bariscelik77.github.io/Quality/assets/Baris_Celik_CV.pdf">Download CV <span aria-hidden="true">↗</span></a>
+  </div>
+</header>
+
+<main id="top" class="wrap">
+  <div class="hero">
+    <div>
+      <h1>Quality leadership from concept to operation</h1>
+      <p class="role">Senior Quality Manager · Owner &amp; EPC</p>
+      <p class="years">20+ years across major energy and industrial projects.</p>
+      <div class="links">
+        <a class="tlink" href="#experience">Explore my experience&nbsp;↘</a>
+        <a class="tlink" href="https://www.linkedin.com/in/bariscelik/">Connect on LinkedIn&nbsp;↗</a>
+      </div>
+    </div>
+    <figure>
+      <img src="img/hero.jpg" alt="Process plant with columns, pipe racks and storage tanks at sunset" width="801" height="432">
+      <figcaption>Illustrative industrial scene</figcaption>
+    </figure>
+  </div>
+
+  <div class="stats" aria-label="Career in numbers">
+    <div><span>20+</span> years</div>
+    <div><span>11</span> major projects</div>
+    <div><span>5</span> countries</div>
+  </div>
+
+  <div id="projects">
+    <p class="eyebrow">Quality · Completions · Commissioning</p>
+    <h2>Selected project experience</h2>
+    <div class="cards" id="cards"></div>
+    <div class="earlier">
+      <ul id="earlier"></ul>
+    </div>
+  </div>
+
+  <section id="experience">
+    <h2>Both sides of the EPC contract</h2>
+    <p class="lead">Quality delivered as the EPC contractor, and quality assured as the Owner overseeing EPC contractors, from engineering through to handover.</p>
+    <div class="sides" id="sides"></div>
+  </section>
+
+  <section id="digital-quality">
+    <h2>Digital quality</h2>
+    <p class="lead">Completion and quality data turned into dashboards and small tools that people use on site.</p>
+    <div class="digital">
+      <div class="panel">
+        <h3>Quality dashboards</h3>
+        <ul>
+          <li>Subsystem tracking from mechanical completion to start-up</li>
+          <li>ITR progress and punch A/B by discipline in one view</li>
+          <li>NCR tracking: raised against closed, ageing and root causes</li>
+        </ul>
+        <a href="https://bariscelik77.github.io/Quality/views/Dashboards/dashboards.html">See the dashboard demos ↗</a>
+      </div>
+      <div class="rows" id="tools"></div>
+    </div>
+  </section>
+
+  <section id="knowledge">
+    <div class="know">
+      <p>Notes on inspection, completions and quality practice, written for people doing the work.</p>
+      <a class="tlink" href="https://bariscelik77.github.io/Quality/views/Knowledge/knowledge.html">Open the knowledge pages&nbsp;↗</a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p class="big">Working on a hydrogen, energy or industrial project?</p>
+    <div class="fl">
+      <a href="https://www.linkedin.com/in/bariscelik/">LinkedIn ↗</a>
+      <a href="https://bariscelik77.github.io/Quality/assets/Baris_Celik_CV.pdf">Download CV ↗</a>
+    </div>
+    <small>Images on this page are illustrative, not photographs of the projects named.</small>
+  </div>
+</footer>
+
+<script>
+{
+  const cards = [
+    { n: '01', img: 'img/card-h2.jpg', alt: 'Hydrogen plant with tanks and pipe racks', title: 'Green hydrogen & ammonia', sub: 'Owner-side quality leadership',
+      p: 'NEOM Green Hydrogen Project, Oxagon, Saudi Arabia (2023 to present). A first-of-its-kind plant powered entirely by about 4 GW of dedicated wind and solar, producing up to 1.2 million tonnes of green ammonia a year for export.',
+      li: ['Lead Owner quality across the hydrogen plant, the innovation centre and the power, wind and solar packages', 'Review EPC quality plans and ITPs, and run risk-based surveillance and audits', 'Report quality KPIs and risks to management through to start-up'],
+      link: ['nghc.com', 'https://nghc.com/'] },
+    { n: '02', img: 'img/card-refining.jpg', alt: 'Refinery columns at sunset', title: 'Refining & clean fuels', sub: 'EPC quality assurance',
+      p: 'Ras Tanura Clean Fuels, Saudi Arabia (2018 to 2020), with Técnicas Reunidas for Saudi Aramco. Upgrading Saudi Arabia\u2019s largest refinery to produce Euro 5 gasoline and diesel.',
+      li: ['Site Quality Assurance Manager', 'Contractor compliance through audits, surveillance and quality governance', 'Standard quality processes from engineering through commissioning'] }
+  ];
+  document.getElementById('cards').innerHTML = cards.map(c => `
+    <article class="card">
+      <div class="top"><div class="num">${c.n}</div><img src="${c.img}" alt="${c.alt}" width="633" height="154"></div>
+      <div class="body">
+        <h3>${c.title}</h3>
+        <div class="sub"><span>${c.sub}</span><button class="toggle" type="button" aria-expanded="false" aria-controls="case-${c.n}">Explore case study</button></div>
+        <div class="case" id="case-${c.n}" hidden><p>${c.p}</p><ul>${c.li.map(x => `<li>${x}</li>`).join('')}</ul>
+          ${c.link ? `<p style="margin-top:10px"><a href="${c.link[1]}">${c.link[0]} ↗</a></p>` : ''}</div>
+      </div>
+    </article>`).join('');
+  document.querySelectorAll('.toggle').forEach(b => b.addEventListener('click', () => {
+    const open = b.getAttribute('aria-expanded') !== 'true';
+    b.setAttribute('aria-expanded', String(open));
+    document.getElementById(b.getAttribute('aria-controls')).hidden = !open;
+  }));
+
+  const earlier = [
+    ['West Qurna 2 Power Plant', 'Çalık Enerji for LUKOIL, Basra', '2021 – 2023'],
+    ['Shah Deniz Stage 2 Onshore Terminal', 'Tekfen for BP, Sangachal', '2016 – 2018'],
+    ['BP Operations, activity planning', 'BP, Baku', '2013 – 2015'],
+    ['Bab Field Development', 'Foster Wheeler for ADNOC, Abu Dhabi', '2010 – 2012'],
+    ['Saudi Kayan Phenolics Complex', 'Técnicas Reunidas, Al Jubail', '2010'],
+    ['Sharq Ethane/Propane Cracker Expansion', 'Foster Wheeler, Al Jubail', '2008 – 2009'],
+    ['Qatargas 3 & 4 LNG Onshore Facilities', 'GAMA, Ras Laffan', '2008'],
+    ['Petro Rabigh Utilities & Offsites', 'Tekfen, Rabigh', '2007'],
+    ['BP ACG Phase 1/2/3 & Shah Deniz Stage 1', 'Tekfen, Baku', '2002 – 2007']
+  ];
+  document.getElementById('earlier').innerHTML = earlier.map(e => `<li><span>${e[0]} <em>· ${e[1]}</em></span><small>${e[2]}</small></li>`).join('');
+
+  const sides = [
+    { t: 'Owner side', w: 'NEOM Green Hydrogen Company · Foster Wheeler PMC for ADNOC',
+      li: ['Review and approve EPC Project Quality Plans, procedures and ITPs', 'Risk-based surveillance and audits of contractors, subcontractors and vendors', 'Owner Quality Management Plan and the company ISO 9001:2015 initiative', 'Quality KPIs and risks reported weekly through to start-up'] },
+    { t: 'EPC contractor side', w: 'Tekfen, Técnicas Reunidas, Çalık Enerji, GAMA · for BP, Saudi Aramco and LUKOIL',
+      li: ['Site Project Quality Management Systems built from scratch', 'Quality across engineering, procurement, construction and commissioning', 'Completion management: punch lists, MC certificates and system turnover', 'Site QA to Saudi Aramco standards and project requirements'] }
+  ];
+  document.getElementById('sides').innerHTML = sides.map(s => `<div class="side"><h3>${s.t}</h3><p class="who">${s.w}</p><ul>${s.li.map(x => `<li>${x}</li>`).join('')}</ul></div>`).join('');
+
+  const base = 'https://bariscelik77.github.io/Quality/views/Tools/tools.html';
+  const tools = [
+    ['Sampling plan (ISO 2859-1)', 'Sample size and accept numbers', base + '#sampling'],
+    ['Weld repair rate', 'By joints or length', base + '#weld'],
+    ['Punch burn-down forecast', 'When the list reaches zero', base + '#punch'],
+    ['Inspection level', 'Supplier inspection by criticality', base + '#inspection-level']
+  ];
+  document.getElementById('tools').innerHTML = tools.map(t => `<a href="${t[2]}">${t[0]}<span>${t[1]}</span></a>`).join('');
+}
+</script>
+</body>
+</html>
