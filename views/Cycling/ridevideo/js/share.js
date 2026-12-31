@@ -1,6 +1,6 @@
 // Share buttons under a finished video (free page and Pro page, reel and activity story).
 // Social sites do not let a web page post a video for someone without an approved developer account, so on a computer
-// each button downloads the video (once), opens that site's upload page in a new tab and says what to do there.
+// "Save video" saves the file and each button here only opens that site's upload page and says what to do there.
 // On a phone one Share button hands the video itself to the phone's own share list.
 const $ = s => document.querySelector(s);
 
@@ -46,8 +46,23 @@ function canSend(file) {
 /** box, download: selectors; full: the Pro page. Returns show({ blob, name }) and hide(); no blob = already saved to a file on the computer */
 export function initShare({ box, download, full, L, toast }) {
   const el = $(box), dl = $(download), locked = SHARE_IS_PRO && !full;
-  let file = null, onDisk = false;
-  dl.addEventListener('click', () => { onDisk = true; });
+  let file = null, onDisk = false, last = null; // last: the site opened last
+  dl.addEventListener('click', () => { onDisk = true; hint(); });
+
+  /** the line under the buttons: what to do now, depending on whether the video is saved and which site was opened */
+  function hint() {
+    const p = el.querySelector('[data-hint]');
+    if (!p) return;
+    const app = APPS.find(x => x[0] === last);
+    if (!app) {
+      p.textContent = onDisk ? L('Video saved. Now open a site and add the file there.', 'Video kaydedildi. Şimdi bir site açın ve dosyayı orada ekleyin.')
+        : L('Save the video first. These buttons only open the site, where you add the file yourself.', 'Önce videoyu kaydedin. Bu düğmeler yalnızca siteyi açar, dosyayı orada siz eklersiniz.');
+      return;
+    }
+    const [, name, , , how] = app;
+    p.textContent = (onDisk ? '' : L('Your video is not saved yet: press “Save video” first. ', 'Videonuz henüz kaydedilmedi: önce “Videoyu kaydet”e basın. '))
+      + L(`In ${name}, ${how[0]}`, `${name}: ${how[1]}`);
+  }
 
   /** anonymous usage count (which button, reel or story), no personal data: shows when sharing is worth moving to Pro */
   const count = app => window.gtag?.('event', 'video_share', { app, kind: box === '#sumShare' ? 'story' : 'reel', page: full ? 'pro' : 'free' });
@@ -58,8 +73,8 @@ export function initShare({ box, download, full, L, toast }) {
     catch (e) {
       if (e.name === 'AbortError') return; // closed the share list
       console.warn('share', e.name);
-      toast(L('The share list could not be opened. Download the video and add it in the app. (Ref: RM-621)',
-        'Paylaşım listesi açılamadı. Videoyu indirip uygulamada ekleyin. (Ref: RM-621)'), 7000);
+      toast(L('The share list could not be opened. Save the video and add it in the app. (Ref: RM-621)',
+        'Paylaşım listesi açılamadı. Videoyu kaydedip uygulamada ekleyin. (Ref: RM-621)'), 7000);
     }
   }
 
@@ -71,27 +86,25 @@ export function initShare({ box, download, full, L, toast }) {
         <p class="fine">${L('Instagram, TikTok, YouTube, WhatsApp and your other apps.', 'Instagram, TikTok, YouTube, WhatsApp ve diğer uygulamalarınız.')}</p>`;
     } else {
       const tile = (tag, attrs, color, d, name) => `<${tag} class="to" ${attrs}><i style="--c:${color}">${icon(d)}</i><span>${name}</span></${tag}>`;
-      el.innerHTML = `<h3>${L('Share to', 'Paylaş')}${badge}</h3><div class="tos">${
+      el.innerHTML = `<h3>${L('Open a site to post it', 'Paylaşmak için site açın')}${badge}</h3><div class="tos">${
         APPS.map(([id, name, color, url]) => locked ? tile('button', `type="button" data-pro data-app="${id}"`, color, ICONS[id], name)
           : tile('a', `href="${url}" target="_blank" rel="noopener" data-app="${id}"`, color, ICONS[id], name)).join('')
       }${canSend(file) ? tile('button', `type="button" data-send${pro}`, '#46534e', MORE, L('More', 'Diğer')) : ''}</div>
-        <p class="fine" data-hint aria-live="polite">${L('Your video is downloaded, then the site opens so you can add it.', 'Videonuz indirilir, sonra site açılır ve videoyu eklersiniz.')}</p>`;
+        <p class="fine" data-hint aria-live="polite"></p>`;
+      hint();
     }
     if (locked) return; // the page's own data-pro handler shows what Pro adds
     el.querySelector('[data-send]')?.addEventListener('click', send);
     el.querySelectorAll('a[data-app]').forEach(a => a.addEventListener('click', () => {
       count(a.dataset.app);
-      if (!onDisk) dl.click(); // the link itself then opens the site
-      const [, name, , , how] = APPS.find(x => x[0] === a.dataset.app);
-      el.querySelector('[data-hint]').textContent = L(`${file ? 'The video is in your Downloads folder.' : 'Use the file you saved.'} In ${name}, ${how[0]}`,
-        `${file ? 'Video İndirilenler klasörünüzde.' : 'Kaydettiğiniz dosyayı kullanın.'} ${name}: ${how[1]}`);
+      last = a.dataset.app; hint(); // the link itself opens the site
     }));
   }
 
   return {
     show({ blob, name } = {}) {
       file = blob ? new File([blob], name, { type: blob.type.split(';')[0] || 'video/mp4' }) : null;
-      onDisk = !blob;
+      onDisk = !blob; last = null;
       draw(); el.hidden = false;
     },
     hide() { file = null; el.hidden = true; el.textContent = ''; },

@@ -493,9 +493,9 @@ async function doRender() {
       const url = URL.createObjectURL(out.blob);
       $('#resultVideo').src = url;
       const a = $('#downloadLink'); a.href = url; a.download = name;
-      a.textContent = L(`Download ${out.ext.toUpperCase()} (${(out.blob.size / 1e6).toFixed(0)} MB)`, `${out.ext.toUpperCase()} indir (${(out.blob.size / 1e6).toFixed(0)} MB)`);
+      a.textContent = L(`Save video (${out.ext.toUpperCase()}, ${(out.blob.size / 1e6).toFixed(0)} MB)`, `Videoyu kaydet (${out.ext.toUpperCase()}, ${(out.blob.size / 1e6).toFixed(0)} MB)`);
       $('#result').hidden = false;
-      toast(L('Done! Preview it, then download.', 'Hazır! İzleyin, sonra indirin.'));
+      toast(L('Done! Preview it, then save it.', 'Hazır! İzleyin, sonra kaydedin.'));
     }
   } catch (e) {
     try { await writable?.abort(); } catch {}

@@ -1,5 +1,5 @@
 // "Back to home" button shown once a video is made (free page and Pro page). Leaving the page drops a video
-// that only lives in the browser, so the first press reminds the person to download it; a second press leaves.
+// that only lives in the browser, so the first press reminds the person to save it; a second press leaves.
 const $ = s => document.querySelector(s);
 const waiting = new Set(); // download links whose video has not been downloaded yet
 
@@ -12,8 +12,8 @@ export function initGoHome({ home, download, L, toast }) {
     if (e.ctrlKey || e.metaKey || e.shiftKey || !waiting.size || warned) return; // a new tab keeps this page open
     e.preventDefault();
     warned = true;
-    toast(L('Your video is not downloaded yet. Download it first, or press again to leave without it.',
-      'Videonuz henüz indirilmedi. Önce indirin ya da videosuz çıkmak için tekrar basın.'), 6000);
+    toast(L('Your video is not saved yet. Save it first, or press again to leave without it.',
+      'Videonuz henüz kaydedilmedi. Önce kaydedin ya da videosuz çıkmak için tekrar basın.'), 6000);
   });
   return {
     show(downloadable = true) { warned = false; if (downloadable) waiting.add(dl); link.hidden = false; },
