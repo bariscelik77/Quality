@@ -76,3 +76,9 @@ export function cadenceMultiplier(sport, cad) {
   const v = [...cad].filter(x => x > 0).sort((a, b) => a - b);
   return v.length && v[Math.floor(v.length / 2)] < 120 ? 2 : 1;
 }
+
+/** the ride's name for a finished video: empty when a device made it up from the date, such as 261227182414 */
+export function titleOf(name) {
+  const s = (name ?? '').trim();
+  return /^[\d\s_.:-]+$/.test(s) && s.replace(/\D/g, '').length >= 6 ? '' : s;
+}
