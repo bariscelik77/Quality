@@ -78,6 +78,8 @@
     /* shorter page (version C) */
     .today { max-width: 420px; margin: 0 auto 20px; font-size: 17px; }
     .today-btns { display: grid; gap: 10px; margin-top: 16px; }
+    .today-msg { margin: 10px 0 0; font-size: 15px; }
+    .today-msg:empty { display: none; }
     .leadB .privacy { margin-top: 10px; color: #dbe3ec; font-size: 16px; }
     .oneline { text-align: center; color: #cfd8e3; font-size: 16px; line-height: 1.5; margin: 0; padding: 0 0 34px; }
     #pro .trio { margin: 10px 0 34px; }
