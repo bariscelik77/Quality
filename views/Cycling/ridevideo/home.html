@@ -301,7 +301,8 @@
         <!-- Phones can't run the web editor: send the link to the computer instead (js/home.js). -->
         <div class="today for-phone" id="today">
           <p><b data-i18n="tdT">Free on your computer today.</b> <span data-i18n="tdP">Send yourself the link and open it in Chrome or Edge. No registration.</span></p>
-          <div class="today-btns"><a class="btn btn-ride" id="sendLink" href="mailto:?subject=Reelmetry%20web%20editor&amp;body=https%3A%2F%2Freelmetry.pages.dev%2Feditor" data-i18n="tdB">Send myself the link</a><a class="btn btn-line" href="#app" data-i18n="fApp">Explore the apps</a></div>
+          <div class="today-btns"><a class="btn btn-ride" id="sendLink" href="https://reelmetry.pages.dev/editor" data-i18n="tdB">Send myself the link</a><a class="btn btn-line" href="#app" data-i18n="fApp">Explore the apps</a></div>
+          <p class="today-msg" id="sendMsg" role="status"></p>
         </div>
         <p class="needs for-desktop" data-i18n="nNeeds">Chrome or Edge · Desktop · No registration</p>
         <p class="privacy" data-i18n="cPriv">Your videos and ride files stay on your computer. Nothing is uploaded.</p>
