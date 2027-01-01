@@ -48,6 +48,16 @@
     if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { if (!es[es.length - 1].isIntersecting) m.pause(); }).observe(c);
   });
   if (/Instagram|FBAN|FBAV|Line\/|TikTok|musical_ly/i.test(navigator.userAgent) && $('inapp')) $('inapp').hidden = false;
+  // "Send myself the link": the phone's own share list (mail, notes, messages); the link itself starts an email where there is none
+  var send = $('sendLink'), EDITOR = 'https://reelmetry.pages.dev/editor?utm_source=phone&utm_medium=self_link';
+  function mail() { send.href = 'mailto:?subject=' + encodeURIComponent(L('Reelmetry web editor: open on a computer', 'Reelmetry web editörü: bilgisayarda açın')) + '&body=' + encodeURIComponent(EDITOR); }
+  I18N.on(mail); mail();
+  send.addEventListener('click', function (e) {
+    if (window.gtag) window.gtag('event', 'send_editor_link'); // anonymous usage count, no personal data
+    if (!navigator.share) return;
+    e.preventDefault();
+    navigator.share({ title: L('Reelmetry web editor', 'Reelmetry web editörü'), url: EDITOR }).catch(function (x) { if (x.name !== 'AbortError') location.href = send.href; });
+  });
   var tags = location.search.replace(/^\?/, '').split('&').filter(function (p) { return /^utm_/.test(p); }).join('&');
   if (tags) document.addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('a[href]');

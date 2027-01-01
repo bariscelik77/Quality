@@ -287,7 +287,7 @@
       <picture><source media="(max-aspect-ratio: 999/1000)" srcset="img/film/film-tall-rev05.webp"><img src="img/film/film-wide-rev05.webp" width="1920" height="1080" fetchpriority="high" alt="A cyclist rides along a glowing line that rises into a mountain wave" data-i18n-attr="alt:fI"></picture>
       <video id="film" muted loop playsinline webkit-playsinline disablepictureinpicture preload="none" tabindex="-1" aria-hidden="true"></video>
       <a class="btn btn-ride go for-desktop" href="index.html" data-i18n="nGo">Try free web editor</a>
-      <a class="btn btn-ride go for-phone" href="#app" data-i18n="fApp">Explore the apps</a>
+      <a class="btn btn-ride go for-phone" href="#today" data-i18n="fToday">Free on your computer today</a>
       <button type="button" class="loud" id="loud" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path/></svg><span></span></button>
       <button type="button" class="hold" id="hold" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path/></svg></button>
     </div>
@@ -298,6 +298,11 @@
       <div class="leadB">
         <h2 data-i18n="nH1">Turn your ride into a <em>reel.</em></h2>
         <p class="flow"><span data-i18n="nFlowC">Your footage + GPX / FIT / TCX</span> <b>→</b> <span data-i18n="nFlowD">Your highlight reel.</span></p>
+        <!-- Phones can't run the web editor: send the link to the computer instead (js/home.js). -->
+        <div class="today for-phone" id="today">
+          <p><b data-i18n="tdT">Free on your computer today.</b> <span data-i18n="tdP">Send yourself the link and open it in Chrome or Edge. No registration.</span></p>
+          <div class="today-btns"><a class="btn btn-ride" id="sendLink" href="mailto:?subject=Reelmetry%20web%20editor&amp;body=https%3A%2F%2Freelmetry.pages.dev%2Feditor" data-i18n="tdB">Send myself the link</a><a class="btn btn-line" href="#app" data-i18n="fApp">Explore the apps</a></div>
+        </div>
         <p class="needs for-desktop" data-i18n="nNeeds">Chrome or Edge · Desktop · No registration</p>
         <p class="privacy" data-i18n="cPriv">Your videos and ride files stay on your computer. Nothing is uploaded.</p>
       </div>
@@ -376,7 +381,7 @@
         <details><summary data-i18n="a1">No activity file?</summary><p data-i18n="a1p">You still get a highlight reel, without the numbers.</p></details>
         <details><summary data-i18n="a2">No video?</summary><p data-i18n="a2p">Make a 6 second animated summary from the activity file alone.</p></details>
         <details><summary data-i18n="a3">Not only cycling</summary><p data-i18n="a3p">Running, walking and skiing work too, with pace in place of speed for runs.</p></details>
-        <details><summary data-i18n="q5">The numbers don't match the picture. What now?</summary><p data-i18n="q5a">Camera clocks are often a little off. Move the sync slider until the numbers fit, for example when you stop at a light. If they are off by whole hours, change the camera's time zone. The <a href="quick-start.html">quick start</a> shows this for the phone app.</p></details>
+        <details><summary data-i18n="q5">The numbers don't match the picture. What now?</summary><p data-i18n="q5a">Camera clocks are often a little off. Move the sync slider until the numbers fit, for example when you stop at a light. If they are off by whole hours, change the camera's time zone. The <a href="quick-start.html">quick start</a> shows this step by step.</p></details>
         <details><summary data-i18n="q6">Heart rate is missing. Why?</summary><p data-i18n="q6a">Reelmetry shows only what is in your activity file. If your watch or strap didn't record heart rate, or the export left it out, it can't be shown.</p></details>
         <details><summary data-i18n="q7">How do I get help?</summary><p data-i18n="q7a">See the <a href="quick-start.html">quick start</a> and the <a href="https://reelmetry.pages.dev/support" target="_blank" rel="noopener">support page</a>, or write to <a href="mailto:bariscelik.apps@gmail.com">bariscelik.apps@gmail.com</a>.</p></details>
       </div>
@@ -396,14 +401,14 @@
       <a href="https://www.instagram.com/reelmetry/" target="_blank" rel="noopener">Instagram</a>
     </nav>
     <span class="labs"><img src="img/film/borevo-icon.webp" width="32" height="32" alt=""><span><a href="https://borevolabs.pages.dev/" target="_blank" rel="noopener" data-i18n="labs">Developed by Borevo Labs</a><span class="labs-p" data-i18n="mP">Borevo Labs builds digital products for everyday life. Reelmetry is one of them.</span></span></span>
-    <div class="updated" data-i18n="updated">Last updated: 31 Dec 2026</div>
+    <div class="updated" data-i18n="updated">Last updated: 1 Jan 2027</div>
   </div>
 </footer>
 
 <script>
 window.I18N_TR = {
   __title: 'Reelmetry: sürüşünüzü reel videosuna dönüştürün',
-  updated: 'Son güncelleme: 31 Aralık 2026',
+  updated: 'Son güncelleme: 1 Ocak 2027',
   navA: 'Nasıl çalışır', navB: 'Ücretsiz ve Pro', navC: 'Yardım', navD: 'Web editörü',
   h1: 'Sürüşünüz artık bir reel.',
   lede: 'Sürüş videolarınızı ve etkinlik dosyanızı ekleyin. Reelmetry en iyi anları bulur; hız, nabız, mesafe ve yüksekliği görüntünün üzerine yazar.',
@@ -455,11 +460,12 @@ window.I18N_TR = {
   q2: 'Web editörü telefonumda çalışır mı?', q2a: 'Hayır, dizüstü veya masaüstü bilgisayarda Chrome ya da Edge gerekir. Telefonda uygulamayı kullanın.',
   q3: 'Hangi kameralar ve cihazlar olur?', q3a: 'Normal MP4 veya MOV video kaydeden her kamera ve telefon; GPX, TCX veya FIT dosyası dışa aktaran her saat ve uygulama. Bkz. <a href="#works">kameralar ve cihazlar</a>.',
   q4: 'Sonunda elimde ne olur?', q4a: 'Cihazınızda, paylaşmaya hazır, 9:16 dikey veya 16:9 yatay bir video dosyası. Chrome ve Edge’de MP4 olarak kaydedilir.',
-  q5: 'Rakamlar görüntüyle uyuşmuyor. Ne yapmalıyım?', q5a: 'Kamera saatleri çoğu zaman biraz şaşar. Rakamlar oturana kadar senkron çubuğunu kaydırın; örneğin ışıkta durduğunuz ana bakın. Fark tam saatlerse kameranın saat dilimini değiştirin. <a href="quick-start.html">Hızlı başlangıç</a> bunu telefon uygulaması için gösterir.',
+  q5: 'Rakamlar görüntüyle uyuşmuyor. Ne yapmalıyım?', q5a: 'Kamera saatleri çoğu zaman biraz şaşar. Rakamlar oturana kadar senkron çubuğunu kaydırın; örneğin ışıkta durduğunuz ana bakın. Fark tam saatlerse kameranın saat dilimini değiştirin. <a href="quick-start.html">Hızlı başlangıç</a> bunu adım adım gösterir.',
   q6: 'Nabız neden görünmüyor?', q6a: 'Reelmetry yalnızca etkinlik dosyanızda olanı gösterir. Saatiniz veya bandınız nabzı kaydetmediyse ya da dışa aktarmada yoksa gösterilemez.',
   q7: 'Nasıl yardım alırım?', q7a: '<a href="quick-start.html">Hızlı başlangıca</a> ve <a href="https://reelmetry.pages.dev/support" target="_blank" rel="noopener">destek sayfasına</a> bakın ya da <a href="mailto:bariscelik.apps@gmail.com">bariscelik.apps@gmail.com</a> adresine yazın.',
   fQ: 'Hızlı başlangıç', fS: 'Destek', fP: 'Web gizliliği', fA: 'Uygulama gizliliği',
-  fL: 'Reelmetry filmi', fI: 'Bir bisikletçi, dağ dalgasına yükselen parlak bir çizgi boyunca sürüyor', fGo: 'Ücretsiz reel yapın', fApp: 'Uygulamaları keşfedin',
+  fL: 'Reelmetry filmi', fI: 'Bir bisikletçi, dağ dalgasına yükselen parlak bir çizgi boyunca sürüyor', fGo: 'Ücretsiz reel yapın', fApp: 'Uygulamaları keşfedin', fToday: 'Bugün bilgisayarınızda ücretsiz',
+  tdT: 'Bugün bilgisayarınızda ücretsiz.', tdP: 'Bağlantıyı kendinize gönderin, Chrome veya Edge’de açın. Kayıt gerekmez.', tdB: 'Bağlantıyı kendime gönder',
   vH: 'Hareket halinde Reelmetry', vP: 'Kısa filmler, sesli.',
   v1: 'Sürüşünüzün bir nabzı var', v1p: '15 saniye', v1b: 'Oynat: Sürüşünüzün bir nabzı var', v1v: 'Film: parlak bir nabız çizgisi bisikletçiyi dağ dalgasının içinden geçirir',
   v2: 'Her sürüş, her kalp atışı', v2p: '15 saniye', v2b: 'Oynat: Her sürüş, her kalp atışı', v2v: 'Film: çizim bir bisiklet, ardından üzerinde nabız ve hız olan gerçek sürüş görüntüleri',
