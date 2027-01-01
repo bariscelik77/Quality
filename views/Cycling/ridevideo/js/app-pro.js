@@ -6,7 +6,7 @@ import { probe, findCandidates, readStampCandidate, resolveSync, applySync, fixE
 import { makeLayout, sourceCrop, loadFonts, fmtTime, camera } from './overlay.js';
 import { fullSegments, clipOrder } from './highlights.js';
 import { swapMoment, assignFx, rng } from './edit.js';
-import { pickReel } from './moments.js';
+import { pickReel, leftOut, showLeftOut } from './moments.js';
 import { FxComposer, FX_NAMES } from './fx.js';
 import { analyseBeats } from './beats.js';
 import { renderVideo, pickMime } from './render.js';
@@ -17,6 +17,7 @@ import { initStory } from './summary-video.js';
 import { CARD_LEN } from './summary.js';
 import { initGoHome } from './go-home.js';
 import { initShare } from './share.js';
+import { initLastExport, videoState } from './last-export.js';
 import { initStudio, covered, needsCheck } from './studio.js';
 import { units, initUnits, relabel } from './units.js';
 import { initOriginals } from './originals.js';
@@ -315,11 +316,19 @@ function showMax() {
     `İstenen ${fmt(askLen())} • Gerçek ${fmt(cuts + end)}${end ? ` (${fmt(cuts)} anlar + ${fmt(end)} Etkinlik hikâyesi)` : ''}. Bu klipler ve an uzunluğuyla en fazla: ${fmt(Math.min(maxLen(), reach))}.`);
 }
 
+const pickFor = clipLen => pickReel({ ride: st.ride, clips: st.clips, len: Math.max(1, askLen() - storyLen()), clipLen, sport: st.sport, seed: st.seed, picture: pictureMap(), auto: null });
+/** videos that got no moment, and the one-press switch that lets them in */
+function showFit() {
+  const on = S.mode === 'highlights' && !st.edited && st.segs.length > 0;
+  showLeftOut($('#fitNote'), on ? leftOut({ clips: st.clips, segs: currentSegs(), usable: (c, i) => (!st.ride || c.noStats || covered(c, st.ride) >= 0.05) && !st.picture?.get(i)?.every(v => v < 0), clipLen: +S.hlClip, lengths: [...$('#hlClip').options].map(x => +x.value), pick: pickFor }) : null,
+    L, len => { S.hlClip = len; $('#hlClip').value = String(len); save(); refreshHighlights(); });
+}
+
 /** picks the clips again (settings changed, files changed, or "Shuffle") */
 function refreshHighlights() {
   const list = $('#hlList');
   st.segs = []; st.banned = []; st.edited = false; fits = {};
-  if (!st.clips.length) { list.innerHTML = ''; studio?.P.load(); return; }
+  if (!st.clips.length) { list.innerHTML = ''; showFit(); studio?.P.load(); return; }
   const story = storyLen(), pick = len => pickReel({ ride: st.ride, clips: st.clips, len: Math.max(1, len - story), clipLen: +S.hlClip, sport: st.sport, seed: st.seed, picture: pictureMap(),
       auto: S.mode === 'auto' ? { pace: S.pace, transition: S.trans, zoom: S.fxZoom, shake: S.fxShake, keepOrder: S.keepOrder, beats: st.music && st.beats !== 'busy' ? st.beats : null } : null });
   reach = Infinity;
@@ -335,7 +344,7 @@ function refreshHighlights() {
     console.warn('[RM-301]', e);
     const why = /overlap/.test(e.message) ? L('The videos do not overlap the activity data. Check the sync.', 'Videolar etkinlik verisiyle örtüşmüyor. Senkronizasyonu kontrol edin.')
       : L('Could not pick the moments: the clips may be too short.', 'Anlar seçilemedi: klipler çok kısa olabilir.');
-    list.innerHTML = `<li class="warn">${esc(why)} (${L('ref', 'kod')} RM-301)</li>`; $('#momSub').textContent = '';
+    list.innerHTML = `<li class="warn">${esc(why)} (${L('ref', 'kod')} RM-301)</li>`; $('#momSub').textContent = ''; showFit();
     studio?.P.load();
   }
   showBeat();
@@ -348,7 +357,7 @@ function drawList() {
   const fxTxt = s => (s.fx ? ` • ${L(...FX_NAMES[s.fx.tin])}${s.fx.zoom ? ' • ' + L(s.fx.zoom === 'in' ? 'zoom in' : 'zoom out', s.fx.zoom === 'in' ? 'yakınlaş' : 'uzaklaş') : ''}${s.fx.shake ? ' • ' + L('shake', 'sarsıntı') : ''}` : '');
   $('#momSub').textContent = L(`${keep.length} ${keep.length === 1 ? 'moment' : 'moments'} from ${from} ${from === 1 ? 'clip' : 'clips'}`, `${from} klipten ${keep.length} an`)
     + (st.segs.length > keep.length ? L(` (${st.segs.length - keep.length} dropped)`, ` (${st.segs.length - keep.length} çıkarıldı)`) : '');
-  $('#repick').hidden = !st.edited; showMax();
+  $('#repick').hidden = !st.edited; showMax(); showFit();
   list.innerHTML = st.segs.map((s, i) => `<li data-i="${i}"${s.off ? ' class="off"' : ''}><button type="button" class="go"><i class="pic"></i><span><b>${esc(s.label ? trLabel(s.label) : st.clips[s.clip].name)}</b><small>${at(s)} • ${+s.dur.toFixed(2)} ${L('s', 'sn')}${fxTxt(s)}</small></span></button>`
     + `<span class="acts"><button type="button" data-act="drop" aria-label="${s.off ? L('Keep', 'Geri al') : L('Drop', 'Çıkar')}" title="${s.off ? L('Keep', 'Geri al') : L('Drop', 'Çıkar')}">${s.off ? '↺' : '✕'}</button>`
       + `<button type="button" data-act="swap" aria-label="${L('Swap for another moment', 'Başka bir anla değiştir')}" title="${L('Swap for another moment', 'Başka bir anla değiştir')}"${s.off ? ' disabled' : ''}>↻</button></span></li>`).join('');
@@ -455,6 +464,7 @@ async function doRender() {
       writable = await h.createWritable();
     } catch (e) { if (e.name === 'AbortError') return; }
   }
+  lastExport.made(S.kind === 'landscape' ? '16:9' : '9:16');
   const ac = new AbortController(); st.rendering = ac;
   const prog = $('#renProg'), bar = prog.querySelector('.bar'), lbl = prog.querySelector('.lbl');
   prog.hidden = false; bar.style.width = '0'; $('#renderBtn').disabled = true; $('#result').hidden = true; goHome.hide(); share.hide(); $('#renderBtn').hidden = true; $('#exportDlg').dataset.busy = '1';
@@ -764,6 +774,7 @@ const originals = initOriginals({ L, onPick: setMusic, current: () => st.music?.
   onError: e => oops('This track could not be played. Check the connection.', 'Bu parça çalınamadı. Bağlantıyı kontrol edin.', 'RM-701', e) });
 
 const goHome = initGoHome({ home: '#homeLink', download: '#downloadLink', L, toast });
+const lastExport = initLastExport({ state: () => videoState(S, st, [st.music?.name]), L });
 const share = initShare({ box: '#shareBox', download: '#downloadLink', full: true, L, toast });
 
 
@@ -792,6 +803,7 @@ function openExport(view) {
   $('#exWarn').hidden = !bad;
   $('#exWarn').textContent = L(`${bad} ${bad === 1 ? 'clip is' : 'clips are'} left out: no overlap with the activity. Use Check timing, or keep it without stats.`, `${bad} klip dışarıda kaldı: etkinlikle örtüşmüyor. Zamanı kontrol edin ya da rakamsız kullanın.`);
   if (!st.rendering) { $('#renderBtn').hidden = false; $('#renderBtn').disabled = !n; } // a finished video stays here until the next one is started
+  lastExport.check();
   studio.open('#exportDlg');
 }
 

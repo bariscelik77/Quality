@@ -4,7 +4,7 @@ import { SPORTS, detectSport, presetStyle, titleOf } from './fields.js';
 import { probe, findCandidates, readStampCandidate, resolveSync, applySync, fixEndTimes, STAMP_BOX } from './sync.js';
 import { Overlay, makeLayout, sourceCrop, loadFonts, fmtTime } from './overlay.js';
 import { clipOrder } from './highlights.js';
-import { pickReel } from './moments.js';
+import { pickReel, leftOut, showLeftOut } from './moments.js';
 import { FxComposer } from './fx.js';
 import { renderVideo, pickMime } from './render.js';
 import { keepAwake } from './awake.js';
@@ -14,6 +14,7 @@ import { initStory } from './summary-video.js';
 import { CARD_LEN } from './summary.js';
 import { initGoHome } from './go-home.js';
 import { initShare } from './share.js';
+import { initLastExport, videoState } from './last-export.js';
 import { initStudio, covered, needsCheck } from './studio.js';
 import { initUnits } from './units.js';
 
@@ -308,23 +309,29 @@ function showMax() {
     `Reel ${Math.round(cuts + end)} sn: ${st.ride ? 'senkronize görüntünün tamamı bu kadar' : 'görüntünün tamamı bu kadar'}.`) : '';
 }
 
+const pickFor = clipLen => pickReel({ ride: st.ride, clips: st.clips, len: maxLen(), clipLen, sport: st.sport, seed: st.seed, picture: pictureMap(), auto: null });
+/** videos that got no moment, and the one-press switch that lets them in */
+function showFit() {
+  const on = st.segs.length > 0;
+  showLeftOut($('#fitNote'), on ? leftOut({ clips: st.clips, segs: currentSegs(), usable: (c, i) => (!st.ride || c.noStats || covered(c, st.ride) >= 0.05) && !st.picture?.get(i)?.every(v => v < 0), clipLen: +S.hlClip, lengths: FREE_CLIPS, pick: pickFor }) : null,
+    L, len => { S.hlClip = len; $('#hlClip').value = String(len); save(); refreshHighlights(); });
+}
+
 /** picks the clips again (settings changed, files changed, or "Shuffle") */
 function refreshHighlights() {
   const list = $('#hlList');
   st.segs = []; st.banned = [];
-  if (!st.clips.length) { list.innerHTML = ''; studio?.P.load(); return; }
-  const len = maxLen();
+  if (!st.clips.length) { list.innerHTML = ''; showFit(); studio?.P.load(); return; }
   showMax();
   try {
-    st.segs = pickReel({ ride: st.ride, clips: st.clips, len, clipLen: +S.hlClip, sport: st.sport, seed: st.seed, picture: pictureMap(),
-      auto: null });
+    st.segs = pickFor(+S.hlClip);
     if (!st.segs.length) throw new Error('too short');
     drawList(); showMax();
   } catch (e) {
     console.warn('[RM-301]', e);
     const why = /overlap/.test(e.message) ? L('The videos do not overlap the activity data. Check the sync.', 'Videolar etkinlik verisiyle örtüşmüyor. Senkronizasyonu kontrol edin.')
       : L('Could not pick the moments: the clips may be too short.', 'Anlar seçilemedi: klipler çok kısa olabilir.');
-    list.innerHTML = `<li class="warn">${esc(why)} (${L('ref', 'kod')} RM-301)</li>`; $('#momSub').textContent = '';
+    list.innerHTML = `<li class="warn">${esc(why)} (${L('ref', 'kod')} RM-301)</li>`; $('#momSub').textContent = ''; showFit();
     studio?.P.load();
   }
 }
@@ -337,6 +344,7 @@ function drawList() {
   list.innerHTML = st.segs.map((s, i) => `<li data-i="${i}"${s.off ? ' class="off"' : ''}><button type="button" class="go"><i class="pic"></i><span><b>${esc(s.label ? trLabel(s.label) : st.clips[s.clip].name)}</b><small>${at(s)} • ${+s.dur.toFixed(2)} ${L('s', 'sn')}</small></span></button>`
     + '</li>').join('');
   $$('#hlList li').forEach((li, i) => { if (i < 60) studio?.thumbs.get(st.clips[st.segs[i].clip], st.segs[i].start + st.segs[i].dur / 2).then(u => { if (u) li.querySelector('.pic').style.backgroundImage = `url(${u})`; }); });
+  showFit();
   studio?.P.load();
 }
 
@@ -377,6 +385,7 @@ async function doRender() {
       writable = await h.createWritable();
     } catch (e) { if (e.name === 'AbortError') return; }
   }
+  lastExport.made(S.kind === 'landscape' ? '16:9' : '9:16');
   const ac = new AbortController(); st.rendering = ac;
   const prog = $('#renProg'), bar = prog.querySelector('.bar'), lbl = prog.querySelector('.lbl');
   prog.hidden = false; bar.style.width = '0'; $('#renderBtn').disabled = true; $('#result').hidden = true; goHome.hide(); share.hide(); $('#renderBtn').hidden = true; $('#exportDlg').dataset.busy = '1';
@@ -490,6 +499,7 @@ function bind() {
 }
 
 const goHome = initGoHome({ home: '#homeLink', download: '#downloadLink', L, toast });
+const lastExport = initLastExport({ state: () => videoState(S, st), L });
 const share = initShare({ box: '#shareBox', download: '#downloadLink', full: false, L, toast });
 
 
@@ -517,6 +527,7 @@ function openExport(view) {
   $('#exWarn').hidden = !bad;
   $('#exWarn').textContent = L(`${bad} ${bad === 1 ? 'clip is' : 'clips are'} left out: no overlap with the activity. Use Check timing, or keep it without stats.`, `${bad} klip dışarıda kaldı: etkinlikle örtüşmüyor. Zamanı kontrol edin ya da rakamsız kullanın.`);
   if (!st.rendering) { $('#renderBtn').hidden = false; $('#renderBtn').disabled = !n; } // a finished video stays here until the next one is started
+  lastExport.check();
   studio.open('#exportDlg');
 }
 
