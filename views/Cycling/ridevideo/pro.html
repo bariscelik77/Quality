@@ -189,6 +189,7 @@
           <p class="fine" id="hlMax"></p>
           <div class="line" id="eachRow"><label for="hlClip" data-i18n="each">Length of each moment</label>
             <span><select id="hlClip"><option>0.5</option><option>0.75</option><option>1</option><option>1.5</option><option>2</option><option>3</option><option>4</option><option selected>5</option><option>6</option><option>8</option><option>10</option></select> <span data-i18n="sec">s</span></span></div>
+          <p class="fine" id="fitNote" hidden></p>
           <details id="autoOpts" class="fold" hidden>
             <summary data-i18n="autoT">Auto edit settings</summary>
         <p class="fine" data-i18n="autoHow">The app picks the moments, cuts them short and adds transitions, zoom and shake: a fast, Instagram-style reel. Add music under Audio and the cuts land on its beat.</p>
@@ -352,6 +353,7 @@
   <div class="progress" id="renProg" hidden><div class="bar"></div><span class="lbl"></span><button class="link" id="renCancel" type="button" data-i18n="cancel">Cancel</button></div>
   <p class="fine" data-i18n="rt">It is made on this computer. Keep this tab open until it finishes.</p>
   <div id="result" hidden>
+    <p class="fine nodata" id="oldNote" role="status" hidden></p>
     <video id="resultVideo" controls playsinline></video>
     <a class="btn btn-ride big" id="downloadLink" download>Download</a>
   </div>
@@ -411,7 +413,7 @@
       </div>
     </details>
   <p class="fine about"><span data-i18n="about">Private Pro page. The public free version:</span> <a href="./" data-i18n="aboutL">Reelmetry</a> · <a href="#privacy" data-i18n="pT">Privacy</a></p>
-  <p class="fine upd" data-i18n="updated">Last updated: 31 Dec 2026</p>
+  <p class="fine upd" data-i18n="updated">Last updated: 1 Jan 2027</p>
 </dialog>
 
 <div class="toast" id="toast" role="status"></div>
@@ -423,7 +425,7 @@ window.I18N_TR = {
   sumEnd: 'Etkinlik hikâyesiyle bitir (4 sn)', kg: 'Sürücü + bisiklet ağırlığı (kg)', kgNote: 'Bu dosyada güç ölçer yok; güç, hız, eğim ve ağırlıktan tahmin edilir ve “est.” ile gösterilir.',
   orT: 'Müzik kitaplığı', orNote: 'Reelmetry için bestelendi. Videolarınızda ücretsiz kullanabilirsiniz.',
   hlHow: 'Anlar nasıl seçilir: her video reelden adil bir pay alır. Hız, nabız ve tırmanışla birlikte görüntüdeki hareket, kamera dönüşleri ve zoom sayılır; karanlık kısımlar çıkarılır',
-  __title: 'Reelmetry Pro | Borevo Labs', navA: 'Nasıl çalışır', navC: 'Yardım', navD: 'Web editörü', updated: 'Son güncelleme: 31 Aralık 2026',
+  __title: 'Reelmetry Pro | Borevo Labs', navA: 'Nasıl çalışır', navC: 'Yardım', navD: 'Web editörü', updated: 'Son güncelleme: 1 Ocak 2027',
   brand: 'Reelmetry Pro: tüm özellikler açık. Reelmetry logosu köşede kalır.', pT: 'Gizlilik',
   note: 'Video oluşturmak için <b>Chrome</b> veya <b>Edge</b> yüklü bir dizüstü ya da masaüstü bilgisayar gerekir. Bu cihazda göz atabilirsiniz ama video yapamazsınız.', h1: 'Ne yapmak istersiniz?',
   lede: 'Bir başlangıç noktası seçin ya da dosyalarınızı buraya bırakın.', pickG: 'Etkinlik dosyası seç', sport: 'Spor (videoda gösterilecek değerleri belirler)',

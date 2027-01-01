@@ -89,3 +89,37 @@ export function pickReel(o) {
   if (!best && why) throw why;
   return best || [];
 }
+
+/**
+ * Videos that could be in the reel but got no moment, and a shorter moment length that lets more of them in.
+ * usable(clip, number) = its timing fits and it is not all dark; lengths = the choices on the page; pick(clipLen) gives the moments for another length.
+ * Returns { left, clipLen, more }: left = videos without a moment, clipLen = null when no shorter length helps.
+ */
+export function leftOut({ clips, segs, usable, clipLen, lengths, pick }) {
+  const without = list => { const used = new Set(list.map(s => s.clip)); return clips.filter((c, i) => usable(c, i) && !used.has(i)).length; };
+  const left = without(segs);
+  let best = { left, clipLen: null, more: 0 };
+  if (!left) return best;
+  // longest first: the smallest change that brings every video in, else the one that brings in most (never under 2 s)
+  for (const len of lengths.filter(x => x < clipLen && x >= 2).sort((a, b) => b - a)) {
+    let more = 0;
+    try { more = left - without(pick(len)); } catch { /* this length does not fit */ }
+    if (more > best.more) best = { left, clipLen: len, more };
+    if (best.more === left) break;
+  }
+  return best;
+}
+
+/** the line under "Length of each moment", with its one-press switch; o = what leftOut gave, or null for no line */
+export function showLeftOut(el, o, L, use) {
+  el.hidden = !o?.left;
+  if (el.hidden) return;
+  const { left, clipLen, more } = o;
+  el.textContent = L(`${left} ${left === 1 ? 'clip' : 'clips'} didn’t fit in this reel. `, `${left} klip bu reele sığmadı. `);
+  if (!clipLen) return;
+  const b = Object.assign(document.createElement('button'), { type: 'button', className: 'link' });
+  b.textContent = more === left ? L(`Use ${clipLen} s moments to include ${left === 1 ? 'it' : 'them'}`, `${left === 1 ? 'Eklemek' : 'Hepsini eklemek'} için ${clipLen} sn’lik anlar kullan`)
+    : L(`Use ${clipLen} s moments to include ${more} more`, `${more} klip daha eklemek için ${clipLen} sn’lik anlar kullan`);
+  b.onclick = () => use(clipLen);
+  el.append(b);
+}
