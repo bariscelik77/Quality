@@ -15,7 +15,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Reelmetry quick start: make your first ride video in 5 steps</title>
-  <meta name="description" content="How to use Reelmetry on your phone: add a GPX, TCX or FIT ride file and your videos, check the sync, save a highlight reel with speed and heart rate on top, and share it.">
+  <meta name="description" content="How to use Reelmetry on a computer and on your phone: add a GPX, TCX or FIT ride file and your videos, check the sync, save a highlight reel with speed and heart rate on top, and share it.">
   <link rel="icon" href="img/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="img/icon-180.png">
   <link rel="canonical" href="https://reelmetry.pages.dev/help">
@@ -71,6 +71,19 @@
     .need dl { margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; }
     .need dt { font-weight: 700; margin-bottom: 4px; }
     .need dd { margin: 0; color: var(--ink-2); font-size: 16px; }
+
+    .need h3 { font-size: 20px; margin: 0 0 14px; }
+    .sub { margin: -8px 0 28px; color: var(--ink-2); max-width: 38em; }
+
+    /* the web editor's steps */
+    .web { padding: 52px 0; border-bottom: 1px solid var(--line); }
+    .wsteps { list-style: none; margin: 0 0 24px; padding: 0; max-width: 760px; }
+    .wsteps li { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 20px; padding: 0 0 24px; }
+    .wsteps h3 { margin: 8px 0 6px; font-size: 20px; line-height: 1.3; }
+    .wsteps p, .web .tip { margin: 0; color: var(--ink-2); }
+    .wsteps b, .web .tip b { color: var(--ink); }
+    .web .tip { border-top: 1px solid var(--line); padding: 14px 0; max-width: 760px; font-size: 16px; }
+    .hero .jump { margin-bottom: 14px; }
 
     /* steps */
     .steps { list-style: none; margin: 0; padding: 0; }
@@ -178,9 +191,13 @@
         <h1 data-i18n="h1">Make your first reel in <em>five steps</em></h1>
         <p data-i18n="lede">Give Reelmetry your ride and the videos you filmed. It matches them by time, puts your numbers on the picture and cuts the best moments into a short reel.</p>
         <!-- Store buttons: switched on in js/stores.js when the apps are public. -->
+        <div class="btns jump">
+          <a class="btn btn-ride" href="#computer" data-i18n="jW">On a computer</a>
+          <a class="btn btn-line" href="#phone" data-i18n="jP">In the phone app</a>
+        </div>
         <div class="btns">
-          <a class="btn btn-ride" data-store="play" aria-disabled="true">Google Play: coming soon</a>
-          <a class="btn btn-ride" data-store="apple" aria-disabled="true">App Store: coming soon</a>
+          <a class="btn btn-line" data-store="play" aria-disabled="true">Google Play: coming soon</a>
+          <a class="btn btn-line" data-store="apple" aria-disabled="true">App Store: coming soon</a>
         </div>
       </div>
       <div class="film" role="img" aria-label="A finished vertical reel: a road seen from the handlebars with speed, heart rate, distance and time on top" data-i18n-attr="aria-label:aReel">
@@ -192,9 +209,29 @@
     </div>
   </section>
 
-  <section class="need">
+  <!-- Web editor guide. Keep the button names in line with index.html (EN and TR). -->
+  <section class="web" id="computer">
     <div class="wrap">
-      <h2 data-i18n="nH">What you need</h2>
+      <h2 data-i18n="wH">On a computer</h2>
+      <p class="sub" data-i18n="wP">The free web editor, in Chrome or Edge. No registration, and your files stay on your computer.</p>
+      <ol class="wsteps">
+        <li><div class="num" aria-hidden="true">1</div><div><h3 data-i18n="w1t">Add your videos</h3><p data-i18n="w1">Open the <a href="index.html">web editor</a> in Chrome or Edge. Under <b>Video reel</b>, press <b>Choose videos</b> and select all the clips from one ride. No files at hand? Press <b>Try our demo ride</b>.</p></div></li>
+        <li><div class="num" aria-hidden="true">2</div><div><h3 data-i18n="w2t">Add your activity file</h3><p data-i18n="w2">When the editor asks, press <b>Choose activity file</b> and pick the GPX, FIT or TCX file of the same ride. Without one, press <b>Continue without it</b>: you still get a reel, without the numbers.</p></div></li>
+        <li><div class="num" aria-hidden="true">3</div><div><h3 data-i18n="w3t">Check the timing</h3><p data-i18n="w3">A green tick above the preview shows how many clips matched your ride. If the numbers don't fit the picture, press <b>Check timing</b>, move the slider until they do, then press <b>Done</b>.</p></div></li>
+        <li><div class="num" aria-hidden="true">4</div><div><h3 data-i18n="w4t">Choose the shape and the moments</h3><p data-i18n="w4">Press <b>9:16</b> for Instagram, TikTok and Shorts, or <b>16:9</b> for YouTube. Reelmetry has already picked the best moments. Under <b>Moments</b>, you can change the <b>Length of each moment</b>.</p></div></li>
+        <li><div class="num" aria-hidden="true">5</div><div><h3 data-i18n="w5t">Export and save</h3><p data-i18n="w5">Press <b>Export video</b> at the top, then <b>Export video</b> again in the window. Keep the tab open until it finishes, then press <b>Save video</b>. The file is on your computer, ready to post.</p></div></li>
+      </ol>
+      <p class="tip" data-i18n="wF"><b>Where is my activity file?</b> On the Strava website, open your ride, then ⋯ &gt; Export GPX. On the Garmin Connect website, open the activity, then the gear icon &gt; Export to GPX.</p>
+      <p class="tip" data-i18n="wS"><b>No video?</b> Under <b>Activity story</b>, press <b>Choose activity file</b>, then <b>Export story</b>: a 6 second video of your route and numbers.</p>
+      <p><a class="btn btn-ride" href="index.html" data-i18n="wB">Open the web editor</a></p>
+    </div>
+  </section>
+
+  <section class="need" id="phone">
+    <div class="wrap">
+      <h2 data-i18n="pH">In the phone app</h2>
+      <p class="sub" data-until="play" data-i18n="pP">The app is not in the stores yet. On Android you can <a href="home.html#app">join the free test</a>.</p>
+      <h3 data-i18n="nH">What you need</h3>
       <dl>
         <div><dt data-i18n="n1t">The app</dt><dd data-i18n="n1">Reelmetry on your Android phone or iPhone. It is free, and you don't need an account.</dd></div>
         <div><dt data-i18n="n2t">Your ride file</dt><dd data-i18n="n2">GPX, TCX or FIT. On the Strava website, open your ride, then ⋯ &gt; Export GPX. On the Garmin Connect website, open the activity, then the gear icon &gt; Export to GPX.</dd></div>
@@ -309,18 +346,17 @@
       <h2 data-i18n="hH">If something looks wrong</h2>
       <details><summary data-i18n="q1">There are no numbers on part of the video</summary><p data-i18n="q1a">That part was filmed before your ride recording started or after it ended. Move along the video to a moment inside the ride.</p></details>
       <details><summary data-i18n="q2">Heart rate is missing</summary><p data-i18n="q2a">Reelmetry shows only what is in your ride file. If your watch or strap didn't record heart rate, or the export left it out, it can't be shown.</p></details>
-      <details><summary data-i18n="q3">The video sits in the wrong part of the ride</summary><p data-i18n="q3a">On the sync screen, scroll down to <b>Camera clock</b> and change it with the plus and minus buttons. This helps when the camera was set to another time zone.</p></details>
+      <details><summary data-i18n="q3">The video sits in the wrong part of the ride</summary><p data-i18n="q3a">On a computer, press <b>Check timing</b> and change <b>Camera time zone (UTC)</b>. In the phone app, on the sync screen, scroll down to <b>Camera clock</b> and change it with the plus and minus buttons. This helps when the camera was set to another time zone.</p></details>
       <details><summary data-i18n="q4">Videos from Google Drive or OneDrive load slowly</summary><p data-i18n="q4a">Download them to your phone first, then choose them from there.</p></details>
       <div class="more">
         <p data-i18n="m1">Still stuck? See the <a href="https://reelmetry.pages.dev/support" target="_blank" rel="noopener">support page</a> or write to <a href="mailto:bariscelik.apps@gmail.com">bariscelik.apps@gmail.com</a>.</p>
-        <p data-i18n="m2">On a computer? The <a href="index.html">free web version</a> works the same way in Chrome or Edge: add your files, check the sync and make the video.</p>
         <p class="note" data-i18n="m3">The app pictures on this page are simplified drawings with made-up ride data. Your phone may show more options.</p>
       </div>
     </div>
   </section>
 </main>
 
-<div class="updated" data-i18n="updated">Last updated: 25 Dec 2026</div>
+<div class="updated" data-i18n="updated">Last updated: 1 Jan 2027</div>
 <style>.updated { position: fixed; right: 12px; bottom: 10px; z-index: 40; font: 600 12px/1.2 Inter, system-ui, sans-serif; color: #5b6b66; background: rgba(255,255,255,.88); border: 1px solid rgba(0,0,0,.08); border-radius: 999px; padding: 5px 10px; pointer-events: none; box-shadow: 0 1px 3px rgba(0,0,0,.08); }</style>
 <footer class="site-foot">
   <div class="wrap">
@@ -334,11 +370,22 @@
 window.I18N_TR = {
   navA: 'Nasıl çalışır', navB: 'Ücretsiz ve Pro', navC: 'Yardım', navD: 'Web editörü',
   __title: 'Reelmetry hızlı başlangıç: ilk sürüş videonuz 5 adımda',
-  updated: 'Son güncelleme: 25 Aralık 2026',
+  updated: 'Son güncelleme: 1 Ocak 2027',
   nav: 'Hızlı başlangıç', labs: 'Geliştiren: Borevo Labs',
   h1: 'İlk reel’inizi <em>beş adımda</em> yapın',
   lede: 'Reelmetry’ye sürüşünüzü ve çektiğiniz videoları verin. Uygulama ikisini saate göre eşleştirir, verilerinizi görüntünün üzerine yazar ve en iyi anlardan kısa bir reel hazırlar.',
   aReel: 'Bitmiş dikey bir reel: gidondan görünen yol, üzerinde hız, nabız, mesafe ve süre',
+  jW: 'Bilgisayarda', jP: 'Telefon uygulamasında',
+  wH: 'Bilgisayarda', wP: 'Ücretsiz web editörü, Chrome veya Edge’de. Kayıt gerekmez, dosyalarınız bilgisayarınızda kalır.',
+  w1t: 'Videolarınızı ekleyin', w1: '<a href="index.html">Web editörünü</a> Chrome veya Edge’de açın. <b>Video reel</b> altında <b>Videoları seç</b> düğmesine basın ve bir sürüşün tüm kliplerini seçin. Elinizde dosya yok mu? <b>Demo sürüşümüzü deneyin</b> bağlantısına basın.',
+  w2t: 'Etkinlik dosyanızı ekleyin', w2: 'Editör sorduğunda <b>Etkinlik dosyası seç</b> düğmesine basın ve aynı sürüşün GPX, FIT veya TCX dosyasını seçin. Dosyanız yoksa <b>Dosyasız devam et</b> düğmesine basın: reel yine hazırlanır, yalnızca rakamlar olmaz.',
+  w3t: 'Zamanı kontrol edin', w3: 'Önizlemenin üstündeki yeşil işaret kaç klibin sürüşünüzle eşleştiğini gösterir. Rakamlar görüntüye uymuyorsa <b>Zamanı kontrol et</b> düğmesine basın, uyana kadar çubuğu kaydırın, sonra <b>Tamam</b> düğmesine basın.',
+  w4t: 'Formatı ve anları seçin', w4: 'Instagram, TikTok ve Shorts için <b>9:16</b>, YouTube için <b>16:9</b> düğmesine basın. Reelmetry en iyi anları sizin için seçti bile. <b>Anlar</b> bölümünde <b>Her anın uzunluğu</b> ayarını değiştirebilirsiniz.',
+  w5t: 'Dışa aktarın ve kaydedin', w5: 'Üstteki <b>Videoyu dışa aktar</b> düğmesine, sonra açılan pencerede yeniden <b>Videoyu dışa aktar</b> düğmesine basın. Bitene kadar sekmeyi açık tutun, sonra <b>Videoyu kaydet</b> düğmesine basın. Dosya bilgisayarınızda, paylaşmaya hazır.',
+  wF: '<b>Etkinlik dosyam nerede?</b> Strava web sitesinde sürüşünüzü açın, ardından ⋯ &gt; Export GPX. Garmin Connect web sitesinde etkinliği açın, ardından dişli simgesi &gt; Export to GPX. Site Türkçeyse menü adları farklı görünebilir.',
+  wS: '<b>Videonuz yok mu?</b> <b>Etkinlik hikâyesi</b> altında <b>Etkinlik dosyası seç</b>, ardından <b>Hikâyeyi dışa aktar</b> düğmesine basın: rotanız ve rakamlarınızla 6 saniyelik bir video.',
+  wB: 'Web editörünü açın',
+  pH: 'Telefon uygulamasında', pP: 'Uygulama henüz mağazalarda değil. Android’de <a href="home.html#app">ücretsiz teste katılabilirsiniz</a>.',
   nH: 'Neler gerekiyor',
   n1t: 'Uygulama', n1: 'Android telefonunuzda veya iPhone’unuzda Reelmetry. Ücretsizdir, hesap açmanız gerekmez.',
   n2t: 'Sürüş dosyanız', n2: 'GPX, TCX veya FIT. Strava web sitesinde sürüşünüzü açın, ardından ⋯ &gt; Export GPX. Garmin Connect web sitesinde etkinliği açın, ardından dişli simgesi &gt; Export to GPX. Site Türkçeyse menü adları farklı görünebilir.',
@@ -369,10 +416,9 @@ window.I18N_TR = {
   hH: 'Bir sorun mu var?',
   q1: 'Videonun bir kısmında rakam görünmüyor', q1a: 'O kısım, sürüş kaydınız başlamadan önce veya bittikten sonra çekilmiş. Videoda sürüşün içindeki bir ana ilerleyin.',
   q2: 'Nabız görünmüyor', q2a: 'Reelmetry yalnızca sürüş dosyanızdaki verileri gösterir. Saatiniz veya göğüs bandınız nabzı kaydetmediyse ya da dosyaya aktarılmadıysa gösterilemez.',
-  q3: 'Video, sürüşün yanlış yerinde duruyor', q3a: 'Senkronizasyon ekranında aşağıdaki <b>Camera clock</b> (kamera saati) bölümüne inin, artı ve eksi düğmeleriyle değiştirin. Kamera başka bir saat dilimine ayarlıysa bu işe yarar.',
+  q3: 'Video, sürüşün yanlış yerinde duruyor', q3a: 'Bilgisayarda <b>Zamanı kontrol et</b> düğmesine basıp <b>Kamera saat dilimi (UTC)</b> değerini değiştirin. Telefon uygulamasında, senkronizasyon ekranında aşağıdaki <b>Camera clock</b> (kamera saati) bölümüne inin, artı ve eksi düğmeleriyle değiştirin. Kamera başka bir saat dilimine ayarlıysa bu işe yarar.',
   q4: 'Google Drive veya OneDrive’daki videolar yavaş yükleniyor', q4a: 'Önce telefonunuza indirin, sonra oradan seçin.',
   m1: 'Hâlâ çözülmedi mi? <a href="https://reelmetry.pages.dev/support" target="_blank" rel="noopener">Destek sayfasına (İngilizce)</a> bakın veya <a href="mailto:bariscelik.apps@gmail.com">bariscelik.apps@gmail.com</a> adresine yazın.',
-  m2: 'Bilgisayarda mısınız? <a href="index.html">Ücretsiz web sürümü</a> Chrome veya Edge’de aynı şekilde çalışır: dosyalarınızı ekleyin, senkronizasyonu kontrol edin ve videoyu oluşturun.',
   m3: 'Uygulama şimdilik İngilizcedir; düğme adlarının Türkçesi parantez içindedir. Bu sayfadaki uygulama resimleri, örnek verilerle hazırlanmış sade çizimlerdir. Telefonunuzda daha fazla seçenek görebilirsiniz.',
   f1: 'Reelmetry ne yapıyor', f2: 'Gizlilik (İngilizce)'
 };

@@ -411,6 +411,7 @@
         <p><b>Your videos and activity files never leave your device.</b> Everything is processed in this browser; nothing is uploaded. Your settings are saved only in this browser.</p>
         <p><b>Visitor statistics.</b> This site uses Google Analytics to count visits, countries and devices, and how many videos are made (only the format and length) and which share buttons are pressed. It uses cookies. It never sees your videos, your activity data or your name.</p>
         <p><b>Sign-up (optional).</b> If you fill in “Tell us about you”, Reelmetry keeps your name, email, Strava or Instagram handle and your choice about updates. They are used only to know who uses Reelmetry and, if you ticked the box, to email you about new features. They are stored by the form service Formspree (USA), are never sold or shared, and are kept until you ask for them to be deleted.</p>
+        <p><b>Pro launch email (optional).</b> If you leave your email in the Reelmetry Pro window, it is stored by Formspree in the same way, used only to tell you once that Pro is out, and deleted after that message.</p>
         <p><b>Your rights.</b> You can ask to see, correct or delete your details at any time: send the form above with “Delete my details” ticked and the same email, or write to the address below. Requests are handled within 30 days. This follows the Saudi Personal Data Protection Law (PDPL) and the EU GDPR.</p>
         <p><b>Contact.</b> Questions or requests about your data: <a href="mailto:bariscelik.apps@gmail.com">bariscelik.apps@gmail.com</a>.</p>
         <p><b>Phone apps.</b> The Android and iPhone apps have their own policy: <a href="https://reelmetry.pages.dev/app-privacy" target="_blank" rel="noopener">full Reelmetry privacy policy</a>.</p>
@@ -420,6 +421,7 @@
         <p><b>Videolarınız ve etkinlik dosyalarınız cihazınızdan asla çıkmaz.</b> Her şey bu tarayıcıda işlenir; hiçbir şey yüklenmez. Ayarlarınız yalnızca bu tarayıcıda saklanır.</p>
         <p><b>Ziyaretçi istatistikleri.</b> Bu site ziyaretleri, ülkeleri ve cihazları, ayrıca kaç video yapıldığını (yalnızca biçim ve süre) ve hangi paylaşım düğmelerine basıldığını saymak için Google Analytics kullanır. Çerez kullanır. Videolarınızı, etkinlik verilerinizi veya adınızı asla görmez.</p>
         <p><b>Kayıt (isteğe bağlı).</b> “Bize kendinizden bahsedin” formunu doldurursanız Reelmetry adınızı, e-postanızı, Strava veya Instagram kullanıcı adınızı ve güncelleme tercihinizi saklar. Bunlar yalnızca Reelmetry’yi kimlerin kullandığını öğrenmek ve kutuyu işaretlediyseniz yeni özellikler hakkında e-posta göndermek için kullanılır. Form hizmeti Formspree (ABD) tarafından saklanır, asla satılmaz veya paylaşılmaz ve silinmesini isteyene kadar tutulur.</p>
+        <p><b>Pro çıkış e-postası (isteğe bağlı).</b> E-postanızı Reelmetry Pro penceresine yazarsanız aynı şekilde Formspree’de saklanır, yalnızca Pro’nun çıktığını bir kez bildirmek için kullanılır ve bu mesajdan sonra silinir.</p>
         <p><b>Haklarınız.</b> Bilgilerinizi istediğiniz zaman görmeyi, düzeltmeyi veya silmeyi isteyebilirsiniz: yukarıdaki formu “Bilgilerimi sil” işaretli ve aynı e-postayla gönderin ya da aşağıdaki adrese yazın. Talepler 30 gün içinde yerine getirilir. Bu, Suudi Arabistan Kişisel Verilerin Korunması Kanunu (PDPL) ve AB GDPR’a uygundur.</p>
         <p><b>İletişim.</b> Verilerinizle ilgili sorular ve talepler: <a href="mailto:bariscelik.apps@gmail.com">bariscelik.apps@gmail.com</a>.</p>
         <p><b>Telefon uygulamaları.</b> Android ve iPhone uygulamalarının kendi politikası vardır: <a href="https://reelmetry.pages.dev/app-privacy" target="_blank" rel="noopener">Reelmetry gizlilik politikasının tamamı (İngilizce)</a>.</p>
@@ -441,6 +443,17 @@
     <div class="stores">
       <a class="btn btn-ride" data-store="play" aria-disabled="true">Google Play: coming soon</a>
       <a class="btn btn-ride" data-store="apple" aria-disabled="true">App Store: coming soon</a>
+    </div>
+    <!-- Goes away by itself when the Google Play switch in js/stores.js is on. Sent to the same form service as "Tell us about you". -->
+    <div data-until="play">
+      <form id="proForm" novalidate>
+        <label class="full"><span data-i18n="pfMail">Email me when Pro launches</span> <input type="email" name="email" maxlength="120" autocomplete="email" placeholder="name@example.com" data-i18n-attr="placeholder:pfPh" required></label>
+        <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" hidden>
+        <label class="chk"><input type="checkbox" name="consent" value="yes"> <span data-i18n="pfOk">Keep my email for this one message, as the <a href="#privacy">privacy note</a> says.</span></label>
+        <button class="btn btn-ride" type="submit" data-i18n="pfGo">Tell me at launch</button>
+      </form>
+      <p class="fine" id="proFormMsg" role="status"></p>
+      <p class="fine"><span data-i18n="pfTest">Android phone?</span> <a href="home.html#app" target="_blank" rel="noopener" data-i18n="pfTestL">Join the free app test</a></p>
     </div>
   </div>
 </div>
@@ -479,6 +492,8 @@ window.I18N_TR = {
   pGauge: 'Gösterge stilleri ve düzenleri',
   hlHow: 'Anlar nasıl seçilir: her video reelden adil bir pay alır. Hız, nabız ve tırmanışla birlikte görüntüdeki hareket, kamera dönüşleri ve zoom sayılır; karanlık kısımlar çıkarılır',
   cardNote: 'Reel, Etkinlik hikâyenizle 4 saniyede biter: rota kendini çizer ve rakamlar sayarak artar.', proMsg: 'Bu bir Reelmetry Pro özelliğidir.',
+  pfMail: 'Pro çıktığında bana e-posta gönderin', pfPh: 'ad@ornek.com', pfOk: 'E-postam, <a href="#privacy">gizlilik notunda</a> yazdığı gibi yalnızca bu mesaj için saklansın.', pfGo: 'Çıkınca haber ver',
+  pfTest: 'Android telefonunuz mu var?', pfTestL: 'Ücretsiz uygulama testine katılın',
   proGet: 'Pro, Android ve iPhone telefon uygulamasında', goReel: 'Video reel', goStory: 'Etkinlik hikâyesi', reset: 'Başka dosyalarla yeniden başla', artA: 'SÜRÜŞÜNÜZ', artB: '1 sa 53 dk',
   kinds: 'Etkinlik dosyaları: GPX, FIT veya TCX. Videolarınızla birlikte seçebilirsiniz.', full: 'Tam ekran', frT: 'Dikey çerçeve', frFit: 'Sığdır', frFill: 'Doldur',
   frDrag: 'Taşımak için görüntüyü sürükleyin', stripL: 'Reeldeki yer', srcT: 'Orijinal klip:', srcBack: 'Reel’e dön', tMoments: 'Anlar', tOver: 'Veri katmanı', tAudio: 'Ses', addV: '+ Video ekle',
