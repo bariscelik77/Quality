@@ -73,31 +73,41 @@ export function parseGPX(text) {
 /** a position on earth; 0,0 is what some devices write while they have no GPS */
 const okPos = r => Math.abs(r.lat) <= 90 && Math.abs(r.lon) <= 180 && !(r.lat === 0 && r.lon === 0);
 
-/** the points whose times go up. Normally only repeated times fall out; when the clock jumped and came back,
- *  the longest run of rising times stays, so that one wrong time cannot spoil all the points after it */
+const STRAY = 0.05; // wrong times may cost at most this part of the points; more, and the numbers would be wrong without a word
+
+/** the points in order of time. Normally only repeated times fall out */
 function risingTimes(rows) {
   const up = rows.filter((r, i, a) => i === 0 || r.t > a[i - 1].t);
   if (up.every((r, i) => i === 0 || r.t > up[i - 1].t)) return up;
-  const ends = [], before = new Int32Array(rows.length); // ends[k] = last point of the best run of k + 1 points
+  // parts saved in the wrong order: put them in order
+  const runs = [];
+  up.forEach((r, i) => { if (i && r.t > up[i - 1].t) runs[runs.length - 1].push(r); else runs.push([r]); });
+  runs.sort((a, b) => a[0].t - b[0].t);
+  if (runs.every((r, i) => i === 0 || r[0].t > runs[i - 1][runs[i - 1].length - 1].t)) return runs.flat();
+  // the clock jumped and came back: the longest row of rising times stays, so one wrong time cannot spoil the points after it
+  const ends = [], before = new Int32Array(rows.length); // ends[k] = last point of the best row of k + 1 points
   rows.forEach((r, i) => {
     let a = 0, b = ends.length;
     while (a < b) { const m = (a + b) >> 1; if (rows[ends[m]].t < r.t) a = m + 1; else b = m; }
     before[i] = a ? ends[a - 1] : -1; ends[a] = i;
   });
+  if (ends.length < rows.length * (1 - STRAY)) throw new Error('The times in this activity file are mixed up.');
   const out = [];
   for (let i = ends[ends.length - 1]; i >= 0; i = before[i]) out.push(rows[i]);
   return out.reverse();
 }
 
-/** points more than a week apart are not one activity (e.g. a first point in 1989, before the clock was set): the largest group stays */
+/** leaves out a few points more than a month from all the others (e.g. a first point in 1989, before the clock was set) */
 function oneActivity(rows) {
   let best = [0, 0], from = 0;
   for (let i = 1; i <= rows.length; i++) {
-    if (i < rows.length && rows[i].t - rows[i - 1].t <= 7 * 86400) continue;
+    if (i < rows.length && rows[i].t - rows[i - 1].t <= 30 * 86400) continue;
     if (i - from > best[1] - best[0]) best = [from, i];
     from = i;
   }
-  return rows.slice(...best);
+  const out = best[1] - best[0] >= rows.length * (1 - STRAY) ? rows.slice(...best) : rows;
+  if (out.length && out[out.length - 1].t - out[0].t > 90 * 86400) throw new Error('The times in this activity file are mixed up.'); // one sample per second would not fit in memory
+  return out;
 }
 
 export function buildRide({ name, type = '', rows }) {

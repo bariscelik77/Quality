@@ -7,7 +7,7 @@ const GAP = 300;     // seconds without a point before a far jump counts as "not
 const FAR = 100;     // metres; closer than this the line just goes on
 const VISIBLE = 0.02; // and the jump must show: 2% of the drawn route
 const DETAIL = 0.001; // how far the drawn line may be from the real one (about 1 pixel in a 1080 video)
-const MOST = 600;    // points to draw at most
+const MOST = 600;    // points to draw, about
 
 /** distance from p to the line piece a-b */
 function off(p, a, b) {
@@ -46,11 +46,17 @@ export function routeShape(track) {
   if (track.length < 2) return [];
   const gaps = track.slice(1).map((p, i) => Math.abs(p.t - track[i].t)).sort((a, b) => a - b);
   const long = Math.max(GAP, 3 * gaps[gaps.length >> 1]);
+  // a new segment alone is no interruption: many devices start one at every lap. It is one when the jump took clearly
+  // longer than usual, or was faster than anyone rides (30 m/s, as in telemetry.js). One-point segments say nothing.
+  const usual = 3 * gaps[gaps.length >> 1], size = new Map();
+  for (const p of track) size.set(p.seg, (size.get(p.seg) || 0) + 1);
+  const cut = (a, b) => {
+    const dt = Math.abs(b.t - a.t), far = hav(a.lat, a.lon, b.lat, b.lon);
+    return far > FAR && (dt > long || (a.seg !== b.seg && (far > 30 * dt || (dt > usual && size.get(a.seg) > 1 && size.get(b.seg) > 1))));
+  };
   let parts = [[track[0]]];
   for (let i = 1; i < track.length; i++) {
-    const a = track[i - 1], b = track[i];
-    const cut = (a.seg !== b.seg || Math.abs(b.t - a.t) > long) && hav(a.lat, a.lon, b.lat, b.lon) > FAR;
-    if (cut) parts.push([b]); else parts[parts.length - 1].push(b);
+    if (cut(track[i - 1], track[i])) parts.push([track[i]]); else parts[parts.length - 1].push(track[i]);
   }
   // a single point far from everything else is no route, and would only make the real one smaller
   if (parts.some(p => p.length > 1)) parts = parts.filter(p => p.length > 1); else parts = [track];

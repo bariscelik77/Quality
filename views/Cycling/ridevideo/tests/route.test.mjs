@@ -93,6 +93,27 @@ test('wrong times: clock jumps ahead, falls back, or starts in 1989', () => {
   check(base.map((p, i) => (i === 999 ? { ...p, t: p.t + 9e8 } : p)));
 });
 
+test('a real gap of ten days keeps both halves', () => {
+  const xy = winding(3600), r = ride(xy.map(([x, y], i) => at(x, y, i < 1700 ? i : i + 240 * 3600))), c = ride(xy.map(([x, y], i) => at(x, y, i)));
+  assert.ok(Math.abs(r.summary().km - c.summary().km) < 0.02);
+  assert.equal(summaryData(r, L).date, 'SUN 27 DEC 2026');
+});
+
+test('segments saved in the wrong order count fully; a clock set back in the middle is refused, not halved', () => {
+  const xy = winding(2000), base = xy.map(([x, y], i) => at(x, y, i)), c = ride(base);
+  const swapped = ride([...base.slice(1000), ...base.slice(0, 1000)]);
+  assert.ok(Math.abs(swapped.summary().km - c.summary().km) < 0.02);
+  assert.throws(() => ride(base.map((p, i) => (i < 1000 ? p : { ...p, t: p.t - 900 }))), /mixed up/);
+});
+
+test('laps and one-point segments do not leave holes', () => {
+  const loop = Array.from({ length: 360 }, (_, i) => at(2000 * Math.cos(i / 57.3), 2000 * Math.sin(i / 57.3), i * 20, { seg: Math.floor(i / 60) }));
+  assert.equal(routeShape(loop).length, 1);
+  const tail = [...Array.from({ length: 300 }, (_, i) => at(i * 8, 0, i, { seg: 0 })), ...Array.from({ length: 10 }, (_, i) => at(2400, i * 200, 330 + i * 30, { seg: i + 1 }))];
+  assert.equal(routeShape(tail).length, 1);
+  assert.ok(worst(tail, routeShape(tail)) < 0.002);
+});
+
 test('indoor rides have no route, also when the device writes 0,0', () => {
   for (const pos of [{}, { lat: 0, lon: 0 }]) {
     const r = ride(Array.from({ length: 100 }, (_, i) => ({ t: START + i, hr: 120, ...pos })));

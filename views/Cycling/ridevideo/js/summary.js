@@ -69,7 +69,7 @@ export function summaryData(ride, L, tz = 0, { full = false, items = {}, title =
   const date = `${days[t.getUTCDay()]} ${t.getUTCDate()} ${months[t.getUTCMonth()]} ${t.getUTCFullYear()}`;
 
   // route as pieces of 0..1 points (north up, true shape), from the saved GPS points
-  const d = ride.d, n = ride.n, route = on('route') ? routeShape(ride.track) : [];
+  const d = ride.d, n = ride.n, route = on('route') ? (ride.shape ??= routeShape(ride.track)) : []; // worked out once per ride
   // climb profile as 0..1 heights over distance, 120 steps (Pro)
   const profile = [];
   if (full && on('profile') && ride.has.ele && d.dist[n - 1] > 0) {
