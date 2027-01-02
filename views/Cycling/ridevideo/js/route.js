@@ -1,0 +1,97 @@
+// The drawn route of the Activity story, from the GPS points the device really saved. Never from the one-per-second
+// samples: after a long or wrong time gap those are mostly made-up positions, and picking every n-th of them turned
+// the route into a few straight lines (REL-012).
+import { hav } from './telemetry.js';
+
+const GAP = 300;     // seconds without a point before a far jump counts as "not recorded" (shorter: a tunnel, smart recording)
+const FAR = 100;     // metres; closer than this the line just goes on
+const VISIBLE = 0.02; // and the jump must show: 2% of the drawn route
+const DETAIL = 0.001; // how far the drawn line may be from the real one (about 1 pixel in a 1080 video)
+const MOST = 600;    // points to draw at most
+
+/** distance from p to the line piece a-b */
+function off(p, a, b) {
+  const dx = b[0] - a[0], dy = b[1] - a[1], l = dx * dx + dy * dy;
+  const f = l ? Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / l)) : 0;
+  return Math.hypot(p[0] - a[0] - f * dx, p[1] - a[1] - f * dy);
+}
+
+/** fewer points, same shape (Douglas-Peucker): keeps both ends and every turn bigger than tol */
+function simplify(pts, tol) {
+  const keep = new Uint8Array(pts.length), todo = [[0, pts.length - 1]];
+  keep[0] = keep[pts.length - 1] = 1;
+  while (todo.length) {
+    const [a, b] = todo.pop();
+    let far = tol, at = -1;
+    for (let i = a + 1; i < b; i++) { const d = off(pts[i], pts[a], pts[b]); if (d > far) { far = d; at = i; } }
+    if (at > 0) { keep[at] = 1; todo.push([a, at], [at, b]); }
+  }
+  return pts.filter((_, i) => keep[i]);
+}
+
+/** leaves out points that hardly moved (standing still), so a long recording stays quick to simplify */
+function thin(pts, tol) {
+  const out = [pts[0]];
+  for (let i = 1; i < pts.length - 1; i++) { const q = out[out.length - 1]; if (Math.hypot(pts[i][0] - q[0], pts[i][1] - q[1]) > tol) out.push(pts[i]); }
+  if (pts.length > 1) out.push(pts[pts.length - 1]);
+  return out;
+}
+
+/**
+ * track = the saved points [{ t, lat, lon, seg }] in file order → the route as pieces of 0..1 points
+ * (north up, true shape, centred). Normally one piece. A new piece starts where the recording was really
+ * interrupted: no line is drawn over ground that was not recorded.
+ */
+export function routeShape(track) {
+  if (track.length < 2) return [];
+  const gaps = track.slice(1).map((p, i) => Math.abs(p.t - track[i].t)).sort((a, b) => a - b);
+  const long = Math.max(GAP, 3 * gaps[gaps.length >> 1]);
+  let parts = [[track[0]]];
+  for (let i = 1; i < track.length; i++) {
+    const a = track[i - 1], b = track[i];
+    const cut = (a.seg !== b.seg || Math.abs(b.t - a.t) > long) && hav(a.lat, a.lon, b.lat, b.lon) > FAR;
+    if (cut) parts.push([b]); else parts[parts.length - 1].push(b);
+  }
+  // a single point far from everything else is no route, and would only make the real one smaller
+  if (parts.some(p => p.length > 1)) parts = parts.filter(p => p.length > 1); else parts = [track];
+
+  let la0 = Infinity, la1 = -Infinity, lo0 = Infinity, lo1 = -Infinity;
+  for (const p of parts) for (const { lat, lon } of p) { la0 = Math.min(la0, lat); la1 = Math.max(la1, lat); lo0 = Math.min(lo0, lon); lo1 = Math.max(lo1, lon); }
+  const k = Math.cos(((la0 + la1) / 2) * Math.PI / 180);
+  const sx = (lo1 - lo0) * k, sy = la1 - la0, sc = 1 / Math.max(sx, sy, 1e-9);
+  const ox = (1 - sx * sc) / 2, oy = (1 - sy * sc) / 2;
+
+  const out = [];
+  for (const p of parts) {
+    const xy = p.map(q => [ox + (q.lon - lo0) * k * sc, oy + (la1 - q.lat) * sc]), prev = out[out.length - 1], end = prev?.[prev.length - 1];
+    if (end && Math.hypot(xy[0][0] - end[0], xy[0][1] - end[1]) <= VISIBLE) prev.push(...xy); else out.push(xy);
+  }
+  for (let tol = DETAIL; ; tol *= 1.5) {
+    const slim = out.map(p => simplify(thin(p, tol / 2), tol));
+    if (tol > 0.02 || slim.reduce((n, p) => n + p.length, 0) <= MOST) return slim;
+  }
+}
+
+/** the first part of the route, f = 0..1 of its drawn length → { pieces, tip } */
+export function routeUpTo(pieces, f) {
+  const len = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]);
+  let left = 0;
+  for (const p of pieces) for (let i = 1; i < p.length; i++) left += len(p[i - 1], p[i]);
+  left *= f;
+  const done = [];
+  let tip = pieces[0][0];
+  for (const p of pieces) {
+    const cur = [tip = p[0]];
+    done.push(cur);
+    for (let i = 1; i < p.length; i++) {
+      const l = len(p[i - 1], p[i]);
+      if (f < 1 && l >= left) {
+        const q = l ? left / l : 0;
+        cur.push(tip = [p[i - 1][0] + (p[i][0] - p[i - 1][0]) * q, p[i - 1][1] + (p[i][1] - p[i - 1][1]) * q]);
+        return { pieces: done, tip };
+      }
+      left -= l; cur.push(tip = p[i]);
+    }
+  }
+  return { pieces: done, tip };
+}

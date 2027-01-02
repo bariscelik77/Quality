@@ -4,7 +4,7 @@
 
 const R = 6371000;
 const rad = d => (d * Math.PI) / 180;
-function hav(la1, lo1, la2, lo2) {
+export function hav(la1, lo1, la2, lo2) {
   const p1 = rad(la1), p2 = rad(la2), dp = p2 - p1, dl = rad(lo2 - lo1);
   const a = Math.sin(dp / 2) ** 2 + Math.cos(p1) * Math.cos(p2) * Math.sin(dl / 2) ** 2;
   return 2 * R * Math.asin(Math.sqrt(a));
@@ -51,11 +51,13 @@ export function parseGPX(text) {
   const name = (trk && byTag(trk, 'name')?.textContent.trim()) || 'Activity';
   const type = (trk && byTag(trk, 'type')?.textContent.trim()) || '';
   const rows = [];
+  let seg = 0, parent = null; // seg = which <trkseg> the point is in
   for (const p of doc.getElementsByTagName('*')) {
     if (p.localName !== 'trkpt') continue;
+    if (p.parentNode !== parent) { parent = p.parentNode; seg++; }
     const tEl = byTag(p, 'time');
     if (!tEl) continue;
-    const r = { t: Date.parse(tEl.textContent.trim()) / 1000, lat: +p.getAttribute('lat'), lon: +p.getAttribute('lon') };
+    const r = { t: Date.parse(tEl.textContent.trim()) / 1000, lat: +p.getAttribute('lat'), lon: +p.getAttribute('lon'), seg };
     const ele = byTag(p, 'ele'); if (ele) r.ele = +ele.textContent;
     for (const e of p.getElementsByTagName('*')) {
       const v = parseFloat(e.textContent); if (!Number.isFinite(v)) continue;
@@ -68,10 +70,41 @@ export function parseGPX(text) {
   return { name, type, rows };
 }
 
+/** a position on earth; 0,0 is what some devices write while they have no GPS */
+const okPos = r => Math.abs(r.lat) <= 90 && Math.abs(r.lon) <= 180 && !(r.lat === 0 && r.lon === 0);
+
+/** the points whose times go up. Normally only repeated times fall out; when the clock jumped and came back,
+ *  the longest run of rising times stays, so that one wrong time cannot spoil all the points after it */
+function risingTimes(rows) {
+  const up = rows.filter((r, i, a) => i === 0 || r.t > a[i - 1].t);
+  if (up.every((r, i) => i === 0 || r.t > up[i - 1].t)) return up;
+  const ends = [], before = new Int32Array(rows.length); // ends[k] = last point of the best run of k + 1 points
+  rows.forEach((r, i) => {
+    let a = 0, b = ends.length;
+    while (a < b) { const m = (a + b) >> 1; if (rows[ends[m]].t < r.t) a = m + 1; else b = m; }
+    before[i] = a ? ends[a - 1] : -1; ends[a] = i;
+  });
+  const out = [];
+  for (let i = ends[ends.length - 1]; i >= 0; i = before[i]) out.push(rows[i]);
+  return out.reverse();
+}
+
+/** points more than a week apart are not one activity (e.g. a first point in 1989, before the clock was set): the largest group stays */
+function oneActivity(rows) {
+  let best = [0, 0], from = 0;
+  for (let i = 1; i <= rows.length; i++) {
+    if (i < rows.length && rows[i].t - rows[i - 1].t <= 7 * 86400) continue;
+    if (i - from > best[1] - best[0]) best = [from, i];
+    from = i;
+  }
+  return rows.slice(...best);
+}
+
 export function buildRide({ name, type = '', rows }) {
-  const hasPos = rows.some(r => Number.isFinite(r.lat) && Number.isFinite(r.lon)); // no: an indoor ride
-  if (hasPos) rows = rows.filter(r => Number.isFinite(r.lat) && Number.isFinite(r.lon));
-  rows = rows.filter((r, i, a) => i === 0 || r.t > a[i - 1].t);
+  const hasPos = rows.some(okPos); // no: an indoor ride
+  if (hasPos) rows = rows.filter(okPos);
+  const track = hasPos ? rows : []; // the saved points as they are, for drawing the route (route.js)
+  rows = oneActivity(risingTimes(rows));
   if (rows.length < 10) throw new Error('The ride file has too few timed points.');
   const has = {};
   for (const k of ['hr', 'cad', 'power', 'ele', 'temp']) has[k] = rows.some(r => Number.isFinite(r[k]));
@@ -113,11 +146,11 @@ export function buildRide({ name, type = '', rows }) {
   d.grade = rolling(g, 5).map(v => Math.max(-30, Math.min(30, v)));
   d.moving = Uint8Array.from(d.speed, s => (s > 3 ? 1 : 0));
   has.pos = hasPos;
-  return new Ride(name, d, has, n, type);
+  return new Ride(name, d, has, n, type, track);
 }
 
 export class Ride {
-  constructor(name, d, has, n, type = '') { Object.assign(this, { name, d, has, n, type }); this.t0 = d.t[0]; this.t1 = d.t[n - 1]; }
+  constructor(name, d, has, n, type = '', track = []) { Object.assign(this, { name, d, has, n, type, track }); this.t0 = d.t[0]; this.t1 = d.t[n - 1]; }
 
   /**
    * Power for a bike ride recorded without a power meter, from speed, slope and rider + bike weight
@@ -176,9 +209,11 @@ export function parseTCX(text) {
   const all = [...doc.getElementsByTagName('*')];
   const act = all.find(e => e.localName === 'Activity');
   const rows = [];
+  let seg = 0, parent = null; // seg = which <Track> the point is in
   for (const tp of all) {
     if (tp.localName !== 'Trackpoint') continue;
-    const r = {};
+    if (tp.parentNode !== parent) { parent = tp.parentNode; seg++; }
+    const r = { seg };
     for (const e of tp.getElementsByTagName('*')) {
       const k = e.localName, txt = e.textContent.trim();
       if (k === 'Time') r.t = Date.parse(txt) / 1000;
