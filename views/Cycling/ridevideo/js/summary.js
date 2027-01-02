@@ -7,7 +7,7 @@ import { FONT } from './overlay.js';
 import { drawMark } from './brand.js';
 import { titleOf } from './fields.js';
 import { units } from './units.js';
-import { routeShape, routeUpTo } from './route.js';
+import { shapeOf, routeUpTo, tracePath } from './route.js';
 
 export const CARD_LEN = 4; // seconds on screen at the end of a reel
 export const CARD_VIDEO_LEN = 6; // a video of just the card: the animation, then the finished card held (0.9.21)
@@ -56,7 +56,7 @@ export function summaryData(ride, L, tz = 0, { full = false, items = {}, title =
     if (s.maxHr > 0) stats.push({ key: 'maxHr', label: L('MAX HEART RATE', 'MAKS. NABIZ'), value: s.maxHr, unit: 'bpm', fmt: int });
     // left to itself, power only joins when it makes the number of values even (tidy columns)
     if ((items.power ?? stats.length % 2) && ride.has.power && !ride.powerEstimated) {
-      const p = [...ride.d.power].filter(Number.isFinite);
+      const p = [...ride.d.power].filter((x, i) => Number.isFinite(x) && !ride.d.paused[i]);
       if (p.length) stats.push({ key: 'power', label: L('AVG POWER', 'ORT. GÜÇ'), value: p.reduce((a, b) => a + b, 0) / p.length, unit: 'W', fmt: int });
     }
   }
@@ -69,7 +69,7 @@ export function summaryData(ride, L, tz = 0, { full = false, items = {}, title =
   const date = `${days[t.getUTCDay()]} ${t.getUTCDate()} ${months[t.getUTCMonth()]} ${t.getUTCFullYear()}`;
 
   // route as pieces of 0..1 points (north up, true shape), from the saved GPS points
-  const d = ride.d, n = ride.n, route = on('route') ? (ride.shape ??= routeShape(ride.track)) : []; // worked out once per ride
+  const d = ride.d, n = ride.n, route = on('route') ? shapeOf(ride).pieces : [];
   // climb profile as 0..1 heights over distance, 120 steps (Pro)
   const profile = [];
   if (full && on('profile') && ride.has.ele && d.dist[n - 1] > 0) {
@@ -166,7 +166,7 @@ export function drawSummary(g, data, t, W, H) {
   const pts = data.route.map(piece => piece.map(([x, y]) => [o[0] + x * s, o[1] + y * s]));
   if (hasRoute) {
     g.lineCap = g.lineJoin = 'round';
-    const path = pieces => { g.beginPath(); for (const p of pieces) p.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); };
+    const path = pieces => { g.beginPath(); tracePath(g, pieces); };
     path(pts); g.strokeStyle = white(0.14 * clamp01(t / 0.4)); g.lineWidth = 0.9 * u; g.stroke();
     if (rp > 0) {
       const { pieces: done, tip } = routeUpTo(pts, rp);

@@ -3,6 +3,7 @@
 import { beginStats, endStats, glare, halo } from './contrast.js';
 import { FIELDS, detectSport, presetStyle, fieldValue, cadenceMultiplier, fmtPace, titleOf } from './fields.js';
 import { units } from './units.js';
+import { shapeOf, fitRoute, routeAt, tracePath } from './route.js';
 
 export const FONT = 'Barlow';
 const WHITE = '#fff', SOFT = 'rgba(255,255,255,.67)', ACCENT = '#ff7a3d';
@@ -172,28 +173,17 @@ export class Overlay {
     // map panel + route
     const [mx, my, ms] = this.map, d = ride.d;
     if (this.showMap) { g.fillStyle = 'rgba(10,12,16,.43)'; rrect(g, mx, my, ms, ms, k === 'landscape' ? 18 * u : 24); g.fill(); }
-    let lat = 0; for (let i = 0; i < ride.n; i++) lat += d.lat[i]; lat /= ride.n;
-    const cosl = Math.cos((lat * Math.PI) / 180);
-    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
-    const xs = new Float64Array(ride.n), ys = new Float64Array(ride.n);
-    for (let i = 0; i < ride.n; i++) {
-      xs[i] = d.lon[i] * cosl; ys[i] = -d.lat[i];
-      x0 = Math.min(x0, xs[i]); x1 = Math.max(x1, xs[i]); y0 = Math.min(y0, ys[i]); y1 = Math.max(y1, ys[i]);
-    }
-    const span = Math.max(x1 - x0, y1 - y0, 1e-9), inner = ms * 0.82;
-    const ox = mx + (ms - (inner * (x1 - x0)) / span) / 2, oy = my + (ms - (inner * (y1 - y0)) / span) / 2;
-    this.rx = xs.map(x => ox + ((x - x0) / span) * inner);
-    this.ry = ys.map(y => oy + ((y - y0) / span) * inner);
-    this.step = Math.max(1, Math.floor(ride.n / 800));
+    const shape = shapeOf(ride), inner = ms * 0.82, pad = (ms - inner) / 2;
+    this.place01 = fitRoute(shape, mx + pad, my + pad, inner, inner);
     this.lw = Math.max(2, 4 * u);
-    const route = (to, color, w) => {
+    const route = (color, w) => {
       g.strokeStyle = color; g.lineWidth = w; g.lineJoin = g.lineCap = 'round'; g.beginPath();
-      for (let i = 0; i <= to; i += this.step) i ? g.lineTo(this.rx[i], this.ry[i]) : g.moveTo(this.rx[i], this.ry[i]);
+      tracePath(g, shape.pieces.map(p => p.map(this.place01)));
       g.stroke();
     };
     if (this.showMap) {
-      route(ride.n - 1, 'rgba(0,0,0,.47)', this.lw + Math.max(2, 3 * u));
-      route(ride.n - 1, 'rgba(255,255,255,.6)', this.lw);
+      route('rgba(0,0,0,.47)', this.lw + Math.max(2, 3 * u));
+      route('rgba(255,255,255,.6)', this.lw);
     }
 
     // elevation profile: dim on the base, bright copy revealed per frame
@@ -253,14 +243,12 @@ export class Overlay {
   }
 
   drawMap(g, v) {
-    const { u } = this, i = Math.round(v.idx);
+    const { u } = this, now = routeAt(shapeOf(this.ride), v.t, v.lat, v.lon), [x, y] = this.place01(now.tip);
     g.strokeStyle = ACCENT; g.lineWidth = this.lw; g.lineJoin = g.lineCap = 'round'; g.beginPath();
-    g.moveTo(this.rx[0], this.ry[0]);
-    for (let k = this.step; k <= i; k += this.step) g.lineTo(this.rx[k], this.ry[k]);
-    g.lineTo(this.rx[i], this.ry[i]); g.stroke();
+    tracePath(g, now.pieces.map(p => p.map(this.place01))); g.stroke();
     const dr = Math.max(5, 9 * u);
-    g.beginPath(); g.arc(this.rx[i], this.ry[i], dr + 3, 0, Math.PI * 2); g.fillStyle = 'rgba(0,0,0,.47)'; g.fill();
-    g.beginPath(); g.arc(this.rx[i], this.ry[i], dr, 0, Math.PI * 2); g.fillStyle = WHITE; g.fill(); g.strokeStyle = ACCENT; g.lineWidth = Math.max(2, 4 * u); g.stroke();
+    g.beginPath(); g.arc(x, y, dr + 3, 0, Math.PI * 2); g.fillStyle = 'rgba(0,0,0,.47)'; g.fill();
+    g.beginPath(); g.arc(x, y, dr, 0, Math.PI * 2); g.fillStyle = WHITE; g.fill(); g.strokeStyle = ACCENT; g.lineWidth = Math.max(2, 4 * u); g.stroke();
   }
 
   smallStats(v) {

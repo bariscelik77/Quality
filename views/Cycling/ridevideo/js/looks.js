@@ -4,6 +4,7 @@
 // "Classic" at the bottom keeps the web app's own overlay (with move and resize); every other look is drawn here.
 import { Overlay } from './overlay.js';
 import { units } from './units.js';
+import { shapeOf, fitRoute, routeAt, tracePath } from './route.js';
 import { beginStats, endStats, glare, halo } from './contrast.js';
 import { fmtPace, cadenceMultiplier, detectSport } from './fields.js';
 
@@ -230,7 +231,7 @@ export class ProOverlay {
 
   get ftp() {
     if (this._ftp != null) return this._ftp;
-    const p = this.d.power, n = p.length, win = Math.min(1200, n);
+    const p = this.d.power.map((x, i) => (this.d.paused[i] ? 0 : x)), n = p.length, win = Math.min(1200, n);
     if (!win) return (this._ftp = 200);
     let sum = 0, best = 0;
     for (let i = 0; i < n; i++) {
@@ -251,7 +252,7 @@ export class ProOverlay {
     const end = Math.min(a.length - 1, Math.max(0, Math.round(v.index)));
     let total = 0;
     for (let i = 0; i <= end; i++) {
-      if (!fin(a[i]) || (f === 'power' && a[i] <= 0)) continue;
+      if (!fin(a[i]) || this.d.paused[i] || (f === 'power' && a[i] <= 0)) continue;
       counts[this.zoneIndex(f, a[i])]++; total++;
     }
     return counts.map(c => (total ? c / total : 0));
@@ -306,19 +307,11 @@ export class ProOverlay {
   }
   routePoints(bx, by, bw, bh) {
     const key = `${bx},${by},${bw},${bh}`;
-    if (this._rk === key) return this._rp;
-    const { lat, lon } = this.d, n = lat.length;
-    let la0 = Infinity, la1 = -Infinity, lo0 = Infinity, lo1 = -Infinity;
-    for (let i = 0; i < n; i++) { if (!fin(lat[i])) continue; la0 = Math.min(la0, lat[i]); la1 = Math.max(la1, lat[i]); lo0 = Math.min(lo0, lon[i]); lo1 = Math.max(lo1, lon[i]); }
-    let out = [];
-    if (la0 !== Infinity) {
-      const k = Math.cos(((la0 + la1) / 2) * Math.PI / 180), sx = (lo1 - lo0) * k, sy = la1 - la0;
-      const sc = Math.min(bw / Math.max(sx, 1e-9), bh / Math.max(sy, 1e-9));
-      const ox = bx + (bw - sx * sc) / 2, oy = by + (bh - sy * sc) / 2, step = Math.max(1, Math.floor(n / 400));
-      for (let i = 0; i < n; i += step) if (fin(lat[i])) out.push([ox + (lon[i] - lo0) * k * sc, oy + (la1 - lat[i]) * sc]);
+    if (this._rk !== key) {
+      const shape = shapeOf(this.ride), place = fitRoute(shape, bx, by, bw, bh);
+      this._rk = key; this._rp = { all: shape.pieces.map(p => p.map(place)), place };
     }
-    this._rk = key; this._rp = out;
-    return out;
+    return this._rp;
   }
   map(x, y, w, hh, idx, u) {
     const look = this.mapLook, g = this.g;
@@ -337,20 +330,20 @@ export class ProOverlay {
       this.rrect(x, y, w, hh, 1.5 * u, 'rgba(0,0,0,.4)');
       box = [x + 1.5 * u, y + 1.5 * u, w - 3 * u, hh - 3 * u];
     }
-    const pts = this.routePoints(...box);
-    if (!pts.length) return;
-    const k = Math.min(pts.length - 1, Math.max(0, Math.round((idx / Math.max(this.n - 1, 1)) * (pts.length - 1))));
-    const path = (from, to, col, width) => {
-      g.beginPath(); g.moveTo(...pts[from]); for (let i = from + 1; i <= to; i++) g.lineTo(...pts[i]);
+    const { all, place } = this.routePoints(...box);
+    if (!all.length) return;
+    const v = this.ride.at(this.ride.t0 + idx), now = routeAt(shapeOf(this.ride), v.t, v.lat, v.lon), dot = place(now.tip);
+    const path = (pieces, col, width) => {
+      g.beginPath(); tracePath(g, pieces);
       g.strokeStyle = col; g.lineWidth = width * u; g.lineCap = g.lineJoin = 'round'; g.stroke();
     };
     const open = look === 'noBox' || look === 'whiteLine' || look === 'trail';
-    if (open) path(0, pts.length - 1, 'rgba(0,0,0,.47)', 0.9);
-    if (look === 'whiteLine') path(0, pts.length - 1, WHITE, 0.45);
-    else if (look === 'trail') { path(0, pts.length - 1, 'rgba(255,255,255,.53)', 0.4); if (k > 0) path(0, k, ORANGE, 0.55); }
-    else path(0, pts.length - 1, ORANGE, open ? 0.45 : 0.35);
-    this.circle(pts[k][0], pts[k][1], 0.8 * u, WHITE);
-    this.circle(pts[k][0], pts[k][1], 0.8 * u, look === 'whiteLine' ? 'rgba(0,0,0,.67)' : ORANGE, 0.3 * u);
+    if (open) path(all, 'rgba(0,0,0,.47)', 0.9);
+    if (look === 'whiteLine') path(all, WHITE, 0.45);
+    else if (look === 'trail') { path(all, 'rgba(255,255,255,.53)', 0.4); path(now.pieces.map(p => p.map(place)), ORANGE, 0.55); }
+    else path(all, ORANGE, open ? 0.45 : 0.35);
+    this.circle(dot[0], dot[1], 0.8 * u, WHITE);
+    this.circle(dot[0], dot[1], 0.8 * u, look === 'whiteLine' ? 'rgba(0,0,0,.67)' : ORANGE, 0.3 * u);
   }
   profile(x, y, w, hh, idx) {
     const e = this.d.ele, n = e.length, g = this.g;
