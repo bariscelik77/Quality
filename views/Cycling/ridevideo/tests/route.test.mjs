@@ -3,7 +3,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { buildRide } from '../js/telemetry.js';
-import { routeShape, routeUpTo } from '../js/route.js';
+import { routeShape as shape, shapeOf, routeUpTo, routeAt, fitRoute } from '../js/route.js';
+const routeShape = track => shape(track).pieces, xyOnly = route => route.map(p => p.map(q => q.slice(0, 2)));
 globalThis.document ??= { createElement: () => ({ getContext: () => ({}) }), querySelector: () => null }; // the card's modules expect a page
 const { summaryData } = await import('../js/summary.js');
 
@@ -40,7 +41,7 @@ const GAP = 44 * 3600 + 53 * 60;
 test('a 44 h 53 m time gap does not change the route, distance, moving time or date', () => {
   const xy = winding(), clean = ride(xy.map(([x, y], i) => at(x, y, i))), gap = ride(xy.map(([x, y], i) => at(x, y, i < 2000 ? i : i + GAP)));
   const a = summaryData(clean, L), b = summaryData(gap, L);
-  assert.deepEqual(b.route, a.route);
+  assert.deepEqual(xyOnly(b.route), xyOnly(a.route));
   assert.equal(b.route.length, 1);
   assert.ok(worst(gap.track, b.route) < 0.002);
   assert.equal(b.date, a.date); assert.equal(a.date, 'SUN 27 DEC 2026');
@@ -52,7 +53,7 @@ test('a 44 h 53 m time gap does not change the route, distance, moving time or d
 test('both ends and the corners stay', () => {
   const pts = winding().map(([x, y], i) => at(x, y, i)), route = summaryData(ride(pts), L).route;
   const all = routeShape(pts);
-  assert.deepEqual(route, all);
+  assert.deepEqual(xyOnly(route), xyOnly(all));
   assert.ok(flat(route).length > 50 && flat(route).length <= 600);
   assert.ok(worst([pts[0], pts.at(-1), ...pts], route) < 0.002);
 });
@@ -112,7 +113,7 @@ test('segments saved in the wrong order count fully; a clock set back in the mid
   const xy = winding(2000), base = xy.map(([x, y], i) => at(x, y, i)), c = ride(base);
   const swapped = ride([...base.slice(1000), ...base.slice(0, 1000)]);
   assert.ok(Math.abs(swapped.summary().km - c.summary().km) < 0.02);
-  assert.deepEqual(summaryData(swapped, L).route, summaryData(c, L).route);
+  assert.deepEqual(xyOnly(summaryData(swapped, L).route), xyOnly(summaryData(c, L).route));
   assert.throws(() => ride(base.map((p, i) => (i < 1000 ? p : { ...p, t: p.t - 900 }))), /mixed up/);
 });
 
@@ -137,4 +138,32 @@ test('the line draws itself evenly and ends at the finish', () => {
   assert.deepEqual(routeUpTo(pieces, 0.125).tip, [0.5, 0]);
   assert.deepEqual(routeUpTo(pieces, 0.5), { pieces: [[[0, 0], [1, 0]], [[2, 0], [2, 1]]], tip: [2, 1] });
   assert.deepEqual(routeUpTo(pieces, 1), { pieces, tip: [2, 3] });
+});
+
+test('map on videos: the rider and the line so far follow the recorded points, and wait in a gap', () => {
+  const xy = winding(), r = ride(xy.map(([x, y], i) => at(x, y, i < 2000 ? i : i + GAP))), s = shapeOf(r);
+  for (const i of [0, 700, 1999, 2000, 3500, 4704]) {
+    const t = START + (i < 2000 ? i : i + GAP), v = r.at(t), now = routeAt(s, v.t, v.lat, v.lon), want = s.xy(r.track[i].lat, r.track[i].lon);
+    assert.ok(Math.hypot(now.tip[0] - want[0], now.tip[1] - want[1]) < 0.001, `point ${i}`);
+    assert.ok(now.pieces.flat().slice(0, -1).every(q => q[2] <= t));
+  }
+  // moved 3 km while nothing was recorded: no line there, and the rider stays at the last saved point
+  const line = (x0, t0) => Array.from({ length: 200 }, (_, i) => at(x0 + i * 5, 0, t0 + i)), far = ride([...line(0, 0), ...line(4000, 4000)]), f = shapeOf(far), v = far.at(START + 2000);
+  assert.equal(f.pieces.length, 2);
+  assert.deepEqual(routeAt(f, v.t, v.lat, v.lon), { pieces: [f.pieces[0]], tip: f.pieces[0].at(-1) });
+});
+
+test('the route fits any box without changing shape', () => {
+  const s = shape(Array.from({ length: 100 }, (_, i) => at(i * 20, i % 50 * 10, i))), place = fitRoute(s, 10, 20, 300, 100), p = s.pieces.flat().map(place);
+  const xs = p.map(q => q[0]), ys = p.map(q => q[1]);
+  assert.ok(Math.min(...xs) >= 10 - 1e-6 && Math.max(...xs) <= 310 + 1e-6 && Math.min(...ys) >= 20 - 1e-6 && Math.max(...ys) <= 120 + 1e-6);
+  assert.ok(Math.max(...xs) - Math.min(...xs) > 299 || Math.max(...ys) - Math.min(...ys) > 99);
+});
+
+test('average heart rate and power leave out the time without recorded data', () => {
+  const xy = winding(2000), body = i => ({ hr: i < 1000 ? 120 : 160, power: i === 999 ? 400 : 200 });
+  const card = gap => { const r = ride(xy.map(([x, y], i) => at(x, y, i < 1000 ? i : i + gap, body(i)))); const d = summaryData(r, L, 0, { full: true, items: { power: true } }); return k => d.stats.find(s => s.key === k).value; };
+  const plain = card(0), long = card(GAP), coffee = card(1800);
+  for (const c of [long, coffee]) for (const k of ['hr', 'power']) assert.ok(Math.abs(c(k) - plain(k)) < 0.2, `${k} ${c(k)} ${plain(k)}`);
+  assert.equal(long('maxHr'), 160);
 });

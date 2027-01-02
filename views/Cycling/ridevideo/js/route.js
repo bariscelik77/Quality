@@ -1,6 +1,6 @@
-// The drawn route of the Activity story, from the GPS points the device really saved. Never from the one-per-second
+// The drawn route of the Activity story and of the map on videos, from the GPS points the device really saved. Never from the one-per-second
 // samples: after a long or wrong time gap those are mostly made-up positions, and picking every n-th of them turned
-// the route into a few straight lines (REL-012).
+// the route into a few straight lines (REL-012, REL-022).
 import { hav } from './telemetry.js';
 
 const GAP = 300;     // seconds without a point before a far jump counts as "not recorded" (shorter: a tunnel, smart recording)
@@ -38,12 +38,13 @@ function thin(pts, tol) {
 }
 
 /**
- * track = the saved points [{ t, lat, lon, seg }] in file order → the route as pieces of 0..1 points
- * (north up, true shape, centred). Normally one piece. A new piece starts where the recording was really
+ * track = the saved points [{ t, lat, lon, seg, at }] in file order → { pieces, w, h, xy }: the route as pieces of
+ * [x, y, at] points, 0..1 (north up, true shape, centred), the part of the square it fills, and xy(lat, lon) for any
+ * place on it. at = the ride's second of that point. Normally one piece. A new piece starts where the recording was really
  * interrupted: no line is drawn over ground that was not recorded.
  */
 export function routeShape(track) {
-  if (track.length < 2) return [];
+  if (track.length < 2) return { pieces: [], w: 0, h: 0, xy: () => [0.5, 0.5] };
   const gaps = track.slice(1).map((p, i) => Math.abs(p.t - track[i].t)).sort((a, b) => a - b);
   const long = Math.max(GAP, 3 * gaps[gaps.length >> 1]);
   // a new segment alone is no interruption: many devices start one at every lap. It is one when the jump took clearly
@@ -67,15 +68,48 @@ export function routeShape(track) {
   const sx = (lo1 - lo0) * k, sy = la1 - la0, sc = 1 / Math.max(sx, sy, 1e-9);
   const ox = (1 - sx * sc) / 2, oy = (1 - sy * sc) / 2;
 
+  const xy = (lat, lon) => [ox + (lon - lo0) * k * sc, oy + (la1 - lat) * sc];
+
   const out = [];
   for (const p of parts) {
-    const xy = p.map(q => [ox + (q.lon - lo0) * k * sc, oy + (la1 - q.lat) * sc]), prev = out[out.length - 1], end = prev?.[prev.length - 1];
-    if (end && Math.hypot(xy[0][0] - end[0], xy[0][1] - end[1]) <= VISIBLE) prev.push(...xy); else out.push(xy);
+    const pts = p.map(q => [...xy(q.lat, q.lon), q.at ?? q.t]), prev = out[out.length - 1], end = prev?.[prev.length - 1];
+    if (end && Math.hypot(pts[0][0] - end[0], pts[0][1] - end[1]) <= VISIBLE) prev.push(...pts); else out.push(pts);
   }
   for (let tol = DETAIL; ; tol *= 1.5) {
     const slim = out.map(p => simplify(thin(p, tol / 2), tol));
-    if (tol > 0.02 || slim.reduce((n, p) => n + p.length, 0) <= MOST) return slim;
+    if (tol > 0.02 || slim.reduce((n, p) => n + p.length, 0) <= MOST) return { pieces: slim, w: sx * sc, h: sy * sc, xy };
   }
+}
+
+/** the ride's route, worked out once */
+export const shapeOf = ride => (ride.shape ??= routeShape(ride.track));
+
+/** places the route in a box, as large as fits: (point of the route) → [x, y] in the box */
+export function fitRoute({ w, h }, bx, by, bw, bh) {
+  const s = Math.min(bw / Math.max(w, 1e-9), bh / Math.max(h, 1e-9));
+  return ([x, y]) => [bx + bw / 2 + (x - 0.5) * s, by + bh / 2 + (y - 0.5) * s];
+}
+
+/**
+ * Where the rider is at UTC second t, standing at lat, lon → { pieces: the route so far, tip: the rider }, 0..1.
+ * In a gap over ground that was not recorded, the rider waits at the last saved point.
+ */
+export function routeAt({ pieces, xy }, t, lat, lon) {
+  const done = [];
+  let tip = pieces[0][0];
+  for (const p of pieces) {
+    if (p[0][2] > t) break;
+    const n = p.findIndex(q => q[2] > t);
+    done.push(n < 0 ? p : [...p.slice(0, n), (tip = xy(lat, lon))]);
+    if (n >= 0) break;
+    tip = p[p.length - 1];
+  }
+  return { pieces: done, tip };
+}
+
+/** adds the pieces to the canvas path */
+export function tracePath(g, pieces) {
+  for (const p of pieces) p.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));
 }
 
 /** the first part of the route, f = 0..1 of its drawn length → { pieces, tip } */

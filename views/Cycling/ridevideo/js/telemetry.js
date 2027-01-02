@@ -118,6 +118,10 @@ export function buildRide({ name, type = '', rows }) {
   const place = new Map(rows.map((r, i) => [r, i])), inTime = risingTimes(rows);
   if (inTime.some((r, i) => i && place.get(r) < place.get(inTime[i - 1]))) track = [...track].sort((a, b) => a.t - b.t); // parts were in the wrong order: start where the ride started
   rows = oneActivity(inTime);
+  // at = the second of the ride each point belongs to; a point with a wrong time gets the one before it
+  const good = new Set(rows);
+  let at = rows[0]?.t;
+  track = track.map(r => ({ t: r.t, lat: r.lat, lon: r.lon, seg: r.seg, at: good.has(r) ? (at = r.t) : at }));
   if (rows.length < 10) throw new Error('The ride file has too few timed points.');
   const has = {};
   for (const k of ['hr', 'cad', 'power', 'ele', 'temp']) has[k] = rows.some(r => Number.isFinite(r[k]));
@@ -138,6 +142,7 @@ export function buildRide({ name, type = '', rows }) {
     const gap = rows[i + 1].t - rows[i].t;
     if (gap > pauseAfter) { const a = Math.floor(rows[i].t - t0) + 1; for (let k = a; k < a + gap - 1 && k < n; k++) paused[k] = 1; }
   }
+  d.paused = paused; // seconds the device saved nothing: their values are filled in, so averages leave them out
   // without GPS (indoor ride): the device's own speed, or else its distance
   const devSpeed = !hasPos && rows.some(r => r.speed > 0) ? col('speed') : null, devDist = hasPos || devSpeed ? null : col('dist');
   const step = new Float64Array(n);
@@ -206,7 +211,7 @@ export class Ride {
       if (i) gain += Math.max(0, d.ele[i] - d.ele[i - 1]);
       if (d.moving[i]) { mov++; sp += d.speed[i]; }
       maxSp = Math.max(maxSp, d.speed[i]);
-      if (Number.isFinite(d.hr[i])) { hr += d.hr[i]; hrN++; maxHr = Math.max(maxHr, d.hr[i]); }
+      if (Number.isFinite(d.hr[i]) && !d.paused[i]) { hr += d.hr[i]; hrN++; maxHr = Math.max(maxHr, d.hr[i]); }
     }
     return {
       name: this.name, start: new Date(this.t0 * 1000), duration: this.t1 - this.t0, moving: mov,
