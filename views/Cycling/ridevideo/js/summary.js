@@ -7,6 +7,7 @@ import { FONT } from './overlay.js';
 import { drawMark } from './brand.js';
 import { titleOf } from './fields.js';
 import { units } from './units.js';
+import { routeShape, routeUpTo } from './route.js';
 
 export const CARD_LEN = 4; // seconds on screen at the end of a reel
 export const CARD_VIDEO_LEN = 6; // a video of just the card: the animation, then the finished card held (0.9.21)
@@ -20,7 +21,7 @@ const orange = a => `rgba(255,122,61,${a})`, white = a => `rgba(255,255,255,${a}
 /** everything the card can show: [key, English, Turkish, Pro only, is it in this ride?] (the on/off list of the Activity story) */
 export const STORY_ITEMS = [
   ['date', 'Date', 'Tarih', false, () => true],
-  ['route', 'Route', 'Rota', false, r => r.d.lat.some(Number.isFinite)],
+  ['route', 'Route', 'Rota', false, r => r.has.pos],
   ['dist', 'Distance', 'Mesafe', false, () => true],
   ['time', 'Moving time', 'Hareket süresi', false, () => true],
   ['speed', 'Average speed', 'Ortalama hız', false, () => true],
@@ -67,22 +68,8 @@ export function summaryData(ride, L, tz = 0, { full = false, items = {}, title =
   const months = L('JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC', 'OCA ŞUB MAR NİS MAY HAZ TEM AĞU EYL EKİ KAS ARA').split(' ');
   const date = `${days[t.getUTCDay()]} ${t.getUTCDate()} ${months[t.getUTCMonth()]} ${t.getUTCFullYear()}`;
 
-  // route as 0..1 points (north up, true shape), at most ~300 points
-  const d = ride.d, n = ride.n, route = [];
-  let la0 = Infinity, la1 = -Infinity, lo0 = Infinity, lo1 = -Infinity;
-  for (let i = 0; i < n; i++) {
-    if (!Number.isFinite(d.lat[i]) || !Number.isFinite(d.lon[i])) continue;
-    la0 = Math.min(la0, d.lat[i]); la1 = Math.max(la1, d.lat[i]); lo0 = Math.min(lo0, d.lon[i]); lo1 = Math.max(lo1, d.lon[i]);
-  }
-  if (on('route') && Number.isFinite(la0)) {
-    const k = Math.cos(((la0 + la1) / 2) * Math.PI / 180);
-    const sx = Math.max((lo1 - lo0) * k, 1e-9), sy = Math.max(la1 - la0, 1e-9), sc = 1 / Math.max(sx, sy);
-    const ox = (1 - sx * sc) / 2, oy = (1 - sy * sc) / 2, step = Math.max(1, Math.floor(n / 300));
-    for (let i = 0; i < n; i += step) {
-      if (!Number.isFinite(d.lat[i]) || !Number.isFinite(d.lon[i])) continue;
-      route.push([ox + (d.lon[i] - lo0) * k * sc, oy + (la1 - d.lat[i]) * sc]);
-    }
-  }
+  // route as pieces of 0..1 points (north up, true shape), from the saved GPS points
+  const d = ride.d, n = ride.n, route = on('route') ? (ride.shape ??= routeShape(ride.track)) : []; // worked out once per ride
   // climb profile as 0..1 heights over distance, 120 steps (Pro)
   const profile = [];
   if (full && on('profile') && ride.has.ele && d.dist[n - 1] > 0) {
@@ -136,7 +123,7 @@ export function drawSummary(g, data, t, W, H) {
   g.fillStyle = bg; g.fillRect(0, 0, W, H);
 
   const cols = !portrait && data.stats.length > 4 ? 3 : 2, rows = Math.ceil(data.stats.length / cols), bottom = H - 16 * u;
-  const badgeH = data.badges.length ? 8 * u : 0, hasProfile = data.profile.length > 0, hasRoute = data.route.length > 1;
+  const badgeH = data.badges.length ? 8 * u : 0, hasProfile = data.profile.length > 0, hasRoute = data.route.length > 0;
   let routeBox, statsBox, head, rowH;
   if (portrait) {
     head = [8 * u, 14 * u]; rowH = (rows > 4 ? 13.4 : 16) * u;
@@ -176,19 +163,17 @@ export function drawSummary(g, data, t, W, H) {
   // route: faint full line, then the orange line drawing itself with a glowing dot
   const s = rs, o = [routeBox.x + (routeBox.w - s) / 2, routeBox.y + (routeBox.h - s) / 2];
   const rp = easeInOut((t - 0.3) / 2.1);
-  const pts = data.route.map(([x, y]) => [o[0] + x * s, o[1] + y * s]);
-  if (pts.length > 1) {
+  const pts = data.route.map(piece => piece.map(([x, y]) => [o[0] + x * s, o[1] + y * s]));
+  if (hasRoute) {
     g.lineCap = g.lineJoin = 'round';
-    const path = list => { g.beginPath(); list.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); };
+    const path = pieces => { g.beginPath(); for (const p of pieces) p.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); };
     path(pts); g.strokeStyle = white(0.14 * clamp01(t / 0.4)); g.lineWidth = 0.9 * u; g.stroke();
     if (rp > 0) {
-      const k = rp * (pts.length - 1), ki = Math.floor(k), nx = pts[Math.min(ki + 1, pts.length - 1)], f = k - ki;
-      const tip = [pts[ki][0] + (nx[0] - pts[ki][0]) * f, pts[ki][1] + (nx[1] - pts[ki][1]) * f];
-      const done = [...pts.slice(0, ki + 1), tip];
+      const { pieces: done, tip } = routeUpTo(pts, rp);
       g.save(); g.filter = `blur(${(1.2 * u).toFixed(1)}px)`; path(done); g.strokeStyle = orange(0.35); g.lineWidth = 2.6 * u; g.stroke(); g.restore();
       path(done); g.strokeStyle = ORANGE; g.lineWidth = 1.1 * u; g.stroke();
       const dot = (p, r, c) => { g.fillStyle = c; g.beginPath(); g.arc(p[0], p[1], r, 0, Math.PI * 2); g.fill(); };
-      dot(pts[0], 1.3 * u, '#fff'); dot(pts[0], 0.7 * u, ORANGE);
+      dot(pts[0][0], 1.3 * u, '#fff'); dot(pts[0][0], 0.7 * u, ORANGE);
       dot(tip, 2.6 * u, white(0.18)); dot(tip, 1.4 * u, '#fff');
     }
   }
