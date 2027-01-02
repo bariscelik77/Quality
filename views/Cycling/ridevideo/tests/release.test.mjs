@@ -5,10 +5,10 @@ import { cpSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, sta
 import { tmpdir } from 'node:os';
 import { join, posix, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { KEEP, PAGES, problems, release } from '../tools/release.mjs';
+import { PAGES, problems, release } from '../tools/release.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
-const copy = from => { const to = mkdtempSync(join(tmpdir(), 'reel-')); for (const f of ['js', 'css', 'releases.json', ...PAGES]) if (existsSync(join(from, f))) cpSync(join(from, f), join(to, f), { recursive: true }); return to; };
+const copy = from => { const to = mkdtempSync(join(tmpdir(), 'reel-')); for (const f of ['js', 'css', ...PAGES]) if (existsSync(join(from, f))) cpSync(join(from, f), join(to, f), { recursive: true }); return to; };
 /** every file of a site: address → text */
 const filesOf = (root, dir = root, out = new Map()) => { for (const f of readdirSync(dir)) { const p = join(dir, f); if (statSync(p).isDirectory()) filesOf(root, p, out); else out.set(relative(root, p).replaceAll('\\', '/'), readFileSync(p, 'utf8')); } return out; };
 
@@ -60,25 +60,35 @@ test('with fixed file names an update can mix old and new files', () => {
 });
 
 test('after an update no page can mix old and new files, whatever a cache kept', () => {
-  const root = copy(ROOT);
-  for (let n = 1; n <= KEEP + 1; n++) {
+  const root = copy(ROOT), live = filesOf(root);
+  for (let n = 1; n <= 5; n++) { // also five runs before one merge, or five merges in ten minutes
     const before = filesOf(root); change(root, n);
     assert.notDeepEqual(problems(root), []); // forgetting the script is noticed
     release(root);
     assert.deepEqual(problems(root), []);
     assert.deepEqual(mixable(before, filesOf(root)), []);
+    assert.deepEqual(mixable(live, filesOf(root)), []);
   }
-  assert.equal(readdirSync(join(root, 'js')).filter(f => f.startsWith('r-')).length, KEEP);
   const before = filesOf(root); release(root);
   assert.deepEqual(filesOf(root), before); // running it twice changes nothing
   rmSync(root, { recursive: true });
 });
 
 test('going back to an earlier version is safe too', () => {
-  const root = copy(ROOT), saved = copy(ROOT), first = JSON.parse(readFileSync(join(root, 'releases.json')))[0];
+  const root = copy(ROOT), saved = copy(ROOT), first = release(root);
   change(root); release(root); const before = filesOf(root);
   for (const f of ['js/route.js', 'js/looks.js', 'css/app.css']) cpSync(join(saved, f), join(root, f));
   assert.equal(release(root), first);
   assert.deepEqual(mixable(before, filesOf(root)), []);
   rmSync(root, { recursive: true }); rmSync(saved, { recursive: true });
+});
+
+test('mistakes that would bring fixed names back are noticed', () => {
+  const html = (find, put) => r => { const at = join(r, 'index.html'), t = readFileSync(at, 'utf8'); assert.match(t, find); writeFileSync(at, t.replace(find, put)); };
+  const js = line => r => appendFileSync(join(r, 'js/app.js'), line);
+  for (const spoil of [html(/src="js\/r-\w+\/pro\.js"/, "src='js/pro.js'"), html(/src="js\/r-\w+\/pro\.js"/, 'src="./js/pro.js"'), js("\nexport { hav } from './telemetry.js';\n"), js("\nimport('./pro.js');\n"), js("\nfetch('js/pro.js');\n")]) {
+    const root = copy(ROOT); spoil(root); release(root); assert.notDeepEqual(problems(root), [], String(spoil)); rmSync(root, { recursive: true });
+  }
+  const root = copy(ROOT), old = release(root); change(root); release(root);
+  appendFileSync(join(root, 'js', old, 'route.js'), '// edited'); assert.notDeepEqual(problems(root), []); rmSync(root, { recursive: true });
 });
