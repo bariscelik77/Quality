@@ -91,7 +91,8 @@ function risingTimes(rows) {
     while (a < b) { const m = (a + b) >> 1; if (rows[ends[m]].t < r.t) a = m + 1; else b = m; }
     before[i] = a ? ends[a - 1] : -1; ends[a] = i;
   });
-  if (ends.length < rows.length * (1 - STRAY)) throw new Error('The times in this activity file are mixed up.');
+  const real = new Set(up.map(r => `${r.t},${r.lat},${r.lon}`)).size; // without repeated times and parts saved twice
+  if (ends.length < real * (1 - STRAY)) throw new Error('The times in this activity file are mixed up.');
   const out = [];
   for (let i = ends[ends.length - 1]; i >= 0; i = before[i]) out.push(rows[i]);
   return out.reverse();
@@ -113,8 +114,10 @@ function oneActivity(rows) {
 export function buildRide({ name, type = '', rows }) {
   const hasPos = rows.some(okPos); // no: an indoor ride
   if (hasPos) rows = rows.filter(okPos);
-  const track = hasPos ? rows : []; // the saved points as they are, for drawing the route (route.js)
-  rows = oneActivity(risingTimes(rows));
+  let track = hasPos ? rows : []; // the saved points as they are, for drawing the route (route.js)
+  const place = new Map(rows.map((r, i) => [r, i])), inTime = risingTimes(rows);
+  if (inTime.some((r, i) => i && place.get(r) < place.get(inTime[i - 1]))) track = [...track].sort((a, b) => a.t - b.t); // parts were in the wrong order: start where the ride started
+  rows = oneActivity(inTime);
   if (rows.length < 10) throw new Error('The ride file has too few timed points.');
   const has = {};
   for (const k of ['hr', 'cad', 'power', 'ele', 'temp']) has[k] = rows.some(r => Number.isFinite(r[k]));

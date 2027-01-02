@@ -93,6 +93,15 @@ test('wrong times: clock jumps ahead, falls back, or starts in 1989', () => {
   check(base.map((p, i) => (i === 999 ? { ...p, t: p.t + 9e8 } : p)));
 });
 
+test('repeated times with one wrong time, and a part saved twice, still load', () => {
+  const xy = winding(3000), base = xy.map(([x, y], i) => at(x, y, i)), km = ride(base).summary().km;
+  const many = ride(base.map((p, i) => (i === 1501 ? { ...p, t: p.t + 20 } : i % 10 === 5 ? { ...p, t: p.t - 1 } : p)));
+  assert.ok(Math.abs(many.summary().km - km) < 0.15, `${many.summary().km} ${km}`);
+  const two = ride(base.map((p, i) => ({ ...p, t: START + Math.floor(i / 2) + (i === 1501 ? 20 : 0) }))); // two points a second
+  assert.ok(two.summary().moving > 1400);
+  assert.ok(Math.abs(ride([...base, ...base]).summary().km - km) < 0.02);
+});
+
 test('a real gap of ten days keeps both halves', () => {
   const xy = winding(3600), r = ride(xy.map(([x, y], i) => at(x, y, i < 1700 ? i : i + 240 * 3600))), c = ride(xy.map(([x, y], i) => at(x, y, i)));
   assert.ok(Math.abs(r.summary().km - c.summary().km) < 0.02);
@@ -103,6 +112,7 @@ test('segments saved in the wrong order count fully; a clock set back in the mid
   const xy = winding(2000), base = xy.map(([x, y], i) => at(x, y, i)), c = ride(base);
   const swapped = ride([...base.slice(1000), ...base.slice(0, 1000)]);
   assert.ok(Math.abs(swapped.summary().km - c.summary().km) < 0.02);
+  assert.deepEqual(summaryData(swapped, L).route, summaryData(c, L).route);
   assert.throws(() => ride(base.map((p, i) => (i < 1000 ? p : { ...p, t: p.t - 900 }))), /mixed up/);
 });
 
